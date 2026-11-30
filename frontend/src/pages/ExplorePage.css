@@ -64,6 +64,62 @@
   cursor: pointer;
 }
 
+.explore-page .vietnam-svg-wrapper svg path.province-selected {
+  fill: #8e191b !important;
+  stroke: #faf7f0 !important;
+  stroke-width: 1.4px !important;
+  filter: drop-shadow(0 2px 8px rgba(142, 25, 27, 0.45));
+}
+
+/* Engraved Dong Son Compass Watermark in bottom-right of Atlas */
+.explore-page .atlas-compass {
+  position: absolute;
+  bottom: 22px;
+  right: 22px;
+  width: 132px;
+  height: 132px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.14;
+}
+
+.explore-page .atlas-compass svg {
+  width: 100%;
+  height: 100%;
+  animation: atlasCompassSpin 110s linear infinite;
+}
+
+@keyframes atlasCompassSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+  .explore-page .atlas-compass {
+    width: 84px;
+    height: 84px;
+    bottom: 58px;
+    right: 12px;
+  }
+}
+
+/* Staggered reveal inside Side Panel */
+@keyframes spSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.explore-page .side-panel.open .sp-stagger-1 { animation: spSlideIn 0.42s var(--vv-ease-out) 0.06s both; }
+.explore-page .side-panel.open .sp-stagger-2 { animation: spSlideIn 0.42s var(--vv-ease-out) 0.13s both; }
+.explore-page .side-panel.open .sp-stagger-3 { animation: spSlideIn 0.42s var(--vv-ease-out) 0.2s both; }
+.explore-page .side-panel.open .sp-stagger-4 { animation: spSlideIn 0.42s var(--vv-ease-out) 0.27s both; }
+
 /* ── FLOATING PROVINCE SEARCH (Museum Archive Search) ── */
 .explore-page .map-search-box {
   position: absolute;

@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import RouteTransition from './components/RouteTransition';
 
 import HomePage from './pages/HomePage';
 import ExplorePage from './pages/ExplorePage';
@@ -26,7 +27,8 @@ function PreserveQueryRedirect({ to }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <RouteTransition>
+        <Routes>
         {/* Clean React Routes */}
         <Route path="/" element={<HomePage />} />
         <Route path="/explore" element={<ExplorePage />} />
@@ -63,7 +65,8 @@ export default function App() {
 
         {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+        </Routes>
+      </RouteTransition>
     </BrowserRouter>
   );
 }

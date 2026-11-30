@@ -124,12 +124,34 @@ body {
 }
 
 .ar-card {
+  position: relative;
+  overflow: hidden;
   background: #faf7f0;
   border: 1px solid rgba(28, 21, 19, 0.12);
   border-radius: 6px;
   padding: 12px 12px 16px;
   box-shadow: 0 2px 8px rgba(28, 21, 19, 0.05);
-  transition: transform 0.3s var(--vv-ease-out), box-shadow 0.3s, border-color 0.3s, opacity 0.45s ease !important;
+  transition: transform 0.34s var(--vv-ease-out), box-shadow 0.34s, border-color 0.34s, opacity 0.45s ease !important;
+}
+
+.ar-card::after,
+.map-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 250, 240, 0.3) 50%, transparent 72%);
+  transform: translateX(-135%);
+  transition: transform 0.65s var(--vv-ease-out);
+  pointer-events: none;
+}
+
+.ar-card:hover::after,
+.map-card:hover::after {
+  transform: translateX(135%);
+}
+
+.map-card {
+  position: relative;
 }
 
 .ar-card:hover {

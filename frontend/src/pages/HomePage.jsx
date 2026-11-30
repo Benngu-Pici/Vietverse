@@ -2,16 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import ChatWidget from '../components/ChatWidget';
+import HeritageCurtain from '../components/HeritageCurtain';
+import AmbientParticles from '../components/AmbientParticles';
+import ScrollProgressBar from '../components/ScrollProgressBar';
 import './HomePage.css';
 
+// Visual order left-to-right (order: 0..6) for realistic physical fan spreading
 const FAN_CARDS = [
-  { id: 1, cls: 'card-1', src: '/assets/images/the1.png', alt: 'Thẻ 1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
-  { id: 7, cls: 'card-7', src: '/assets/images/the7.png', alt: 'Thẻ 7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
-  { id: 2, cls: 'card-2', src: '/assets/images/the2.png', alt: 'Thẻ 2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
-  { id: 6, cls: 'card-6', src: '/assets/images/the6.png', alt: 'Thẻ 6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
-  { id: 3, cls: 'card-3', src: '/assets/images/the3.png', alt: 'Thẻ 3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
-  { id: 5, cls: 'card-5', src: '/assets/images/the5.png', alt: 'Thẻ 5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
-  { id: 4, cls: 'card-4', src: '/assets/images/the4.png', alt: 'Thẻ 4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
+  { id: 1, order: 0, code: 'Lá bài I', cls: 'card-1', src: '/assets/images/the1.png', alt: 'Thẻ 1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
+  { id: 7, order: 6, code: 'Lá bài VII', cls: 'card-7', src: '/assets/images/the7.png', alt: 'Thẻ 7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
+  { id: 2, order: 1, code: 'Lá bài II', cls: 'card-2', src: '/assets/images/the2.png', alt: 'Thẻ 2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
+  { id: 6, order: 5, code: 'Lá bài VI', cls: 'card-6', src: '/assets/images/the6.png', alt: 'Thẻ 6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
+  { id: 3, order: 2, code: 'Lá bài III', cls: 'card-3', src: '/assets/images/the3.png', alt: 'Thẻ 3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
+  { id: 5, order: 4, code: 'Lá bài V', cls: 'card-5', src: '/assets/images/the5.png', alt: 'Thẻ 5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
+  { id: 4, order: 3, code: 'Lá bài IV', cls: 'card-4', src: '/assets/images/the4.png', alt: 'Thẻ 4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
 ];
 
 const ECOSYSTEM_MODULES = [
@@ -62,19 +66,24 @@ const ADVISORS = [
 export default function HomePage() {
   const [teamRevealed, setTeamRevealed] = useState(false);
   const [activeCardId, setActiveCardId] = useState(null);
-  const [pastHero, setPastHero] = useState(false);
+  const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
+  const [mouseNorm, setMouseNorm] = useState({ x: 0, y: 0 });
+  const [scrollY, setScrollY] = useState(0);
+  const [curtainReplay, setCurtainReplay] = useState(0);
 
   const videoRef = useRef(null);
   const introRef = useRef(null);
   const teamRef = useRef(null);
 
   const activeCard = FAN_CARDS.find((c) => c.id === activeCardId) || null;
+  const pastHero = scrollY > 150;
+  const heroProgress = Math.min(1, scrollY / 520);
 
   useEffect(() => {
     document.title = 'Vietverse | Văn hóa Việt thăng hoa';
     videoRef.current?.play().catch(() => {});
 
-    const onScroll = () => setPastHero(window.scrollY > 140);
+    const onScroll = () => setScrollY(window.scrollY);
     window.addEventListener('scroll', onScroll, { passive: true });
 
     const observer = new IntersectionObserver(
@@ -127,6 +136,31 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, [teamRevealed]);
 
+  const handleHeroMouseMove = (e) => {
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    setMouseNorm({ x: nx, y: ny });
+  };
+
+  const handleCardMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setCardTilt({ rx: -py * 11, ry: px * 13 });
+  };
+
+  const getCardInnerTransform = (card) => {
+    if (!activeCard) return 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+    if (card.id === activeCard.id) {
+      return `translate3d(0, -30px, 32px) rotateX(${cardTilt.rx.toFixed(1)}deg) rotateY(${cardTilt.ry.toFixed(1)}deg) scale(1.06)`;
+    }
+    // Physical fan spread: neighbors slide gently aside to make room
+    const delta = card.order - activeCard.order;
+    const shiftX = delta < 0 ? -28 : 28;
+    const rot = delta < 0 ? -2.2 : 2.2;
+    return `translate3d(${shiftX}px, 8px, 0) rotate(${rot}deg) scale(0.985)`;
+  };
+
   const handleRevealTeam = (e) => {
     e.preventDefault();
     setTeamRevealed(true);
@@ -141,31 +175,81 @@ export default function HomePage() {
   };
 
   return (
-    <div className="home-page" onClick={() => setActiveCardId(null)}>
+    <div
+      className="home-page"
+      onClick={() => setActiveCardId(null)}
+      onMouseMove={handleHeroMouseMove}
+    >
+      <HeritageCurtain forceTrigger={curtainReplay} />
+      <ScrollProgressBar />
+
       <video ref={videoRef} autoPlay muted loop playsInline className="bg-video">
         <source src="/assets/video/bgvideo.mp4" type="video/mp4" />
       </video>
       <div className="video-overlay" />
 
+      {/* Subtle etched rotating Dong Son bronze drum watermark */}
+      <div
+        className="hero-drum-watermark"
+        aria-hidden="true"
+        style={{
+          transform: `translate3d(${(-mouseNorm.x * 16).toFixed(1)}px, ${(-mouseNorm.y * 12).toFixed(1)}px, 0)`,
+        }}
+      >
+        <svg viewBox="0 0 300 300" fill="none" stroke="#e8d8b8">
+          <circle cx="150" cy="150" r="142" strokeWidth="1" />
+          <circle cx="150" cy="150" r="128" strokeWidth="0.8" strokeDasharray="5 5" />
+          <circle cx="150" cy="150" r="106" strokeWidth="1" />
+          <circle cx="150" cy="150" r="88" strokeWidth="0.7" strokeDasharray="2 6" />
+          <circle cx="150" cy="150" r="46" strokeWidth="1.2" />
+          {Array.from({ length: 14 }).map((_, i) => {
+            const deg = (i * 360) / 14;
+            const rad = (deg * Math.PI) / 180;
+            const rL = ((deg - 8) * Math.PI) / 180;
+            const rR = ((deg + 8) * Math.PI) / 180;
+            return (
+              <polygon
+                key={i}
+                strokeWidth="0.9"
+                points={`${(150 + Math.cos(rL) * 48).toFixed(1)},${(150 + Math.sin(rL) * 48).toFixed(1)} ${(150 + Math.cos(rad) * 86).toFixed(1)},${(150 + Math.sin(rad) * 86).toFixed(1)} ${(150 + Math.cos(rR) * 48).toFixed(1)},${(150 + Math.sin(rR) * 48).toFixed(1)}`}
+              />
+            );
+          })}
+          <circle cx="150" cy="150" r="14" strokeWidth="1.2" />
+        </svg>
+      </div>
+
+      {/* Subtle gallery floating paper dust motes */}
+      <AmbientParticles count={26} />
+
       <Navbar position="fixed" activePath="/" />
 
       <div className="hero-gradient-overlay" />
       <div className="hero">
-        <img src="/assets/images/wordmark.png" className="wordmark" alt="Vietverse" />
-        <div className="tagline-row">
-          <span className="tagline-rule" aria-hidden="true" />
-          <div className="tagline">&ldquo;Học để hiểu — hiểu để tự hào&rdquo;</div>
-          <span className="tagline-rule" aria-hidden="true" />
+        <div
+          className="hero-content-parallax"
+          style={{
+            transform: `translate3d(${(mouseNorm.x * 8).toFixed(1)}px, ${(-142 - heroProgress * 90 + mouseNorm.y * 6).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.06).toFixed(3)})`,
+            opacity: Math.max(0, 1 - heroProgress * 1.15),
+          }}
+        >
+          <img src="/assets/images/wordmark.png" className="wordmark" alt="Vietverse" />
+          <div className="tagline-row">
+            <span className="tagline-rule" aria-hidden="true" />
+            <div className="tagline">&ldquo;Học để hiểu — hiểu để tự hào&rdquo;</div>
+            <span className="tagline-rule" aria-hidden="true" />
+          </div>
         </div>
       </div>
 
       {/* Exhibition Placard */}
       <div className={`card-placard ${activeCard && !pastHero ? 'show' : ''}`} aria-live="polite">
+        <div className="card-placard-index">{activeCard?.code || ''}</div>
         <div className="card-placard-title">{activeCard?.title || ''}</div>
         <div className="card-placard-sub">{activeCard?.sub || ''}</div>
       </div>
 
-      {/* Subtle Scroll Cue */}
+      {/* Scroll Cue */}
       <button
         type="button"
         className={`scroll-cue ${pastHero ? 'hidden' : ''}`}
@@ -180,8 +264,14 @@ export default function HomePage() {
         </svg>
       </button>
 
-      {/* 7-Card Fan */}
-      <div className={`fan-container ${activeCardId ? 'has-hover' : ''}`}>
+      {/* 7-Card Fan with Physical Spread + 3D Tilt + Silk Sheen */}
+      <div
+        className={`fan-container ${activeCardId ? 'has-hover' : ''}`}
+        style={{
+          transform: `translate3d(${(mouseNorm.x * 11).toFixed(1)}px, ${(heroProgress * 70).toFixed(1)}px, 0)`,
+          opacity: Math.max(0.15, 1 - heroProgress * 0.9),
+        }}
+      >
         {FAN_CARDS.map((card) => {
           const isActive = activeCardId === card.id;
           return (
@@ -192,8 +282,15 @@ export default function HomePage() {
               role="button"
               tabIndex={0}
               aria-label={`${card.title} — ${card.sub}`}
-              onMouseEnter={() => setActiveCardId(card.id)}
-              onMouseLeave={() => setActiveCardId(null)}
+              onMouseEnter={() => {
+                setActiveCardId(card.id);
+                setCardTilt({ rx: 0, ry: 0 });
+              }}
+              onMouseMove={handleCardMouseMove}
+              onMouseLeave={() => {
+                setActiveCardId(null);
+                setCardTilt({ rx: 0, ry: 0 });
+              }}
               onFocus={() => setActiveCardId(card.id)}
               onBlur={() => setActiveCardId(null)}
               onClick={(e) => handleCardClick(e, card.id)}
@@ -204,7 +301,10 @@ export default function HomePage() {
                 }
               }}
             >
-              <img src={card.src} alt={card.alt} />
+              <div className="card-inner" style={{ transform: getCardInnerTransform(card) }}>
+                <img src={card.src} alt={card.alt} />
+                <div className="card-sheen" aria-hidden="true" />
+              </div>
             </div>
           );
         })}
@@ -223,8 +323,13 @@ export default function HomePage() {
           </p>
 
           <div className="ecosystem-grid observe-intro">
-            {ECOSYSTEM_MODULES.map((m) => (
-              <Link key={m.to} to={m.to} className="eco-card">
+            {ECOSYSTEM_MODULES.map((m, idx) => (
+              <Link
+                key={m.to}
+                to={m.to}
+                className="eco-card"
+                style={{ transitionDelay: `${idx * 85}ms` }}
+              >
                 <div className="eco-num">{m.num}</div>
                 <div className="eco-title">{m.title}</div>
                 <div className="eco-desc">{m.desc}</div>
@@ -240,6 +345,20 @@ export default function HomePage() {
           </div>
 
           <div className="section__cta observe-intro">
+            <button
+              type="button"
+              className="replay-curtain-btn"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setCurtainReplay((n) => n + 1);
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              Xem lại màn khai mạc
+            </button>
             <a href="#teamSection" onClick={handleRevealTeam}>
               <span>Tìm hiểu về đội ngũ Vietverse</span>
               <span aria-hidden="true">→</span>

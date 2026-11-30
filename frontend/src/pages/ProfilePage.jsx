@@ -354,7 +354,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="skin-grid">
-                  {SKIN_DATA.map((skin) => {
+                  {SKIN_DATA.map((skin, idx) => {
                     const isOwned = !!owned[skin.color];
                     const isEquipped = color === skin.color;
                     const canAfford = coins >= skin.price;
@@ -375,6 +375,7 @@ export default function ProfilePage() {
                     return (
                       <div
                         key={skin.color}
+                        style={{ animationDelay: `${idx * 55}ms` }}
                         className={`skin-card ${isEquipped ? 'equipped' : isOwned ? 'owned' : ''}`}
                       >
                         <div className="skin-sprite-wrap">

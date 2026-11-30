@@ -309,6 +309,17 @@
   }
 }
 
+@keyframes vvBookWaveIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .library-page .book-card {
   background: var(--vv-paper-light);
   border: 1px solid var(--vv-border);
@@ -317,12 +328,14 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  perspective: 900px;
   box-shadow: var(--vv-shadow-xs);
-  transition: transform 0.3s var(--vv-ease-out), box-shadow 0.3s, border-color 0.3s;
+  animation: vvBookWaveIn 0.52s var(--vv-ease-out) both;
+  transition: transform 0.34s var(--vv-ease-out), box-shadow 0.34s, border-color 0.34s;
 }
 
 .library-page .book-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-6px);
   box-shadow: var(--vv-shadow-md);
   border-color: var(--vv-border-lacquer);
 }
@@ -335,7 +348,42 @@
   background: var(--vv-paper-warm);
   margin-bottom: 12px;
   min-height: 200px;
-  border: 1px solid rgba(28, 21, 19, 0.08);
+  border: 1px solid rgba(28, 21, 19, 0.1);
+  transform-origin: left center;
+  transition: transform 0.42s var(--vv-ease-out), box-shadow 0.42s var(--vv-ease-out);
+}
+
+/* Tactile 3D book spine & tilt when hovered like pulling off a wooden library shelf */
+.library-page .book-cover-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  background: linear-gradient(90deg, rgba(28, 21, 19, 0.28), rgba(255, 255, 255, 0.16) 45%, transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.library-page .book-cover-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 250, 240, 0.22) 50%, transparent 72%);
+  transform: translateX(-130%);
+  transition: transform 0.65s var(--vv-ease-out);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.library-page .book-card:hover .book-cover-wrap {
+  transform: rotateY(-10deg) translateZ(6px);
+  box-shadow: 10px 14px 24px rgba(28, 21, 19, 0.22);
+}
+
+.library-page .book-card:hover .book-cover-wrap::after {
+  transform: translateX(130%);
 }
 
 .library-page .book-cover-wrap img {

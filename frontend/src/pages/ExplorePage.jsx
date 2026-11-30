@@ -11,6 +11,46 @@ function fmtNumber(n) {
   return n ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '—';
 }
 
+function useAnimatedStat(rawVal, suffix = '') {
+  const [display, setDisplay] = useState('—');
+
+  useEffect(() => {
+    if (!rawVal) {
+      setDisplay('—');
+      return;
+    }
+    const str = String(rawVal).trim();
+    const numericMatch = str.match(/^[\d.,]+$/);
+    if (!numericMatch) {
+      setDisplay(str);
+      return;
+    }
+    const hasCommaDec = str.includes(',');
+    const decPart = hasCommaDec ? str.split(',')[1] : '';
+    const intTarget = parseInt(str.split(',')[0].replace(/\./g, ''), 10);
+    if (Number.isNaN(intTarget)) {
+      setDisplay(str + suffix);
+      return;
+    }
+    const duration = 560;
+    const start = performance.now();
+    let rafId = 0;
+
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(intTarget * eased);
+      const formatted = fmtNumber(cur) + (hasCommaDec && p >= 1 ? ',' + decPart : '');
+      setDisplay(formatted + suffix);
+      if (p < 1) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [rawVal, suffix]);
+
+  return display;
+}
+
 const PROVINCE_LIST = Object.entries(provinceData).map(([id, info]) => ({
   id,
   ...info,
@@ -341,6 +381,19 @@ export default function ExplorePage() {
   const provNameDisplay = info ? info.name.toUpperCase() : currentProvId || '—';
   const histCount = provDoc?.history?.length || 0;
   const cultCount = provDoc?.culture?.length || 0;
+  const animatedArea = useAnimatedStat(panelOpen ? info?.area : null, ' km²');
+  const animatedPop = useAnimatedStat(panelOpen ? info?.population : null, '');
+
+  // Highlight selected province path directly on the SVG map
+  useEffect(() => {
+    const svg = svgWrapRef.current?.querySelector('svg');
+    if (!svg) return;
+    svg.querySelectorAll('path.province-selected').forEach((p) => p.classList.remove('province-selected'));
+    if (panelOpen && currentProvId) {
+      const target = svg.querySelector(`[id="${CSS.escape(currentProvId)}"]`);
+      if (target) target.classList.add('province-selected');
+    }
+  }, [panelOpen, currentProvId]);
 
   const getMinigameHref = (item) => {
     if (item?.minigameUrl) return item.minigameUrl;
@@ -445,6 +498,28 @@ export default function ExplorePage() {
 
           <div className="vietnam-svg-wrapper" ref={svgWrapRef} />
 
+          {/* Engraved Dong Son Compass Rose */}
+          <div className="atlas-compass" aria-hidden="true">
+            <svg viewBox="0 0 200 200" fill="none" stroke="#8e191b">
+              <circle cx="100" cy="100" r="92" strokeWidth="1.2" />
+              <circle cx="100" cy="100" r="80" strokeWidth="0.8" strokeDasharray="3 4" />
+              <circle cx="100" cy="100" r="34" strokeWidth="1.2" />
+              {Array.from({ length: 12 }).map((_, i) => {
+                const rad = (i * 30 * Math.PI) / 180;
+                const rL = ((i * 30 - 9) * Math.PI) / 180;
+                const rR = ((i * 30 + 9) * Math.PI) / 180;
+                return (
+                  <polygon
+                    key={i}
+                    strokeWidth="1"
+                    points={`${(100 + Math.cos(rL) * 34).toFixed(1)},${(100 + Math.sin(rL) * 34).toFixed(1)} ${(100 + Math.cos(rad) * 76).toFixed(1)},${(100 + Math.sin(rad) * 76).toFixed(1)} ${(100 + Math.cos(rR) * 34).toFixed(1)},${(100 + Math.sin(rR) * 34).toFixed(1)}`}
+                  />
+                );
+              })}
+              <circle cx="100" cy="100" r="9" strokeWidth="1.2" />
+            </svg>
+          </div>
+
           {/* Zoom + Reset Controls */}
           <div className="zoom-controls" aria-label="Điều khiển thu phóng bản đồ">
             <button type="button" title="Phóng to" aria-label="Phóng to bản đồ" onClick={() => zoom(1.22)}>
@@ -496,18 +571,18 @@ export default function ExplorePage() {
             )}
           </div>
 
-          <div className="sp-stats-row">
+          <div className="sp-stats-row sp-stagger-1" key={`stats-${currentProvId}`}>
             <div className="sp-stat-tile">
               <div className="sp-stat-label">Diện tích</div>
-              <div className="sp-stat-val">{info ? `${fmtNumber(info.area)} km²` : '—'}</div>
+              <div className="sp-stat-val">{animatedArea}</div>
             </div>
             <div className="sp-stat-tile">
               <div className="sp-stat-label">Dân số</div>
-              <div className="sp-stat-val">{info ? fmtNumber(info.population) : '—'}</div>
+              <div className="sp-stat-val">{animatedPop}</div>
             </div>
           </div>
 
-          <div className="sp-cat-buttons">
+          <div className="sp-cat-buttons sp-stagger-2" key={`cats-${currentProvId}`}>
             <button className="cat-btn" type="button" onClick={() => openCardsPanel('history')}>
               {provDoc?.historyBg && <img className="cat-bg" src={provDoc.historyBg} alt="" />}
               <div className="cat-overlay" />

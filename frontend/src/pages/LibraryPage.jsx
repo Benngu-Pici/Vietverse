@@ -5,6 +5,7 @@ import { db } from '../config/firebase';
 import VV from '../utils/vvLearn';
 import Navbar from '../components/Navbar';
 import ChatWidget from '../components/ChatWidget';
+import ScrollProgressBar from '../components/ScrollProgressBar';
 import './LibraryPage.css';
 
 const FILTERS = [
@@ -26,13 +27,14 @@ const CAT_TAG = {
   'ngu-van': 'Ngữ văn',
 };
 
-function BookCard({ book, onOpen }) {
+function BookCard({ book, index, onOpen }) {
   const [imgErr, setImgErr] = useState(false);
   const catLabel = FILTER_LABELS[book.category] || 'Tài liệu';
 
   return (
     <div
       className="book-card"
+      style={{ animationDelay: `${Math.min(index * 45, 360)}ms` }}
       role="button"
       tabIndex={0}
       onClick={() => onOpen(book)}
@@ -190,6 +192,7 @@ export default function LibraryPage() {
       <div className="video-overlay" />
 
       <Navbar position="fixed" activePath="/library" />
+      <ScrollProgressBar />
 
       <section className="hero-section">
         <div className="hero-eyebrow">Kho tri thức số văn hóa Việt</div>
@@ -330,7 +333,9 @@ export default function LibraryPage() {
                 )}
               </div>
             ) : (
-              displayedBooks.map((book) => <BookCard key={book.id} book={book} onOpen={handleOpenBook} />)
+              displayedBooks.map((book, idx) => (
+                <BookCard key={`${activeFilter}-${book.id}`} book={book} index={idx} onOpen={handleOpenBook} />
+              ))
             )}
           </div>
         </div>
