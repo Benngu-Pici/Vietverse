@@ -17,6 +17,8 @@ const FILTERS = [
   { id: 'other', label: 'Khác' },
 ];
 
+const FILTER_LABELS = Object.fromEntries(FILTERS.map((f) => [f.id, f.label]));
+
 const CAT_TAG = {
   'lich-su': 'Lịch sử',
   'van-hoa': 'Văn hóa',
@@ -26,9 +28,21 @@ const CAT_TAG = {
 
 function BookCard({ book, onOpen }) {
   const [imgErr, setImgErr] = useState(false);
+  const catLabel = FILTER_LABELS[book.category] || 'Tài liệu';
 
   return (
-    <div className="book-card" onClick={() => onOpen(book)}>
+    <div
+      className="book-card"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(book)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(book);
+        }
+      }}
+    >
       <div className="book-cover-wrap">
         {book.coverUrl && !imgErr ? (
           <img src={book.coverUrl} alt={book.title} loading="lazy" onError={() => setImgErr(true)} />
@@ -39,6 +53,9 @@ function BookCard({ book, onOpen }) {
         )}
         {book.grade && <div className="grade-badge">{book.grade}</div>}
       </div>
+      <div className="book-meta-row">
+        <span className="book-cat-chip">{catLabel}</span>
+      </div>
       <div className="book-title">{book.title}</div>
     </div>
   );
@@ -47,13 +64,13 @@ function BookCard({ book, onOpen }) {
 export default function LibraryPage() {
   const location = useLocation();
   const videoRef = useRef(null);
+  const booksSectionRef = useRef(null);
 
   const [allBooks, setAllBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchInput, setSearchInput] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
   const [activeBook, setActiveBook] = useState(null);
 
   const learnQuery = useMemo(() => VV.readQuery(location.search), [location.search]);
@@ -77,7 +94,7 @@ export default function LibraryPage() {
         }
       } catch (e) {
         console.error(e);
-        if (!cancelled) setError('Không thể tải dữ liệu.');
+        if (!cancelled) setError('Không thể tải dữ liệu thư viện.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -128,8 +145,9 @@ export default function LibraryPage() {
       base = base.filter((b) => (b.category || 'other') === activeFilter);
     }
 
-    if (searchTerm) {
-      const qn = VV.norm(searchTerm);
+    const qTrim = searchInput.trim();
+    if (qTrim) {
+      const qn = VV.norm(qTrim);
       base = base.filter((b) =>
         VV.norm(
           [b.title, b.category, b.author, b.description]
@@ -140,7 +158,7 @@ export default function LibraryPage() {
     }
 
     return { displayedBooks: base, learnHitsCount: hitsCount };
-  }, [allBooks, learnQuery, activeFilter, searchTerm]);
+  }, [allBooks, learnQuery, activeFilter, searchInput]);
 
   const handleOpenBook = (book) => {
     if (!book.pdfUrl) {
@@ -162,6 +180,7 @@ export default function LibraryPage() {
   };
 
   const hasLearnQuery = learnQuery.tags.length > 0 || learnQuery.provinces.length > 0;
+  const hasActiveSearchOrFilter = activeFilter !== 'all' || searchInput.trim().length > 0;
 
   return (
     <div className="library-page">
@@ -173,124 +192,167 @@ export default function LibraryPage() {
       <Navbar position="fixed" activePath="/library" />
 
       <section className="hero-section">
-        <h1 className="hero-title">
-          Thư viện sách điện tử
-          <br />
-          Vietverse
-        </h1>
+        <div className="hero-eyebrow">Kho tri thức số văn hóa Việt</div>
+        <h1 className="hero-title">Thư viện sách điện tử Vietverse</h1>
         <p className="hero-desc">
-          Thư viện điện tử Vietverse là kho văn hóa số, nơi lưu trữ và trình bày các giá trị truyền thống Việt Nam qua hình ảnh, video và nội dung tương tác. Không chỉ để đọc, người dùng còn có thể học và trải nghiệm văn hóa một cách sinh động, hiện đại và dễ tiếp cận.
+          Lưu trữ và trình bày các giá trị truyền thống Việt Nam qua sách điện tử, hình ảnh và nội dung tương tác — kết nối trực tiếp với bản đồ khám phá và minigame học tập.
         </p>
         <div className="search-wrap">
           <div className="search-bar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <input
               type="text"
-              placeholder="Tìm kiếm sách, chủ đề, lớp học..."
+              placeholder="Tìm nhanh theo tên sách, chủ đề, lớp học..."
+              aria-label="Tìm kiếm sách điện tử"
               autoComplete="off"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') setSearchTerm(searchInput.trim());
+                if (e.key === 'Enter') {
+                  booksSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
               }}
             />
-            <svg className="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="9" y="2" width="6" height="11" rx="3" />
-              <path d="M19 10a7 7 0 01-14 0" />
-              <line x1="12" y1="19" x2="12" y2="22" />
-              <line x1="8" y1="22" x2="16" y2="22" />
-            </svg>
+            {searchInput && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                aria-label="Xóa từ khóa"
+                onClick={() => setSearchInput('')}
+              >
+                ✕
+              </button>
+            )}
           </div>
-          <button className="btn-search" type="button" onClick={() => setSearchTerm(searchInput.trim())}>
+          <button
+            className="btn-search"
+            type="button"
+            onClick={() => booksSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
             Tìm kiếm
           </button>
         </div>
       </section>
 
-      <section className="books-section">
-        <div className="books-header">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
-          </svg>
-          <h2>Sách Điện Tử</h2>
-        </div>
-
-        <div className="filter-pills">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`pill ${activeFilter === f.id ? 'active' : ''}`}
-              onClick={() => setActiveFilter(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {hasLearnQuery && (
-          <div className="learn-query-bar">
-            <span>
-              {learnHitsCount > 0
-                ? `🎮 Sách liên quan đến minigame vừa chơi (${learnHitsCount}):`
-                : '🎮 Chưa có sách khớp — hiển thị tất cả sách:'}
-            </span>
-            {learnQuery.tags.map((t) => (
-              <span key={t} className="lq-tag">
-                #{t}
-              </span>
-            ))}
-            {learnQuery.provinces.map((p) => (
-              <span key={p} className="lq-prov">
-                📍{p}
-              </span>
-            ))}
-            <Link to="/library" className="lq-reset">
-              Xem tất cả
-            </Link>
-          </div>
-        )}
-
-        <div className="books-grid">
-          {loading ? (
-            <div className="loading-books">
-              <div className="spinner" />
-              <span>Đang tải sách...</span>
-            </div>
-          ) : error ? (
-            <div className="loading-books">
-              <p style={{ color: 'var(--red)', fontWeight: 600 }}>{error}</p>
-            </div>
-          ) : displayedBooks.length === 0 ? (
-            <div className="empty-state">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="1.4">
+      <section className="books-section" ref={booksSectionRef}>
+        <div className="books-inner">
+          <div className="books-header">
+            <div className="books-header-left">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--vv-red)" strokeWidth="2.4" aria-hidden="true">
                 <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
               </svg>
-              <p>Chưa có sách nào trong thư viện.</p>
+              <h2>Sách Điện Tử</h2>
             </div>
-          ) : (
-            displayedBooks.map((book) => <BookCard key={book.id} book={book} onOpen={handleOpenBook} />)
+            {!loading && !error && (
+              <span className="books-count-badge">
+                Hiển thị {displayedBooks.length} / {allBooks.length} tài liệu
+              </span>
+            )}
+          </div>
+
+          <div className="filter-pills" role="tablist" aria-label="Lọc theo danh mục">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === f.id}
+                className={`pill ${activeFilter === f.id ? 'active' : ''}`}
+                onClick={() => setActiveFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {hasLearnQuery && (
+            <div className="learn-query-bar">
+              <span>
+                {learnHitsCount > 0
+                  ? `Sách liên quan đến bài học (${learnHitsCount}):`
+                  : 'Chưa có sách khớp trực tiếp — hiển thị tất cả sách:'}
+              </span>
+              {learnQuery.tags.map((t) => (
+                <span key={t} className="lq-tag">
+                  #{t}
+                </span>
+              ))}
+              {learnQuery.provinces.map((p) => (
+                <span key={p} className="lq-prov">
+                  {p}
+                </span>
+              ))}
+              <Link to="/library" className="lq-reset">
+                Xem tất cả
+              </Link>
+            </div>
           )}
+
+          <div className="books-grid" aria-busy={loading}>
+            {loading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div className="book-skel-card" key={i}>
+                  <div className="vv-skeleton book-skel-cover" />
+                  <div className="vv-skeleton book-skel-line" style={{ width: '48%' }} />
+                  <div className="vv-skeleton book-skel-line" style={{ width: '82%' }} />
+                </div>
+              ))
+            ) : error ? (
+              <div className="empty-state">
+                <p style={{ color: 'var(--vv-red)', fontWeight: 700 }}>{error}</p>
+              </div>
+            ) : displayedBooks.length === 0 ? (
+              <div className="empty-state">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c7b2b5" strokeWidth="1.4" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+                </svg>
+                <p>
+                  {hasActiveSearchOrFilter
+                    ? 'Không tìm thấy cuốn sách nào phù hợp với từ khóa hoặc bộ lọc hiện tại.'
+                    : 'Chưa có sách nào trong thư viện.'}
+                </p>
+                {hasActiveSearchOrFilter && (
+                  <button
+                    type="button"
+                    className="empty-reset-btn"
+                    onClick={() => {
+                      setActiveFilter('all');
+                      setSearchInput('');
+                    }}
+                  >
+                    Xem tất cả sách
+                  </button>
+                )}
+              </div>
+            ) : (
+              displayedBooks.map((book) => <BookCard key={book.id} book={book} onOpen={handleOpenBook} />)
+            )}
+          </div>
         </div>
       </section>
 
       {activeBook && (
-        <div className="pdf-viewer">
+        <div className="pdf-viewer" role="dialog" aria-modal="true" aria-label={activeBook.title}>
           <div className="viewer-backdrop" onClick={() => setActiveBook(null)} />
           <div className="viewer-panel">
             <div className="viewer-header">
               <h3>{activeBook.title}</h3>
               {getBookMinigameLink(activeBook) && (
                 <Link className="btn-mg" to={getBookMinigameLink(activeBook)}>
-                  🎮 Minigame liên quan
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <rect x="2" y="6" width="20" height="12" rx="4" />
+                    <line x1="6" y1="12" x2="10" y2="12" />
+                    <line x1="8" y1="10" x2="8" y2="14" />
+                  </svg>
+                  Minigame liên quan
                 </Link>
               )}
-              <button className="btn-close" type="button" onClick={() => setActiveBook(null)}>
+              <button className="btn-close" type="button" aria-label="Đóng trình đọc sách" onClick={() => setActiveBook(null)}>
                 ✕
               </button>
             </div>

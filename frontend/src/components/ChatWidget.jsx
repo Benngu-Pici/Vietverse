@@ -119,25 +119,43 @@ export default function ChatWidget() {
     e.target.style.height = Math.min(e.target.scrollHeight, 100) + 'px';
   };
 
+  const handleClearChat = () => {
+    historyRef.current = [];
+    setShowSuggestions(true);
+    setMessages([
+      {
+        role: 'bot',
+        html: '🇻🇳 Đã làm mới cuộc trò chuyện! Tôi là <strong>Vietverse AI</strong> — bạn muốn khám phá điều gì về lịch sử, văn hóa hay địa lý Việt Nam?',
+        isWelcome: true,
+      },
+    ]);
+  };
+
   return (
     <>
-      <button id="vv-bubble" onClick={togglePanel} title="Mở Vietverse AI" type="button">
+      <button id="vv-bubble" onClick={togglePanel} title="Mở Vietverse AI" aria-label="Mở trợ lý Vietverse AI" type="button">
         <img src="/assets/images/logo.png" alt="Vietverse AI" />
         {hasNotif && <span className="notif-dot" />}
       </button>
 
-      <div id="vv-panel" className={open ? 'open' : ''}>
+      <div id="vv-panel" className={open ? 'open' : ''} role="dialog" aria-label="Trợ lý Vietverse AI">
         <div className="vv-header">
           <img className="vv-header-logo" src="/assets/images/logo.png" alt="Vietverse AI" />
           <div className="vv-header-info">
             <div className="vv-header-name">Vietverse AI</div>
             <div className="vv-header-sub">
               <span className="vv-online-dot" />
-              Trực tuyến
+              Trợ lý văn hóa &amp; lịch sử Việt
             </div>
           </div>
           <div className="vv-header-actions">
-            <button className="vv-icon-btn" onClick={togglePanel} title="Thu nhỏ" type="button">
+            <button className="vv-icon-btn" onClick={handleClearChat} title="Làm mới đoạn chat" aria-label="Làm mới đoạn chat" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+            </button>
+            <button className="vv-icon-btn" onClick={togglePanel} title="Thu nhỏ" aria-label="Thu nhỏ khung chat" type="button">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <polyline points="18 15 12 9 6 15" />
               </svg>

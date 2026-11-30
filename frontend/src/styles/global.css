@@ -1,3 +1,5 @@
+@import './tokens.css';
+
 *,
 *::before,
 *::after {
@@ -6,12 +8,10 @@
   padding: 0;
 }
 
-:root {
-  --red: #d32f2f;
-  --red-dark: #b71c1c;
-  --gold: #ffb300;
-  --gold-dark: #c98a00;
-  --nh: 70px;
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html,
@@ -19,17 +19,25 @@ body,
 #root {
   min-height: 100%;
   width: 100%;
-  font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--vv-font-sans);
+  color: var(--vv-ink);
 }
 
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.04);
   border-radius: 8px;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #c62828;
+  background: rgba(200, 16, 46, 0.65);
   border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vv-red);
 }

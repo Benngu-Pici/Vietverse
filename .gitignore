@@ -29,6 +29,7 @@ backend/.env
 
 # Editor & OS
 .vscode/
+.agents/
 .DS_Store
 Thumbs.db
 

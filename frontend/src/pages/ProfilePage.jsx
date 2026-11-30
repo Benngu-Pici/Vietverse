@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import { get, onValue, ref, set, update } from 'firebase/database';
 import { auth, googleProvider, rtdb } from '../config/firebase';
+import VV from '../utils/vvLearn';
 import Navbar from '../components/Navbar';
 import './ProfilePage.css';
 
@@ -90,6 +91,8 @@ export default function ProfilePage() {
             email: u.email || '',
             color: 'blue',
             coins: 0,
+            exp: 0,
+            level: 1,
             purchasedSkins: { blue: true },
             direction: 'right',
             x: 1,
@@ -149,15 +152,16 @@ export default function ProfilePage() {
     }
   };
 
-  const handleSaveName = async () => {
+  const handleSaveName = async (e) => {
+    e.preventDefault();
     const newName = nameInput.trim();
     if (!newName) {
-      showToast('Vui lòng nhập tên!', 'error');
+      showToast('Vui lòng nhập tên hiển thị!', 'error');
       return;
     }
     if (!user) return;
     await update(ref(rtdb, `players/${user.uid}`), { name: newName });
-    showToast('✅ Đã lưu tên!', 'success');
+    showToast('Đã cập nhật tên hiển thị thành công!', 'success');
   };
 
   const handleSkinAction = async (skin, isOwned) => {
@@ -168,28 +172,30 @@ export default function ProfilePage() {
 
     if (isOwned) {
       await update(playerRef, { color: skin.color });
-      showToast(`✅ Đã trang bị skin ${skin.name}!`, 'success');
+      showToast(`Đã trang bị trang phục ${skin.name}!`, 'success');
     } else if (coins >= skin.price) {
       await update(playerRef, {
         coins: coins - skin.price,
         color: skin.color,
         purchasedSkins: { ...owned, [skin.color]: true },
       });
-      showToast(`🎉 Mua thành công skin ${skin.name}!`, 'success');
+      showToast(`Mở khóa thành công trang phục ${skin.name}!`, 'success');
     }
   };
 
   const coins = playerData?.coins || 0;
   const color = playerData?.color || 'blue';
   const owned = playerData?.purchasedSkins || { blue: true };
+  const ownedCount = SKIN_DATA.filter((s) => owned[s.color]).length;
+  const lvInfo = VV.levelInfo(playerData?.exp || 0);
 
   return (
     <div className="profile-page">
       {loadingAuth && (
         <div className="loading-overlay">
           <div className="spinner" />
-          <p style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 600 }}>
-            Đang kiểm tra đăng nhập...
+          <p style={{ color: 'var(--vv-ink-muted)', fontSize: 14, fontWeight: 600 }}>
+            Đang kiểm tra trạng thái đăng nhập...
           </p>
         </div>
       )}
@@ -197,14 +203,15 @@ export default function ProfilePage() {
       {!loadingAuth && !user && (
         <div className="auth-overlay">
           <form className="auth-box" onSubmit={handleAuthSubmit}>
-            <div className="auth-logo">🏮</div>
+            <img src="/assets/images/logo.png" alt="Vietverse" className="auth-brand-logo" />
             <h1>VIETVERSE</h1>
-            <p>Đăng nhập để xem hồ sơ của bạn</p>
+            <p>Đăng nhập để quản lý hồ sơ, xu thưởng và nhân vật của bạn</p>
 
             <input
               className="auth-input"
               type="email"
               placeholder="Email của bạn"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -212,17 +219,21 @@ export default function ProfilePage() {
               className="auth-input"
               type="password"
               placeholder="Mật khẩu"
+              autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
             <button className="auth-btn" type="submit">
-              {authMode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
+              {authMode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
             </button>
 
             <div className="auth-divider">hoặc</div>
 
             <button className="auth-btn google" type="button" onClick={handleGoogleSignIn}>
-              🔵 Tiếp tục với Google
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z" />
+              </svg>
+              Tiếp tục với Google
             </button>
 
             <div className="auth-toggle">
@@ -238,7 +249,9 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            <div className="auth-error">{authError}</div>
+            <div className="auth-error" role="alert">
+              {authError}
+            </div>
             <Link to="/" className="auth-back-home">
               ← Quay về Trang chủ
             </Link>
@@ -250,10 +263,37 @@ export default function ProfilePage() {
         <>
           <Navbar position="sticky" activePath="/profile" />
 
-          <div className="page">
+          <main className="page">
+            <div className="profile-top-bar">
+              <div className="profile-heading">
+                <h1>Hồ Sơ Nhà Khám Phá</h1>
+                <p>Tùy chỉnh nhân vật, theo dõi điểm kinh nghiệm và mở khóa trang phục mới.</p>
+              </div>
+              <div className="profile-actions">
+                <Link className="action-pill" to="/minigame">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                    <path d="M16 3.13a4 4 0 010 7.75" />
+                  </svg>
+                  Bạn bè &amp; Minigame
+                  {friendReqCount > 0 && <span className="nav-badge">{friendReqCount}</span>}
+                </Link>
+                <button className="action-pill danger" type="button" onClick={() => signOut(auth)}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  Đăng xuất
+                </button>
+              </div>
+            </div>
+
             <div className="avatar-layout">
-              <div>
-                <div className="avatar-preview-card">
+              <section className="avatar-preview-card">
+                <div className="avatar-stage">
                   <div className="avatar-character">
                     <div className="avatar-shadow" />
                     <div
@@ -261,28 +301,58 @@ export default function ProfilePage() {
                       style={{ backgroundPositionY: `${COLOR_SPRITE_Y[color] || 0}px` }}
                     />
                   </div>
-                  <div className="avatar-name">{playerData?.name || 'Player'}</div>
-                  <div className="avatar-email">{user.email || '—'}</div>
+                </div>
+                <div className="avatar-name">{playerData?.name || 'Player'}</div>
+                <div className="avatar-email">{user.email || '—'}</div>
+
+                <div className="exp-box">
+                  <div className="exp-head">
+                    <span className="exp-level">Cấp {lvInfo.level}</span>
+                    <span className="exp-num">
+                      {lvInfo.cur} / {lvInfo.need} EXP
+                    </span>
+                  </div>
+                  <div className="exp-bar">
+                    <div className="exp-fill" style={{ width: `${lvInfo.pct}%` }} />
+                  </div>
+                </div>
+
+                <div className="mini-stats">
+                  <div className="mini-stat">
+                    <div className="mini-stat-val">{coins}</div>
+                    <div className="mini-stat-label">Xu thưởng</div>
+                  </div>
+                  <div className="mini-stat">
+                    <div className="mini-stat-val crimson">
+                      {ownedCount}/{SKIN_DATA.length}
+                    </div>
+                    <div className="mini-stat-label">Trang phục</div>
+                  </div>
+                </div>
+
+                <form className="name-form-row" onSubmit={handleSaveName}>
                   <input
                     className="avatar-name-input"
                     maxLength={12}
                     placeholder="Tên hiển thị"
+                    aria-label="Tên hiển thị"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
                   />
-                  <button className="save-name-btn" type="button" onClick={handleSaveName}>
-                    💾 Lưu tên
+                  <button className="save-name-btn" type="submit">
+                    Lưu tên
                   </button>
-                  <div className="coins-info">
-                    <div className="coins-big">💰 {coins}</div>
-                    <div className="coins-label">Xu hiện có — thu thập trong các map</div>
+                </form>
+              </section>
+
+              <section className="skin-panel">
+                <div className="skin-panel-head">
+                  <div>
+                    <h3>Cửa Hàng Trang Phục</h3>
+                    <p>Sử dụng xu thu thập được từ các bản đồ và câu hỏi văn hóa để mở khóa.</p>
                   </div>
                 </div>
-              </div>
 
-              <div className="skin-panel">
-                <h3>🎨 Cửa hàng Skin</h3>
-                <p>Mua skin mới bằng xu thu thập được khi chơi trong các map.</p>
                 <div className="skin-grid">
                   {SKIN_DATA.map((skin) => {
                     const isOwned = !!owned[skin.color];
@@ -293,13 +363,13 @@ export default function ProfilePage() {
                     let btnText = `Thiếu ${skin.price - coins} xu`;
                     if (isEquipped) {
                       btnClass = 'equipped-state';
-                      btnText = '✓ Đang dùng';
+                      btnText = 'Đang trang bị';
                     } else if (isOwned) {
                       btnClass = 'equip';
                       btnText = 'Trang bị';
                     } else if (canAfford) {
                       btnClass = 'buy';
-                      btnText = `Mua ${skin.price} xu`;
+                      btnText = `Mở khóa · ${skin.price} xu`;
                     }
 
                     return (
@@ -317,7 +387,7 @@ export default function ProfilePage() {
                         ) : isOwned ? (
                           <span className="skin-badge owned-badge">ĐÃ SỞ HỮU</span>
                         ) : (
-                          <span className="skin-badge price">💰 {skin.price} xu</span>
+                          <span className="skin-badge price">{skin.price} xu</span>
                         )}
 
                         <div className="skin-color-name">{skin.name}</div>
@@ -333,21 +403,9 @@ export default function ProfilePage() {
                     );
                   })}
                 </div>
-              </div>
+              </section>
             </div>
-          </div>
-
-          <div className="bottom-util-bar">
-            <div className="bub-card">
-              💰 <span className="bub-coins">{coins}</span> xu
-            </div>
-            <Link className="bub-friends-btn" to="/minigame">
-              👥 Bạn bè {friendReqCount > 0 && <span className="nav-badge">{friendReqCount}</span>}
-            </Link>
-            <button className="bub-logout-btn" type="button" onClick={() => signOut(auth)}>
-              Đăng xuất
-            </button>
-          </div>
+          </main>
         </>
       )}
 
