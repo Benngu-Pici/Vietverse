@@ -19,6 +19,8 @@ import AdminExplorePage from './pages/admin/AdminExplorePage';
 import AdminMinigamePage from './pages/admin/AdminMinigamePage';
 import AdminLibraryPage from './pages/admin/AdminLibraryPage';
 
+const GameRoute = React.lazy(() => import('./game/GameRoute'));
+
 function PreserveQueryRedirect({ to }) {
   const { search, hash } = useLocation();
   return <Navigate to={`${to}${search}${hash}`} replace />;
@@ -35,8 +37,9 @@ export default function App() {
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/ar" element={<ArPage />} />
-        <Route path="/minigame" element={<MinigamePage />} />
+        <Route path="/minigame/*" element={<MinigamePage />} />
         <Route path="/create" element={<CreateMapPage />} />
+        <Route path="/game3d" element={<React.Suspense fallback={<p>Đang mở Bến Vạn Sắc…</p>}><GameRoute /></React.Suspense>} />
         <Route path="/play" element={<PlayGamePage />} />
         <Route path="/chat" element={<ChatPage />} />
 

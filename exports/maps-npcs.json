@@ -1,0 +1,1640 @@
+{
+  "-OvXltyunxHuSR-8tD86": {
+    "mapId": "-OvXltyunxHuSR-8tD86",
+    "name": "Map test 1",
+    "description": "",
+    "creatorName": "DARK BEAR",
+    "provinces": [],
+    "tags": [],
+    "npcCount": 2,
+    "npcs": [
+      {
+        "dialogue": [
+          "Xin chào và chào mừng bạn đến với VietVerse! Đây là thế giới nơi bạn có thể khám phá văn hóa, lịch sử và những địa danh nổi tiếng của Việt Nam theo một cách hoàn toàn mới. Chúc bạn có những trải nghiệ",
+          "Rất vui được gặp bạn tại VietVerse! Hành trình khám phá đang chờ phía trước, từ những công trình cổ kính đến các vùng đất đặc sắc trên khắp Việt Nam. Hãy bắt đầu chuyến phiêu lưu của mình ngay thôi!",
+          "Chào mừng bạn đến với VietVerse! Tôi sẽ là người đồng hành giúp bạn làm quen với thế giới này. Hãy tự do khám phá, trò chuyện với các nhân vật và tận hưởng những điều thú vị đang chờ đón bạn!"
+        ],
+        "name": "Chun Chun",
+        "x": 6,
+        "y": 13
+      },
+      {
+        "dialogue": [
+          "Xin chào và chào mừng bạn đến với VietVerse! Đây là thế giới nơi bạn có thể khám phá văn hóa, lịch sử và những địa danh nổi tiếng của Việt Nam theo một cách hoàn toàn mới. Chúc bạn có những trải nghiệ",
+          "Rất vui được gặp bạn tại VietVerse! Hành trình khám phá đang chờ phía trước, từ những công trình cổ kính đến các vùng đất đặc sắc trên khắp Việt Nam. Hãy bắt đầu chuyến phiêu lưu của mình ngay thôi!",
+          "Chào mừng bạn đến với VietVerse! Tôi sẽ là người đồng hành giúp bạn làm quen với thế giới này. Hãy tự do khám phá, trò chuyện với các nhân vật và tận hưởng những điều thú vị đang chờ đón bạn!"
+        ],
+        "name": "Chun Chun 2",
+        "x": 25,
+        "y": 21
+      }
+    ]
+  },
+  "-P1rsrn_dMli57sE2B9p": {
+    "mapId": "-P1rsrn_dMli57sE2B9p",
+    "name": "ádf",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [
+      "TP Hà Nội"
+    ],
+    "tags": [
+      "Âm nhạc dân gian"
+    ],
+    "npcCount": 0,
+    "npcs": []
+  },
+  "-P1sxC7LhY2Z2Ns33D2p": {
+    "mapId": "-P1sxC7LhY2Z2Ns33D2p",
+    "name": "test",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [],
+    "tags": [
+      "Lịch sử"
+    ],
+    "npcCount": 1,
+    "npcs": [
+      {
+        "dialogue": [
+          "nnn"
+        ],
+        "name": "klk",
+        "quiz": [
+          {
+            "correct": 1,
+            "explain": "hmmm",
+            "id": "p4489z",
+            "options": [
+              "u",
+              "k",
+              "j",
+              "j"
+            ],
+            "q": "jjj"
+          }
+        ],
+        "x": 2,
+        "y": 3
+      }
+    ]
+  },
+  "-P22d46jj_xj30XlTjZz": {
+    "mapId": "-P22d46jj_xj30XlTjZz",
+    "name": "HOÀNG THÀNH THĂNG LONG",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [
+      "TP Hà Nội"
+    ],
+    "tags": [
+      "Lịch sử"
+    ],
+    "npcCount": 1,
+    "npcs": [
+      {
+        "dialogue": [
+          "Chào bạn, mình là An Nhiên. Mình đang viết một bài thuyết minh về Hoàng thành Thăng Long. Bản nháp có rồng bay, có cung điện, có một mảnh ngói… nhưng có lẽ mình đã kể quá nhanh. Bạn giúp mình nghe kỹ",
+          "Bản nháp viết: Năm 1010, Lý Thánh Tông dời đô nước Đại Việt. Bạn nhận thấy điều gì?",
+          "Mốc năm cần đi cùng đúng người và đúng tên nước. Nếu ghép các chi tiết từ hai giai đoạn, câu nghe quen vẫn có thể sai. Mình mở thẻ nền trước để hai chúng ta cùng có điểm tựa nhé.",
+          "Bạn phát hiện hai chi tiết bị ghép nhầm. Mình đã lấy tên vua và quốc hiệu của mốc 1054 đưa vào câu chuyện 1010. Lịch sử không chỉ là nhớ một con số; còn là đặt những thông tin đi cùng nó cho đúng.",
+          "THẺ 1 — ĐÚNG MỐC, ĐÚNG TÊN. Năm 1010, Lý Thái Tổ, tức Lý Công Uẩn, quyết định dời đô từ Hoa Lư về Đại La. Khi ấy quốc hiệu là Đại Cồ Việt. Tên Thăng Long gắn với kinh đô thời Lý; Đại Việt là quốc hiệu",
+          "Mình rất thích câu chuyện rồng bay và nghĩa tên Thăng Long. Để câu chuyện vẫn đẹp mà không bị kể quá mức, nên giới thiệu thế nào?",
+          "Đúng rồi. Gọi đúng loại câu chuyện không làm nó kém ý nghĩa. Nó giúp người xem vừa hiểu cách tên kinh đô được kể lại, vừa biết khi nào cần tìm bằng chứng về công trình và niên đại.",
+          "Năm 1010 không có ảnh chụp để chứng minh điều ấy. Mình sẽ giới thiệu đây là câu chuyện lưu truyền gắn với tên Thăng Long. Với hiện vật và công trình, chúng ta cần một cách tìm hiểu khác: xem nguồn, ni",
+          "THẺ 2 — DỜI ĐÔ KHÔNG XÓA KINH ĐÔ CŨ. Chiếu dời đô thể hiện cân nhắc về vị trí, địa thế và điều kiện phát triển ở Đại La. Hoa Lư và Đại La đáp ứng nhu cầu trong những bối cảnh khác nhau. Chuyển kinh đô",
+          "Trở lại mảnh ngói giả định lúc đầu: mình nên làm gì trước khi gắn cho nó một năm cụ thể?",
+          "Bạn đã cho mảnh ngói một cơ hội được hiểu đúng. Một vật nhỏ có thể cung cấp thông tin lớn, nhưng thông tin ấy phụ thuộc vào nơi nó được tìm thấy và cách nghiên cứu. Mình sẽ ghi rõ chỗ chưa xác định, t",
+          "Một năm dễ nhớ không phải là bằng chứng. Nếu chưa biết mảnh ngói thuộc giai đoạn nào, mình nên nói chưa xác định và tìm thêm thông tin. Khoảng chưa biết không phải lỗi của hiện vật; đó là việc người n",
+          "THẺ 3 — ĐỌC NHỮNG LỚP LỊCH SỬ. Dấu tích tại 18 Hoàng Diệu bổ sung cho công trình trên mặt đất, giúp nhận biết nhiều giai đoạn xây dựng. Đoan Môn, nền điện Kính Thiên và các di tích không phải tất cả đ",
+          "Nhóm thiết kế muốn dùng một ảnh đẹp cho cả dòng thời gian và ghi tất cả kiến trúc đều từ năm 1010. Mình nên góp ý gì?",
+          "Đúng vậy. Ảnh giúp ta quan sát, nhưng không tự cho biết công trình thuộc triều đại nào. Mình sẽ hỏi rõ ảnh chụp gì và nguồn nào xác nhận niên đại, rồi mới đặt vào dòng thời gian.",
+          "Vị trí một ảnh trong bài không chứng minh tuổi công trình. Cũng như mảnh ngói, kiến trúc cần được đặt vào bối cảnh. Mình sẽ đề nghị kiểm tra từng công trình, kể cả khi việc ấy làm bản thuyết minh dài",
+          "Bản nháp đã thay đổi nhiều. Nếu giữ một lời nhắn cho người xem, bạn muốn chọn lời nào? Hai lựa chọn đều có giá trị, không tính điểm.",
+          "Mình sẽ giữ cả hai lời nhắc: trân trọng hiện vật nhỏ và sẵn sàng kiểm tra thêm. Người thuyết minh cần nói rõ đâu là điều nguồn cho biết, đâu là cách mình hiểu và đâu là phần còn phải tìm. Cảm ơn bạn.",
+          "THẺ BỔ SUNG — ĐỌC ĐÚNG HỒ SƠ UNESCO. Đối tượng được ghi danh năm 2010 là Khu trung tâm Hoàng thành Thăng Long – Hà Nội, không phải toàn bộ thành phố Hà Nội. Hồ sơ cũng nêu dấu ấn giao lưu trong không",
+          "Bạn muốn làm gì tiếp? Quiz có 25 câu, gồm điều đã đọc ở Explore và thẻ vừa xem. Câu suy luận có thể cần đọc chậm hơn; bạn nhỏ có thể nhờ người lớn đọc cùng."
+        ],
+        "name": "An Nhiên",
+        "quiz": [
+          {
+            "correct": 1,
+            "explain": "Lý Thái Tổ, tức Lý Công Uẩn, gắn với quyết định dời đô năm 1010. Lý Thánh Tông gắn với mốc đổi quốc hiệu năm 1054 trong bài.",
+            "id": "llr5ku",
+            "options": [
+              "Lý Thánh Tông",
+              "Lý Thái Tổ",
+              "Gia Long",
+              "Minh Mạng"
+            ],
+            "q": "Vị vua nào quyết định dời đô năm 1010?"
+          },
+          {
+            "correct": 2,
+            "explain": "Năm 1010 là mốc dời đô. Năm 1054 thuộc câu chuyện quốc hiệu; 2010 là năm ghi danh di sản, cách mốc dời đô một nghìn năm.",
+            "id": "hwf4aj",
+            "options": [
+              "1054",
+              "1698",
+              "1010",
+              "2010"
+            ],
+            "q": "Quyết định dời đô trong Explore diễn ra vào năm nào?"
+          },
+          {
+            "correct": 3,
+            "explain": "Chiếu dời đô gắn với việc chuyển từ Hoa Lư về Đại La. Huế là kinh đô triều Nguyễn ở một giai đoạn khác.",
+            "id": "bx3elo",
+            "options": [
+              "Huế",
+              "Gia Định",
+              "Đà Nẵng",
+              "Hoa Lư"
+            ],
+            "q": "Kinh đô được chuyển từ đâu đến Đại La?"
+          },
+          {
+            "correct": 1,
+            "explain": "Explore giải thích Thăng Long là Rồng bay lên. Đây là nghĩa tên gọi gắn với câu chuyện lưu truyền, không phải bằng chứng trực tiếp về một hiện tượng tự nhiên.",
+            "id": "glfjwy",
+            "options": [
+              "Sông uốn quanh",
+              "Rồng bay lên",
+              "Núi che chở",
+              "Thành bên biển"
+            ],
+            "q": "Tên Thăng Long mang nghĩa nào được nêu trong bài?"
+          },
+          {
+            "correct": 2,
+            "explain": "Năm 1010 vẫn là Đại Cồ Việt. Quốc hiệu Đại Việt được đặt dưới thời Lý Thánh Tông năm 1054, nên không được gán ngược vào mốc 1010.",
+            "id": "4yiqy8",
+            "options": [
+              "Đại Việt",
+              "Việt Nam",
+              "Đại Cồ Việt",
+              "Đại Nam"
+            ],
+            "q": "Năm 1010, quốc hiệu được dùng là gì?"
+          },
+          {
+            "correct": 3,
+            "explain": "Explore nêu năm 1054 dưới thời Lý Thánh Tông. Cần tách mốc quốc hiệu khỏi mốc dời đô 1010.",
+            "id": "u58pyj",
+            "options": [
+              "1010",
+              "1858",
+              "2010",
+              "1054"
+            ],
+            "q": "Quốc hiệu Đại Việt xuất hiện vào năm nào theo Explore?"
+          },
+          {
+            "correct": 0,
+            "explain": "Khu khảo cổ 18 Hoàng Diệu cung cấp dấu tích dưới đất bổ sung cho công trình còn trên mặt đất. Các nơi khác thuộc những chủ đề lịch sử khác.",
+            "id": "ocjycr",
+            "options": [
+              "18 Hoàng Diệu",
+              "Thành Điện Hải",
+              "Chợ Bến Thành",
+              "Cửa biển Đà Nẵng"
+            ],
+            "q": "Địa điểm khảo cổ nào được bài đọc nhắc đến?"
+          },
+          {
+            "correct": 3,
+            "explain": "Bài đọc nhấn mạnh điều kiện địa điểm và nhu cầu phát triển. Việc chuyển đi không phủ nhận vai trò trước đó của Hoa Lư.",
+            "id": "oea9x4",
+            "options": [
+              "Quyết định chỉ dựa trên việc tên Đại La ngắn hơn Hoa Lư",
+              "Mọi nơi có núi đều không thể từng làm kinh đô",
+              "Hoa Lư chưa từng có vai trò trong lịch sử nhà nước",
+              "Đại La được cân nhắc về vị trí, địa thế và khả năng phát triển"
+            ],
+            "q": "Vì sao việc dời đô được xem là lựa chọn cho nhu cầu lâu dài?"
+          },
+          {
+            "correct": 3,
+            "explain": "Vai trò của một nơi cần được hiểu trong bối cảnh từng giai đoạn. Đổi kinh đô không xóa lịch sử của kinh đô cũ.",
+            "id": "4py874",
+            "options": [
+              "Mất toàn bộ giá trị lịch sử vì kinh đô đã chuyển đi",
+              "Được đổi tên thành Đại La ngay khi vua rời đi",
+              "Trở thành một phần của khu khảo cổ 18 Hoàng Diệu",
+              "Vẫn có giá trị lịch sử, dù không còn là nơi được chọn làm kinh đô lúc ấy"
+            ],
+            "q": "Cách hiểu nào phù hợp về Hoa Lư sau quyết định năm 1010?"
+          },
+          {
+            "correct": 0,
+            "explain": "Tên quen thuộc hiện nay không nên được dùng thay cho mọi tên trong quá khứ. Cũng cần phân biệt tên địa điểm với quốc hiệu.",
+            "id": "x1g1fz",
+            "options": [
+              "Tên gọi gắn với những giai đoạn và bối cảnh khác nhau",
+              "Ba tên luôn chỉ ba quốc gia hoàn toàn khác nhau",
+              "Mọi tư liệu dùng ba tên ấy đều được viết trong năm 1010",
+              "Tên Hà Nội là quốc hiệu thay cho Đại Cồ Việt năm 1054"
+            ],
+            "q": "Vì sao phải phân biệt Đại La, Thăng Long và Hà Nội khi đọc tư liệu?"
+          },
+          {
+            "correct": 3,
+            "explain": "Câu chuyện có giá trị trong cách người đời kể về tên Thăng Long. Nó không thay thế bằng chứng vật chất hay chứng minh niên đại của mọi công trình.",
+            "id": "nmieby",
+            "options": [
+              "Một quan sát khoa học đã được ảnh chụp năm 1010 xác nhận",
+              "Bằng chứng mọi công trình hiện nay đều được dựng cùng ngày",
+              "Dữ kiện cho phép bỏ qua toàn bộ tư liệu khảo cổ",
+              "Một câu chuyện lưu truyền gắn với ý nghĩa tên kinh đô"
+            ],
+            "q": "Nên tiếp nhận câu chuyện rồng bay như thế nào?"
+          },
+          {
+            "correct": 2,
+            "explain": "Các loại dấu tích cung cấp những thông tin khác nhau. Kết hợp chúng giúp hiểu sự tiếp nối và biến đổi của khu vực.",
+            "id": "r0jjix",
+            "options": [
+              "Chúng luôn là các bản sao giống hệt của một công trình",
+              "Dấu tích dưới đất chỉ dùng để trang trí cho di tích trên mặt đất",
+              "Chúng giúp nhận biết không gian sử dụng và nhiều giai đoạn xây dựng",
+              "Chỉ phần nhìn thấy trên mặt đất mới mang thông tin lịch sử"
+            ],
+            "q": "Vì sao di tích trên mặt đất và dấu tích dưới đất bổ sung cho nhau?"
+          },
+          {
+            "correct": 1,
+            "explain": "Giá trị không chỉ ở vẻ đẹp hay độ nguyên vẹn mà còn ở bối cảnh và thông tin hiện vật cung cấp. Không thể chỉ nhìn rồi khẳng định một ngày sản xuất chính xác.",
+            "id": "iim6wj",
+            "options": [
+              "Mọi mảnh ngói đều có thể xác định ngày sản xuất bằng mắt thường",
+              "Vị trí tìm thấy và đặc điểm của nó có thể giúp xác định giai đoạn",
+              "Hiện vật vỡ luôn có giá trị hơn mọi công trình nguyên vẹn",
+              "Mảnh ngói tự chứng minh toàn bộ câu chuyện rồng bay"
+            ],
+            "q": "Một mảnh ngói vỡ vẫn có thể có giá trị nghiên cứu vì sao?"
+          },
+          {
+            "correct": 1,
+            "explain": "Nhiều lớp lịch sử nói đến nhiều giai đoạn, không phải các lớp sơn hay một niên đại chung cho mọi công trình.",
+            "id": "3p5vpg",
+            "options": [
+              "Một tòa nhà được sơn nhiều lớp cùng trong ngày dời đô",
+              "Nhiều thời kỳ để lại dấu tích tiếp nối và biến đổi tại khu vực",
+              "Mọi vật trong khu di sản đều có tuổi bằng nhau",
+              "Các công trình hiện nay đều nguyên vẹn từ năm 1010"
+            ],
+            "q": "Cách hiểu nào đúng với cụm “di sản nhiều lớp”?"
+          },
+          {
+            "correct": 3,
+            "explain": "Explore nêu khu thành Hà Nội tiếp tục được sử dụng và biến đổi. Vai trò thay đổi không đồng nghĩa lịch sử trước đó hay mọi dấu tích đều biến mất.",
+            "id": "1q6v8x",
+            "options": [
+              "Hà Nội chưa từng có vai trò trung tâm chính trị trước đó",
+              "Mọi dấu tích tại Thăng Long biến mất ngay khi nhà Nguyễn thành lập",
+              "Huế và Thăng Long luôn là hai tên của một thành phố",
+              "Vai trò của khu thành Hà Nội thay đổi theo bối cảnh triều đại"
+            ],
+            "q": "Việc triều Nguyễn đặt kinh đô ở Huế cho thấy điều gì?"
+          },
+          {
+            "correct": 2,
+            "explain": "Đây là hai loại sự kiện khác nhau. Ghi danh di sản không phải là ngày di tích bắt đầu tồn tại.",
+            "id": "qlxg2a",
+            "options": [
+              "1010 gắn với ghi danh; 2010 mới là lúc khu thành xuất hiện",
+              "Cả hai đều là năm đổi quốc hiệu sang Đại Việt",
+              "1010 gắn với dời đô; 2010 gắn với ghi danh di sản thế giới",
+              "Cả hai đều là năm toàn bộ công trình hiện nay được xây"
+            ],
+            "q": "Điểm khác nhau giữa mốc 1010 và 2010 trong câu chuyện Hoàng thành là gì?"
+          },
+          {
+            "correct": 0,
+            "explain": "Thẻ đã trộn người và quốc hiệu của các mốc khác nhau. Năm 1010 gắn với Lý Thái Tổ và Đại Cồ Việt; năm 1054 gắn với Lý Thánh Tông và Đại Việt.",
+            "id": "nfpo2u",
+            "options": [
+              "Lý Thái Tổ dời đô nước Đại Cồ Việt năm 1010",
+              "Lý Thánh Tông dời đô nước Đại Cồ Việt năm 2010",
+              "Lý Thái Tổ đổi quốc hiệu thành Đại Việt năm 1010",
+              "Gia Long dời đô nước Đại Việt năm 1054"
+            ],
+            "q": "Một thẻ viết “Năm 1010, vua Lý Thánh Tông dời đô nước Đại Việt”. Bạn sửa thành gì?"
+          },
+          {
+            "correct": 2,
+            "explain": "Cần đối chiếu từng công trình thay vì gán một mốc chung. Cả năm dời đô lẫn năm ghi danh đều không đại diện cho ngày xây của toàn bộ di tích.",
+            "id": "ke4937",
+            "options": [
+              "Lấy năm 1010 làm năm xây chung vì đó là mốc chính của bài",
+              "Dùng năm 2010 làm niên đại chung vì hồ sơ ghi danh có năm ấy",
+              "Kiểm tra niên đại từng công trình và chú thích theo từng giai đoạn",
+              "Dùng niên đại công trình nổi bật nhất thay cho các công trình còn lại"
+            ],
+            "q": "Nhóm làm phim định ghi “Tất cả công trình Hoàng thành đều xây năm 1010”. Bạn đề xuất cách làm nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Màu giống nhau chưa đủ để xác định niên đại. Cần bối cảnh khảo cổ; câu hỏi không yêu cầu người chơi tự định tuổi hiện vật bằng mắt.",
+            "id": "wquo0g",
+            "options": [
+              "Cần nghiên cứu vị trí, lớp đất và đặc điểm trước khi kết luận cùng thời",
+              "Ưu tiên màu sắc giống nhau để kết luận hai mảnh thuộc cùng thời",
+              "Lấy năm 1010 làm mốc chung vì đều tìm được trong khu Hoàng thành",
+              "Chọn niên đại của công trình gần đó mà không kiểm tra lớp đất"
+            ],
+            "q": "Trong tình huống giả định, hai mảnh ngói giống màu được tìm ở hai lớp đất khác nhau. Kết luận nào hợp lý nhất?"
+          },
+          {
+            "correct": 0,
+            "explain": "Cặp sơ đồ và niên biểu trực tiếp giúp đối chiếu sự nối tiếp theo thời gian. Tư liệu đẹp hoặc được lặp lại chưa đủ chứng minh nhiều giai đoạn.",
+            "id": "dpvps2",
+            "options": [
+              "Sơ đồ các lớp khảo cổ và niên biểu những giai đoạn xây dựng",
+              "Hai ảnh toàn cảnh cùng thời điểm, không kèm niên đại công trình",
+              "Bản kể chuyện rồng bay và tranh minh họa được vẽ theo câu chuyện",
+              "Sơ đồ tham quan hiện nay và ảnh cổng vào, không có lớp thời gian"
+            ],
+            "q": "Bạn chỉ được chọn hai loại tư liệu để giải thích di sản nhiều lớp. Nên chọn cặp nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Giá trị lịch sử không phụ thuộc hoàn toàn vào chức năng hiện tại. Cần hiểu lựa chọn địa điểm trong hoàn cảnh của từng thời kỳ.",
+            "id": "82wz71",
+            "options": [
+              "Hai địa điểm đáp ứng nhu cầu khác nhau ở những bối cảnh lịch sử khác nhau",
+              "Mọi kinh đô cũ đều quan trọng hơn mọi kinh đô mới",
+              "Hoa Lư và Đại La thực ra chỉ là một nơi đổi tên",
+              "Giá trị lịch sử chỉ tồn tại ở nơi đang giữ vai trò thủ đô"
+            ],
+            "q": "Một bạn bảo: “Dời đô chứng tỏ Hoa Lư không có giá trị.” Bạn dùng lập luận nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Ảnh minh họa không tự xác nhận niên đại kiến trúc. Câu hỏi chỉ kiểm tra cách dùng tư liệu; người chơi không cần nhận dạng công trình từ một ảnh bên ngoài.",
+            "id": "0ebd3m",
+            "options": [
+              "Tìm tên và niên đại công trình trước khi gắn ảnh với mốc 1010",
+              "Lấy năm của sự kiện chính trong bài làm niên đại công trình",
+              "Lấy năm UNESCO ghi danh làm năm hoàn thành công trình trong ảnh",
+              "Dựa vào màu cũ của ảnh để xếp công trình vào thời nhà Lý"
+            ],
+            "q": "Bạn thấy ảnh minh họa của bài có một công trình nhưng không có chú thích niên đại. Nên làm gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Hồ sơ UNESCO mang tên Khu trung tâm Hoàng thành Thăng Long – Hà Nội. Không nên mở rộng phạm vi ghi danh thành toàn thành phố.",
+            "id": "x7rx98",
+            "options": [
+              "Toàn bộ mọi công trình của thành phố Hà Nội",
+              "Khu trung tâm Hoàng thành Thăng Long – Hà Nội",
+              "Chỉ riêng câu chuyện rồng bay trong sử sách",
+              "Tất cả các kinh đô Việt Nam trong cùng một hồ sơ"
+            ],
+            "q": "Theo thẻ bổ sung của An Nhiên, đối tượng được UNESCO ghi danh là gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Hồ sơ UNESCO đặt khu di sản trong không gian giao lưu của vùng hạ lưu sông Hồng. Giao lưu không đồng nghĩa mọi công trình có cùng nguồn gốc hay cùng niên đại.",
+            "id": "aacmew",
+            "options": [
+              "Di sản hình thành hoàn toàn tách biệt khỏi mọi vùng khác",
+              "Di sản phản ánh sự tiếp xúc và giao lưu qua thời gian",
+              "Mọi công trình tại đây đều do cùng một nhóm xây trong một năm",
+              "Giao lưu khiến mọi lớp lịch sử địa phương không còn giá trị"
+            ],
+            "q": "Thẻ bổ sung nhắc dấu ấn giao lưu từ phía bắc và từ Champa ở phía nam. Ý nghĩa phù hợp là gì?"
+          },
+          {
+            "correct": 2,
+            "explain": "Cần dùng đúng đối tượng của hồ sơ, không đánh đồng khu di sản với toàn bộ đơn vị hành chính. Đây là kỹ năng kiểm tra phạm vi của một khẳng định.",
+            "id": "4tnzlv",
+            "options": [
+              "Giữ toàn bộ Hà Nội rồi thêm mọi công trình mới xây",
+              "Thay Hà Nội bằng mọi thành phố từng làm kinh đô",
+              "Nêu đúng khu trung tâm Hoàng thành Thăng Long – Hà Nội và phạm vi hồ sơ",
+              "Bỏ tên địa điểm vì ghi danh không cần xác định khu vực"
+            ],
+            "q": "Sau khi đọc thẻ UNESCO, bạn sửa nhãn “Toàn bộ Hà Nội là một di sản được ghi danh năm 2010” thế nào?"
+          }
+        ],
+        "talk": {
+          "nodes": [
+            {
+              "choices": [
+                {
+                  "label": "Mình cùng đọc bản nháp.",
+                  "next": "n2"
+                },
+                {
+                  "label": "Mình sẽ quay lại sau.",
+                  "next": "end"
+                }
+              ],
+              "id": "n1",
+              "text": "Chào bạn, mình là An Nhiên. Mình đang viết một bài thuyết minh về Hoàng thành Thăng Long. Bản nháp có rồng bay, có cung điện, có một mảnh ngói… nhưng có lẽ mình đã kể quá nhanh. Bạn giúp mình nghe kỹ"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Cần kiểm tra lại cả tên vua và quốc hiệu.",
+                  "next": "n4"
+                },
+                {
+                  "label": "Có năm 1010 là đủ, các tên còn lại không quan trọng.",
+                  "next": "n3"
+                }
+              ],
+              "id": "n2",
+              "text": "Bản nháp viết: Năm 1010, Lý Thánh Tông dời đô nước Đại Việt. Bạn nhận thấy điều gì?"
+            },
+            {
+              "id": "n3",
+              "next": "n5",
+              "text": "Mốc năm cần đi cùng đúng người và đúng tên nước. Nếu ghép các chi tiết từ hai giai đoạn, câu nghe quen vẫn có thể sai. Mình mở thẻ nền trước để hai chúng ta cùng có điểm tựa nhé."
+            },
+            {
+              "id": "n4",
+              "next": "n5",
+              "text": "Bạn phát hiện hai chi tiết bị ghép nhầm. Mình đã lấy tên vua và quốc hiệu của mốc 1054 đưa vào câu chuyện 1010. Lịch sử không chỉ là nhớ một con số; còn là đặt những thông tin đi cùng nó cho đúng."
+            },
+            {
+              "id": "n5",
+              "next": "n6",
+              "text": "THẺ 1 — ĐÚNG MỐC, ĐÚNG TÊN. Năm 1010, Lý Thái Tổ, tức Lý Công Uẩn, quyết định dời đô từ Hoa Lư về Đại La. Khi ấy quốc hiệu là Đại Cồ Việt. Tên Thăng Long gắn với kinh đô thời Lý; Đại Việt là quốc hiệu"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Nói rõ đây là câu chuyện được sử sách lưu truyền.",
+                  "next": "n7"
+                },
+                {
+                  "label": "Nói đây là hiện tượng đã được ảnh chụp năm 1010 xác nhận.",
+                  "next": "n8"
+                }
+              ],
+              "id": "n6",
+              "text": "Mình rất thích câu chuyện rồng bay và nghĩa tên Thăng Long. Để câu chuyện vẫn đẹp mà không bị kể quá mức, nên giới thiệu thế nào?"
+            },
+            {
+              "id": "n7",
+              "next": "n9",
+              "text": "Đúng rồi. Gọi đúng loại câu chuyện không làm nó kém ý nghĩa. Nó giúp người xem vừa hiểu cách tên kinh đô được kể lại, vừa biết khi nào cần tìm bằng chứng về công trình và niên đại."
+            },
+            {
+              "id": "n8",
+              "next": "n9",
+              "text": "Năm 1010 không có ảnh chụp để chứng minh điều ấy. Mình sẽ giới thiệu đây là câu chuyện lưu truyền gắn với tên Thăng Long. Với hiện vật và công trình, chúng ta cần một cách tìm hiểu khác: xem nguồn, ni"
+            },
+            {
+              "id": "n9",
+              "next": "n10",
+              "text": "THẺ 2 — DỜI ĐÔ KHÔNG XÓA KINH ĐÔ CŨ. Chiếu dời đô thể hiện cân nhắc về vị trí, địa thế và điều kiện phát triển ở Đại La. Hoa Lư và Đại La đáp ứng nhu cầu trong những bối cảnh khác nhau. Chuyển kinh đô"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Tìm thông tin vị trí, lớp đất và nghiên cứu liên quan.",
+                  "next": "n11"
+                },
+                {
+                  "label": "Chọn năm nổi tiếng nhất vì người xem dễ nhớ.",
+                  "next": "n12"
+                }
+              ],
+              "id": "n10",
+              "text": "Trở lại mảnh ngói giả định lúc đầu: mình nên làm gì trước khi gắn cho nó một năm cụ thể?"
+            },
+            {
+              "id": "n11",
+              "next": "n13",
+              "text": "Bạn đã cho mảnh ngói một cơ hội được hiểu đúng. Một vật nhỏ có thể cung cấp thông tin lớn, nhưng thông tin ấy phụ thuộc vào nơi nó được tìm thấy và cách nghiên cứu. Mình sẽ ghi rõ chỗ chưa xác định, t"
+            },
+            {
+              "id": "n12",
+              "next": "n13",
+              "text": "Một năm dễ nhớ không phải là bằng chứng. Nếu chưa biết mảnh ngói thuộc giai đoạn nào, mình nên nói chưa xác định và tìm thêm thông tin. Khoảng chưa biết không phải lỗi của hiện vật; đó là việc người n"
+            },
+            {
+              "id": "n13",
+              "next": "n14",
+              "text": "THẺ 3 — ĐỌC NHỮNG LỚP LỊCH SỬ. Dấu tích tại 18 Hoàng Diệu bổ sung cho công trình trên mặt đất, giúp nhận biết nhiều giai đoạn xây dựng. Đoan Môn, nền điện Kính Thiên và các di tích không phải tất cả đ"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Kiểm tra tên và niên đại từng công trình trước khi chú thích",
+                  "next": "n15"
+                },
+                {
+                  "label": "Ảnh đặt trong bài 1010 thì mọi công trình trong ảnh đều cùng",
+                  "next": "n16"
+                }
+              ],
+              "id": "n14",
+              "text": "Nhóm thiết kế muốn dùng một ảnh đẹp cho cả dòng thời gian và ghi tất cả kiến trúc đều từ năm 1010. Mình nên góp ý gì?"
+            },
+            {
+              "id": "n15",
+              "next": "n17",
+              "text": "Đúng vậy. Ảnh giúp ta quan sát, nhưng không tự cho biết công trình thuộc triều đại nào. Mình sẽ hỏi rõ ảnh chụp gì và nguồn nào xác nhận niên đại, rồi mới đặt vào dòng thời gian."
+            },
+            {
+              "id": "n16",
+              "next": "n17",
+              "text": "Vị trí một ảnh trong bài không chứng minh tuổi công trình. Cũng như mảnh ngói, kiến trúc cần được đặt vào bối cảnh. Mình sẽ đề nghị kiểm tra từng công trình, kể cả khi việc ấy làm bản thuyết minh dài"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Đừng bỏ qua những hiện vật nhỏ.",
+                  "next": "n18"
+                },
+                {
+                  "label": "Đừng ngại nói mình cần kiểm tra thêm.",
+                  "next": "n18"
+                }
+              ],
+              "id": "n17",
+              "text": "Bản nháp đã thay đổi nhiều. Nếu giữ một lời nhắn cho người xem, bạn muốn chọn lời nào? Hai lựa chọn đều có giá trị, không tính điểm."
+            },
+            {
+              "id": "n18",
+              "next": "n19",
+              "text": "Mình sẽ giữ cả hai lời nhắc: trân trọng hiện vật nhỏ và sẵn sàng kiểm tra thêm. Người thuyết minh cần nói rõ đâu là điều nguồn cho biết, đâu là cách mình hiểu và đâu là phần còn phải tìm. Cảm ơn bạn."
+            },
+            {
+              "id": "n19",
+              "next": "n20",
+              "text": "THẺ BỔ SUNG — ĐỌC ĐÚNG HỒ SƠ UNESCO. Đối tượng được ghi danh năm 2010 là Khu trung tâm Hoàng thành Thăng Long – Hà Nội, không phải toàn bộ thành phố Hà Nội. Hồ sơ cũng nêu dấu ấn giao lưu trong không"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Bắt đầu 25 câu lịch sử Hà Nội.",
+                  "next": "quiz"
+                },
+                {
+                  "label": "Đọc lại cách kiểm tra tư liệu.",
+                  "next": "n5"
+                },
+                {
+                  "label": "Kết thúc cuộc trò chuyện.",
+                  "next": "end"
+                }
+              ],
+              "id": "n20",
+              "text": "Bạn muốn làm gì tiếp? Quiz có 25 câu, gồm điều đã đọc ở Explore và thẻ vừa xem. Câu suy luận có thể cần đọc chậm hơn; bạn nhỏ có thể nhờ người lớn đọc cùng."
+            }
+          ],
+          "start": "n1"
+        },
+        "x": 24,
+        "y": 12
+      }
+    ]
+  },
+  "-P22hEG-SIbyYyx_6X9X": {
+    "mapId": "-P22hEG-SIbyYyx_6X9X",
+    "name": "LỊCH SỬ: TRẬN CHIẾN ĐÀ NẴNG (1",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [
+      "TP Đà Nẵng"
+    ],
+    "tags": [
+      "Lịch sử"
+    ],
+    "npcCount": 1,
+    "npcs": [
+      {
+        "dialogue": [
+          "Chào bạn, mình là Hải An. Mình đang chuẩn bị một góc triển lãm về trận chiến Đà Nẵng 1858–1860. Tấm bản đồ đã vẽ xong, nhưng càng nhìn mình càng thấy có điều bị bỏ quên. Bạn giúp mình đọc lại nhé? Mìn",
+          "Đây là dòng chú thích đầu tiên: Có tàu chiến mạnh thì sẽ nhanh chóng kiểm soát được đất liền. Theo bạn, mình nên giữ hay sửa?",
+          "Mình cũng từng nghĩ như vậy. Nhưng chiếm được một vị trí ven biển chưa có nghĩa đi sâu và giữ được cả vùng. Càng đi xa, lực lượng càng cần lương thực, đường vận chuyển và khả năng vượt phòng tuyến. Ta",
+          "Bạn tìm ra khoảng trống đầu tiên rồi. Tàu chiến cho biết một phần sức mạnh, còn đường tiến và việc tiếp tế giúp giải thích giới hạn của sức mạnh ấy. Mình sẽ sửa lời chú thích để nó không hứa một kết q",
+          "THẺ 1 — CỬA BIỂN VÀ ĐƯỜNG VÀO ĐẤT LIỀN. Ngày 1/9/1858, liên quân Pháp – Tây Ban Nha tiến công Đà Nẵng. Cửa biển thuận lợi cho tàu chiến và vị trí tương đối gần kinh đô Huế phù hợp ý đồ gây sức ép nhan",
+          "Mình muốn đặt một biểu tượng duy nhất lên Điện Hải và viết: Toàn bộ cuộc phòng thủ nằm ở đây. Câu ấy có ổn không?",
+          "Đúng rồi. Một công trình nổi bật có thể giúp ta bắt đầu câu chuyện, nhưng không thể thay thế cả câu chuyện. Mình sẽ nối Điện Hải với đồn, lũy và các lối vào nội địa thay vì để nó đứng một mình.",
+          "Nổi tiếng không có nghĩa là duy nhất. Nếu chỉ nhìn một thành, ta khó hiểu vì sao đối phương gặp trở ngại khi mở rộng hoạt động. Mình sẽ giữ biểu tượng Điện Hải, đồng thời thêm mạng lưới phòng thủ quan",
+          "THẺ 2 — PHÒNG THỦ LÀ MỘT SỰ PHỐI HỢP. Nguyễn Tri Phương tổ chức phòng thủ, đắp lũy và áp dụng vườn không nhà trống để hạn chế nguồn tiếp tế tại chỗ của đối phương. Điện Hải là một bộ phận trong hệ thố",
+          "Khoảng trống thứ hai nằm cạnh chân dung người chỉ huy. Mình nên thêm gì để người xem nhận ra những đóng góp ít có tên riêng trên bản đồ?",
+          "Mình thích cách bạn dùng khoảng trống ấy. Không có tên trong một dòng niên biểu không có nghĩa là không góp phần vào lịch sử. Ta có thể kể vai trò chung của cư dân bằng tư liệu, mà không cần bịa ra mộ",
+          "Phóng to chân dung làm bố cục đầy hơn, nhưng câu chuyện vẫn thiếu. Mình cần tìm tư liệu về người dân và việc hỗ trợ phòng thủ. Mình không biết tên từng người, nên sẽ nói rõ điều nguồn cho biết thay vì",
+          "THẺ 3 — THẮNG LỢI Ở ĐÂU, VÀ ĐẾN ĐÂU? Ý đồ thắng nhanh tại Đà Nẵng bị ngăn chặn; liên quân rút hết khỏi đây vào tháng 3/1860. Tuy vậy, cuộc xâm lược Việt Nam vẫn tiếp tục, chiến sự đã mở rộng đến Gia Đ",
+          "Dòng cuối bản đồ của mình ghi: Năm 1860, chiến tranh xâm lược Việt Nam kết thúc. Bạn sẽ thay bằng dòng nào?",
+          "Câu của bạn giữ được ý nghĩa thắng lợi mà không làm mất phần lịch sử tiếp theo. Đây là khoảng trống thứ ba: mình đã dùng một kết thúc quá lớn cho một dữ kiện có phạm vi nhỏ hơn.",
+          "Mình cần thu hẹp kết luận. Rút khỏi Đà Nẵng là điều được nói đến ở mốc này; chiến sự tại nơi khác vẫn tiếp diễn. Một câu kể ngắn vẫn có thể đúng, nếu nói rõ nó đang nói về mặt trận nào.",
+          "Bản đồ gần hoàn chỉnh rồi. Nếu chọn một điều gửi đến người xem, bạn muốn nhấn mạnh điều gì? Đây là lựa chọn suy ngẫm, không tính đúng sai.",
+          "Mình sẽ giữ cả hai điều trên bản đồ: nhìn thấy đóng góp của cư dân và chỉ kết luận trong phạm vi dữ kiện cho phép. Sửa bản nháp không làm công sức cũ mất giá trị; đó là cách mình hiểu lịch sử đầy đủ h",
+          "THẺ BỔ SUNG — CÔNG TRÌNH CŨNG CÓ HÀNH TRÌNH. Theo Bảo tàng Đà Nẵng, đài Điện Hải ban đầu được dựng năm 1813. Vị trí gần biển thường bị xói lở; năm 1823 công trình được dời và xây lại ở vị trí phù hợp",
+          "Bạn muốn làm gì tiếp? Chọn sai trong quiz cũng là dịp xem lời giải và hiểu thêm. Bạn nhỏ có thể nhờ người lớn đọc cùng; không cần chạy đua với thời gian."
+        ],
+        "name": "Hải An",
+        "quiz": [
+          {
+            "correct": 1,
+            "explain": "Ngày 1/9/1858 mở đầu cuộc tiến công. Tháng 3/1860 là thời điểm rút hết quân khỏi Đà Nẵng; hai mốc còn lại thuộc lịch sử thế kỷ XX.",
+            "id": "nwwhzz",
+            "options": [
+              "1/9/1860",
+              "1/9/1858",
+              "2/7/1976",
+              "30/4/1975"
+            ],
+            "q": "Liên quân bắt đầu nổ súng tấn công Đà Nẵng vào ngày nào?"
+          },
+          {
+            "correct": 2,
+            "explain": "Explore xác định đây là liên quân Pháp – Tây Ban Nha. Không nên suy từ tên các nước từng hoạt động ở châu Á để thay thành phần liên quân.",
+            "id": "k7yrg9",
+            "options": [
+              "Pháp và Bồ Đào Nha",
+              "Anh và Tây Ban Nha",
+              "Pháp và Tây Ban Nha",
+              "Anh và Pháp"
+            ],
+            "q": "Lực lượng tiến công Đà Nẵng năm 1858 gồm quân của những nước nào?"
+          },
+          {
+            "correct": 3,
+            "explain": "Nguyễn Tri Phương gắn với việc tổ chức phòng thủ tại đây. Nguyễn Hữu Cảnh thuộc câu chuyện Gia Định, còn hai vua Lý thuộc lịch sử Thăng Long.",
+            "id": "xerw9r",
+            "options": [
+              "Nguyễn Hữu Cảnh",
+              "Lý Công Uẩn",
+              "Lý Thánh Tông",
+              "Nguyễn Tri Phương"
+            ],
+            "q": "Ai được triều đình nhà Nguyễn cử chỉ huy mặt trận Đà Nẵng trong bài đọc?"
+          },
+          {
+            "correct": 3,
+            "explain": "Đà Nẵng nằm tương đối gần kinh đô Huế của triều Nguyễn. Hoa Lư và Thăng Long thuộc những bối cảnh kinh đô trước đó; Gia Định là một chiến trường khác.",
+            "id": "fmi9va",
+            "options": [
+              "Hoa Lư",
+              "Thăng Long",
+              "Gia Định",
+              "Huế"
+            ],
+            "q": "Kinh đô nào là mục tiêu liên quân muốn gây sức ép từ Đà Nẵng?"
+          },
+          {
+            "correct": 0,
+            "explain": "Vườn không nhà trống góp phần hạn chế nguồn tiếp tế tại chỗ của đối phương. Đánh nhanh thắng nhanh là ý đồ của liên quân trong bài, không phải tên chiến thuật phòng thủ này.",
+            "id": "o7r48k",
+            "options": [
+              "Vườn không nhà trống",
+              "Đánh nhanh thắng nhanh",
+              "Dời kinh đô về Đại La",
+              "Tập trung toàn bộ dân cư vào cảng"
+            ],
+            "q": "Chiến thuật nào được nêu trong cách tổ chức phòng thủ của Nguyễn Tri Phương?"
+          },
+          {
+            "correct": 0,
+            "explain": "Explore ghi tháng 3/1860. Tháng 9/1858 là lúc cuộc tiến công bắt đầu, không phải lúc rút quân.",
+            "id": "f3mtjp",
+            "options": [
+              "Tháng 3/1860",
+              "Tháng 9/1858",
+              "Tháng 4/1975",
+              "Tháng 7/1976"
+            ],
+            "q": "Liên quân rút hết khỏi Đà Nẵng vào thời điểm nào?"
+          },
+          {
+            "correct": 1,
+            "explain": "Điện Hải thuộc câu chuyện phòng thủ Đà Nẵng. Đoan Môn và Kính Thiên thuộc Hoàng thành Thăng Long; Bến Thành gắn với lịch sử đô thị Sài Gòn.",
+            "id": "urbx6d",
+            "options": [
+              "Đoan Môn",
+              "Thành Điện Hải",
+              "Điện Kính Thiên",
+              "Chợ Bến Thành"
+            ],
+            "q": "Công trình nào được Explore nêu là một bộ phận của hệ thống phòng thủ Đà Nẵng?"
+          },
+          {
+            "correct": 2,
+            "explain": "Lợi thế tiếp cận bằng đường biển và vị trí gần Huế phù hợp ý đồ tạo sức ép nhanh. Đà Nẵng không phải kinh đô và bài không nêu một quyết định đầu hàng trước cuộc tiến công.",
+            "id": "xiruc6",
+            "options": [
+              "Đây là kinh đô của triều Nguyễn vào năm 1858",
+              "Nơi đây nằm sâu trong đất liền, khó tiếp cận bằng tàu",
+              "Cửa biển thuận lợi cho tàu chiến và tương đối gần Huế",
+              "Đây là nơi triều đình đã quyết định đầu hàng trước đó"
+            ],
+            "q": "Vì sao Đà Nẵng được liên quân chọn làm nơi tiến công?"
+          },
+          {
+            "correct": 1,
+            "explain": "Chiến thuật này làm đối phương khó tận dụng nguồn cung ở khu vực chiếm đóng. Đó là vấn đề tiếp tế, khác với thông tin về tên gọi hay niên đại.",
+            "id": "a1gfha",
+            "options": [
+              "Khả năng đổi tên các đơn vị hành chính",
+              "Khả năng lấy lương thực và vật dụng tại chỗ",
+              "Khả năng xác định niên đại thành Điện Hải",
+              "Khả năng nhận biết tên người chỉ huy Việt Nam"
+            ],
+            "q": "Vườn không nhà trống tác động trực tiếp đến khó khăn nào của liên quân?"
+          },
+          {
+            "correct": 0,
+            "explain": "Hỏa lực có thể giúp đánh chiếm một vị trí nhưng không tự giải quyết đường tiến quân, tiếp tế và sự kháng cự. Kiểm soát cửa biển không đồng nghĩa kiểm soát toàn bộ đất liền.",
+            "id": "4q5zcs",
+            "options": [
+              "Còn phải vượt phòng tuyến và duy trì tiếp tế khi tiến sâu",
+              "Pháo hạm chỉ có tác dụng sau khi chiến tranh kết thúc",
+              "Kiểm soát cửa biển đồng nghĩa mọi vùng nội địa đã đầu hàng",
+              "Số lượng tàu tự quyết định khả năng quản lý cư dân"
+            ],
+            "q": "Vì sao ưu thế pháo hạm chưa đủ để bảo đảm thắng nhanh?"
+          },
+          {
+            "correct": 2,
+            "explain": "Explore đặt Điện Hải trong một hệ thống nhiều công trình. Thu hẹp cả cuộc kháng cự vào một tòa thành sẽ làm mất vai trò của phòng tuyến và cư dân.",
+            "id": "04dmym",
+            "options": [
+              "Nơi diễn ra toàn bộ hoạt động phòng thủ của cả miền Trung",
+              "Một công trình chỉ được xây sau khi liên quân rút hết",
+              "Một thành phần trong mạng lưới đồn, lũy và phòng tuyến",
+              "Kinh đô thay thế Huế trong giai đoạn 1858–1860"
+            ],
+            "q": "Cách mô tả nào đúng về vai trò thành Điện Hải?"
+          },
+          {
+            "correct": 3,
+            "explain": "Phòng tuyến cản bước tiến và mở rộng phạm vi hoạt động. Nó không khiến khác biệt vũ khí biến mất và cũng không thay thế nhu cầu tiếp tế.",
+            "id": "pqnu76",
+            "options": [
+              "Buộc mọi tàu buôn chuyển đến Thăng Long",
+              "Xóa bỏ ngay mọi ưu thế vũ khí của đối phương",
+              "Thay thế hoàn toàn nhu cầu lương thực của quân phòng thủ",
+              "Cản đối phương mở rộng hoạt động và tiến sâu"
+            ],
+            "q": "Việc đắp lũy và tổ chức phòng tuyến nhằm tạo trở ngại chủ yếu nào?"
+          },
+          {
+            "correct": 3,
+            "explain": "Explore nhấn mạnh sự đùm bọc của nhân dân Quảng Nam – Đà Nẵng. Kết quả cần được hiểu qua cả tổ chức quân sự và hỗ trợ của cư dân.",
+            "id": "uck0ju",
+            "options": [
+              "Kết quả chỉ phụ thuộc vào quyết định của một người",
+              "Người dân chỉ xuất hiện sau khi chiến sự kết thúc",
+              "Đời sống dân cư không liên quan đến việc tiếp tế",
+              "Phòng thủ có sự phối hợp giữa lực lượng chiến đấu và người dân"
+            ],
+            "q": "Sự tham gia của cư dân giúp hiểu điều gì về cuộc kháng cự?"
+          },
+          {
+            "correct": 1,
+            "explain": "Thắng lợi tại Đà Nẵng làm thất bại ý đồ thắng nhanh ở mặt trận này. Không thể mở rộng kết luận thành việc cuộc xâm lược cả nước đã kết thúc.",
+            "id": "ghlax9",
+            "options": [
+              "Toàn bộ cuộc xâm lược Việt Nam chấm dứt trong năm 1860",
+              "Ý đồ thắng nhanh bị ngăn chặn và liên quân phải rút khỏi Đà Nẵng",
+              "Triều Nguyễn dời kinh đô từ Huế về Đà Nẵng",
+              "Liên quân kiểm soát lâu dài toàn bộ nội địa miền Trung"
+            ],
+            "q": "Kết quả nào phù hợp với mặt trận Đà Nẵng giai đoạn 1858–1860?"
+          },
+          {
+            "correct": 0,
+            "explain": "Gia Định giúp đặt kết quả ở Đà Nẵng trong diễn biến rộng hơn. Hai địa danh không phải cùng một nơi và bài không khẳng định toàn bộ quân phòng thủ có một nguồn gốc.",
+            "id": "wxekh1",
+            "options": [
+              "Chiến sự đã mở rộng tới nơi khác, nên rút quân không có nghĩa hết chiến tranh",
+              "Gia Định là tên khác của thành Điện Hải",
+              "Gia Định là kinh đô mà Nguyễn Tri Phương dời đến",
+              "Mọi lực lượng phòng thủ Đà Nẵng đều xuất phát từ Gia Định"
+            ],
+            "q": "Vì sao phải nhắc đến Gia Định khi giải thích việc rút quân khỏi Đà Nẵng?"
+          },
+          {
+            "correct": 3,
+            "explain": "Hậu cần là phần bảo đảm để lực lượng tiếp tục hoạt động. Trong câu chuyện này, nguồn tiếp tế là một yếu tố giúp giải thích vì sao hỏa lực mạnh chưa đủ.",
+            "id": "8cpujs",
+            "options": [
+              "Đặt tên cho thành phố sau chiến tranh",
+              "Xác nhận một di sản được UNESCO ghi danh",
+              "Phân loại các triều đại theo quốc hiệu",
+              "Bảo đảm lương thực, vật dụng và điều kiện duy trì lực lượng"
+            ],
+            "q": "Khi nói về hậu cần trong bài, NPC đang nói đến việc gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Cần tách quy mô một mặt trận khỏi quy mô cả cuộc chiến. Dữ kiện rút quân là đúng nhưng kết luận chấm dứt xâm lược là sai.",
+            "id": "mjk16x",
+            "options": [
+              "Rút khỏi Đà Nẵng tháng 3/1860; từ đó không còn chiến sự tại Việt Nam",
+              "Rút khỏi Đà Nẵng tháng 3/1860; cuộc xâm lược vẫn tiếp tục ở nơi khác",
+              "Rút khỏi Đà Nẵng năm 1858; chiến tranh kết thúc ngay năm ấy",
+              "Không cần sửa vì rời một mặt trận là rời toàn bộ cuộc chiến"
+            ],
+            "q": "Một nhãn trưng bày viết: “Rút khỏi Đà Nẵng năm 1860, liên quân chấm dứt xâm lược Việt Nam.” Bạn sửa thế nào?"
+          },
+          {
+            "correct": 2,
+            "explain": "Cần đọc mối liên hệ không gian giữa đường tiến, phòng tuyến và tiếp tế. Kích thước hình vẽ hay độ dài tên không phải bằng chứng về vai trò quân sự.",
+            "id": "8jwnai",
+            "options": [
+              "Đọc tên từng công trình nhưng bỏ qua các đường nối giữa chúng",
+              "So kích thước ký hiệu thành để suy ra số quân mỗi bên",
+              "Đối chiếu lối tiến quân với vị trí đồn lũy và tuyến tiếp tế",
+              "Dùng vị trí hiện nay của cảng thay cho tuyến tiến quân trong tư liệu"
+            ],
+            "q": "Bạn có bản đồ cửa biển, Điện Hải và các đường vào nội địa. Muốn giải thích khó khăn khi tiến sâu, nên làm gì trước?"
+          },
+          {
+            "correct": 0,
+            "explain": "Kết quả của chiến dịch cho thấy ưu thế phương tiện không tự bảo đảm kiểm soát đất liền. Cần thêm khả năng vượt phòng tuyến và duy trì hoạt động.",
+            "id": "22h3x5",
+            "options": [
+              "Liên quân có hỏa lực mạnh nhưng bị phòng thủ và khó khăn tiếp tế cản trở",
+              "Bản đồ cho thấy cửa biển thuận lợi để tàu chiến tiếp cận",
+              "Tư liệu xác nhận có lực lượng phòng thủ nhưng không nêu số tàu",
+              "Ảnh cho thấy tàu có pháo nhưng chưa cho biết đường đi vào đất liền"
+            ],
+            "q": "Một bạn nói: “Nhiều tàu chiến hơn thì chắc chắn chiếm được nội địa.” Dữ kiện nào phản biện sát nhất?"
+          },
+          {
+            "correct": 0,
+            "explain": "Bổ sung phòng tuyến và vai trò cư dân giúp câu chuyện không bị thu hẹp vào một cá nhân. Chân dung có giá trị nhưng chưa thể hiện đủ cách cuộc phòng thủ được tổ chức.",
+            "id": "m9gs76",
+            "options": [
+              "Sơ đồ phòng tuyến và tư liệu về sự hỗ trợ của cư dân",
+              "Thêm tiểu sử người chỉ huy nhưng giữ nguyên phần về cư dân để trống",
+              "Thêm ảnh vũ khí mà không giải thích việc tổ chức phòng thủ",
+              "Thêm kích thước tường thành rồi dùng nó thay cho toàn bộ diễn biến"
+            ],
+            "q": "Triển lãm chỉ có chân dung người chỉ huy. Bạn bổ sung gì để thể hiện đúng nội dung Explore?"
+          },
+          {
+            "correct": 3,
+            "explain": "Một ảnh có địa điểm và năm chưa đủ chứng minh ngày chụp hay kết quả cả chiến dịch. Đây là vận dụng cách đọc tư liệu, không phải câu hỏi nhận diện ảnh bắt buộc.",
+            "id": "rcrgih",
+            "options": [
+              "Ghi ảnh chụp đúng ngày mở đầu vì tư liệu ghi cùng năm 1858",
+              "Ghi ảnh chứng minh liên quân kiểm soát toàn bộ đất liền Đà Nẵng",
+              "Ghi ảnh thể hiện kết quả cả chiến dịch dù chưa biết bối cảnh chụp",
+              "Ghi theo thông tin đã xác minh, không tự nhận đó là đúng khoảnh khắc nổ súng"
+            ],
+            "q": "Bạn cần chú thích một ảnh tàu chiến có nguồn ghi “Đà Nẵng, 1858”, nhưng chưa rõ ngày chụp. Cách nào thận trọng nhất?"
+          },
+          {
+            "correct": 1,
+            "explain": "Sơ đồ đúng nối được biện pháp phòng thủ với khó khăn của đối phương và kết quả tại mặt trận. Các sơ đồ khác thêm quan hệ nhân quả không có căn cứ trong bài.",
+            "id": "ie7ao6",
+            "options": [
+              "Tàu chiến nhiều → nội địa tự đầu hàng → chiến tranh kết thúc toàn quốc",
+              "Phòng tuyến và hạn chế tiếp tế → khó mở rộng hoạt động → kế hoạch thắng nhanh bị cản",
+              "Điện Hải là công trình duy nhất → không cần cư dân → rút quân ngay khi nổ súng",
+              "Đổi tên thành phố → dời kinh đô → liên quân hết lương thực"
+            ],
+            "q": "Bạn chỉ còn chỗ cho một sơ đồ giải thích vì sao ý đồ thắng nhanh thất bại. Chọn sơ đồ nào?"
+          },
+          {
+            "correct": 2,
+            "explain": "Bảo tàng Đà Nẵng ghi mốc xây đài ban đầu là 1813. Năm 1823 là một lần dời và xây lại, không phải mốc khởi dựng đầu tiên.",
+            "id": "1f564k",
+            "options": [
+              "1823",
+              "1858",
+              "1813",
+              "1860"
+            ],
+            "q": "Theo thẻ bổ sung của Hải An, đài Điện Hải ban đầu được xây vào năm nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Dời công trình khỏi vị trí bị xói lở cho thấy tác động của môi trường đến độ bền và lựa chọn địa điểm. Không thể suy thành việc ngừng phòng thủ.",
+            "id": "2yyj77",
+            "options": [
+              "Việc chọn vị trí công trình phải tính đến điều kiện tự nhiên",
+              "Công trình quân sự không bao giờ chịu tác động của nước",
+              "Đài chỉ bắt đầu tồn tại sau cuộc tiến công năm 1858",
+              "Di chuyển công trình đồng nghĩa kết thúc mọi nhiệm vụ phòng thủ"
+            ],
+            "q": "Thẻ bổ sung nói công trình ban đầu gần biển thường bị xói lở và được dời năm 1823. Điều đó cho thấy gì?"
+          },
+          {
+            "correct": 2,
+            "explain": "Chuỗi mốc cho thấy lịch sử công trình bắt đầu trước năm 1858. Không nên dùng năm diễn ra trận đánh làm năm xây của mọi thành lũy liên quan.",
+            "id": "vyaex3",
+            "options": [
+              "Cả ba mốc đều chỉ ba tên gọi của cùng một năm",
+              "Điện Hải được dựng để kỷ niệm một trận đánh đã kết thúc",
+              "Công trình có quá trình xây dựng, điều chỉnh trước khi diễn ra cuộc tiến công",
+              "Không thể có công trình phòng thủ trước khi xảy ra chiến tranh"
+            ],
+            "q": "Một bảng mốc ghi “1813: khởi dựng; 1823: dời và xây lại; 1858: liên quân tiến công”. Bạn rút ra điều gì?"
+          }
+        ],
+        "talk": {
+          "nodes": [
+            {
+              "choices": [
+                {
+                  "label": "Mình cùng kiểm tra bản đồ.",
+                  "next": "n2"
+                },
+                {
+                  "label": "Mình quay lại sau.",
+                  "next": "end"
+                }
+              ],
+              "id": "n1",
+              "text": "Chào bạn, mình là Hải An. Mình đang chuẩn bị một góc triển lãm về trận chiến Đà Nẵng 1858–1860. Tấm bản đồ đã vẽ xong, nhưng càng nhìn mình càng thấy có điều bị bỏ quên. Bạn giúp mình đọc lại nhé? Mìn"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Giữ, vì hỏa lực mạnh quyết định mọi việc.",
+                  "next": "n3"
+                },
+                {
+                  "label": "Sửa, vì còn phòng tuyến và việc tiếp tế.",
+                  "next": "n4"
+                }
+              ],
+              "id": "n2",
+              "text": "Đây là dòng chú thích đầu tiên: Có tàu chiến mạnh thì sẽ nhanh chóng kiểm soát được đất liền. Theo bạn, mình nên giữ hay sửa?"
+            },
+            {
+              "id": "n3",
+              "next": "n5",
+              "text": "Mình cũng từng nghĩ như vậy. Nhưng chiếm được một vị trí ven biển chưa có nghĩa đi sâu và giữ được cả vùng. Càng đi xa, lực lượng càng cần lương thực, đường vận chuyển và khả năng vượt phòng tuyến. Ta"
+            },
+            {
+              "id": "n4",
+              "next": "n5",
+              "text": "Bạn tìm ra khoảng trống đầu tiên rồi. Tàu chiến cho biết một phần sức mạnh, còn đường tiến và việc tiếp tế giúp giải thích giới hạn của sức mạnh ấy. Mình sẽ sửa lời chú thích để nó không hứa một kết q"
+            },
+            {
+              "id": "n5",
+              "next": "n6",
+              "text": "THẺ 1 — CỬA BIỂN VÀ ĐƯỜNG VÀO ĐẤT LIỀN. Ngày 1/9/1858, liên quân Pháp – Tây Ban Nha tiến công Đà Nẵng. Cửa biển thuận lợi cho tàu chiến và vị trí tương đối gần kinh đô Huế phù hợp ý đồ gây sức ép nhan"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Chưa ổn, Điện Hải là một phần của cả hệ thống.",
+                  "next": "n7"
+                },
+                {
+                  "label": "Ổn, vì đây là công trình nổi tiếng nhất.",
+                  "next": "n8"
+                }
+              ],
+              "id": "n6",
+              "text": "Mình muốn đặt một biểu tượng duy nhất lên Điện Hải và viết: Toàn bộ cuộc phòng thủ nằm ở đây. Câu ấy có ổn không?"
+            },
+            {
+              "id": "n7",
+              "next": "n9",
+              "text": "Đúng rồi. Một công trình nổi bật có thể giúp ta bắt đầu câu chuyện, nhưng không thể thay thế cả câu chuyện. Mình sẽ nối Điện Hải với đồn, lũy và các lối vào nội địa thay vì để nó đứng một mình."
+            },
+            {
+              "id": "n8",
+              "next": "n9",
+              "text": "Nổi tiếng không có nghĩa là duy nhất. Nếu chỉ nhìn một thành, ta khó hiểu vì sao đối phương gặp trở ngại khi mở rộng hoạt động. Mình sẽ giữ biểu tượng Điện Hải, đồng thời thêm mạng lưới phòng thủ quan"
+            },
+            {
+              "id": "n9",
+              "next": "n10",
+              "text": "THẺ 2 — PHÒNG THỦ LÀ MỘT SỰ PHỐI HỢP. Nguyễn Tri Phương tổ chức phòng thủ, đắp lũy và áp dụng vườn không nhà trống để hạn chế nguồn tiếp tế tại chỗ của đối phương. Điện Hải là một bộ phận trong hệ thố"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Thêm phần kể về cư dân và công việc hỗ trợ phòng thủ.",
+                  "next": "n11"
+                },
+                {
+                  "label": "Chỉ phóng to chân dung để lấp khoảng trống.",
+                  "next": "n12"
+                }
+              ],
+              "id": "n10",
+              "text": "Khoảng trống thứ hai nằm cạnh chân dung người chỉ huy. Mình nên thêm gì để người xem nhận ra những đóng góp ít có tên riêng trên bản đồ?"
+            },
+            {
+              "id": "n11",
+              "next": "n13",
+              "text": "Mình thích cách bạn dùng khoảng trống ấy. Không có tên trong một dòng niên biểu không có nghĩa là không góp phần vào lịch sử. Ta có thể kể vai trò chung của cư dân bằng tư liệu, mà không cần bịa ra mộ"
+            },
+            {
+              "id": "n12",
+              "next": "n13",
+              "text": "Phóng to chân dung làm bố cục đầy hơn, nhưng câu chuyện vẫn thiếu. Mình cần tìm tư liệu về người dân và việc hỗ trợ phòng thủ. Mình không biết tên từng người, nên sẽ nói rõ điều nguồn cho biết thay vì"
+            },
+            {
+              "id": "n13",
+              "next": "n14",
+              "text": "THẺ 3 — THẮNG LỢI Ở ĐÂU, VÀ ĐẾN ĐÂU? Ý đồ thắng nhanh tại Đà Nẵng bị ngăn chặn; liên quân rút hết khỏi đây vào tháng 3/1860. Tuy vậy, cuộc xâm lược Việt Nam vẫn tiếp tục, chiến sự đã mở rộng đến Gia Đ"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Liên quân rút khỏi Đà Nẵng; cuộc xâm lược vẫn tiếp tục ở nơi",
+                  "next": "n15"
+                },
+                {
+                  "label": "Liên quân rời một nơi, vậy mọi nơi đều hết chiến tranh.",
+                  "next": "n16"
+                }
+              ],
+              "id": "n14",
+              "text": "Dòng cuối bản đồ của mình ghi: Năm 1860, chiến tranh xâm lược Việt Nam kết thúc. Bạn sẽ thay bằng dòng nào?"
+            },
+            {
+              "id": "n15",
+              "next": "n17",
+              "text": "Câu của bạn giữ được ý nghĩa thắng lợi mà không làm mất phần lịch sử tiếp theo. Đây là khoảng trống thứ ba: mình đã dùng một kết thúc quá lớn cho một dữ kiện có phạm vi nhỏ hơn."
+            },
+            {
+              "id": "n16",
+              "next": "n17",
+              "text": "Mình cần thu hẹp kết luận. Rút khỏi Đà Nẵng là điều được nói đến ở mốc này; chiến sự tại nơi khác vẫn tiếp diễn. Một câu kể ngắn vẫn có thể đúng, nếu nói rõ nó đang nói về mặt trận nào."
+            },
+            {
+              "choices": [
+                {
+                  "label": "Hãy nhìn cả những người ít được nhắc tên.",
+                  "next": "n18"
+                },
+                {
+                  "label": "Hãy kiểm tra phạm vi của mỗi lời kết luận.",
+                  "next": "n18"
+                }
+              ],
+              "id": "n17",
+              "text": "Bản đồ gần hoàn chỉnh rồi. Nếu chọn một điều gửi đến người xem, bạn muốn nhấn mạnh điều gì? Đây là lựa chọn suy ngẫm, không tính đúng sai."
+            },
+            {
+              "id": "n18",
+              "next": "n19",
+              "text": "Mình sẽ giữ cả hai điều trên bản đồ: nhìn thấy đóng góp của cư dân và chỉ kết luận trong phạm vi dữ kiện cho phép. Sửa bản nháp không làm công sức cũ mất giá trị; đó là cách mình hiểu lịch sử đầy đủ h"
+            },
+            {
+              "id": "n19",
+              "next": "n20",
+              "text": "THẺ BỔ SUNG — CÔNG TRÌNH CŨNG CÓ HÀNH TRÌNH. Theo Bảo tàng Đà Nẵng, đài Điện Hải ban đầu được dựng năm 1813. Vị trí gần biển thường bị xói lở; năm 1823 công trình được dời và xây lại ở vị trí phù hợp"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Bắt đầu 25 câu lịch sử Đà Nẵng.",
+                  "next": "quiz"
+                },
+                {
+                  "label": "Đọc lại các ý chính.",
+                  "next": "n5"
+                },
+                {
+                  "label": "Kết thúc cuộc trò chuyện.",
+                  "next": "end"
+                }
+              ],
+              "id": "n20",
+              "text": "Bạn muốn làm gì tiếp? Chọn sai trong quiz cũng là dịp xem lời giải và hiểu thêm. Bạn nhỏ có thể nhờ người lớn đọc cùng; không cần chạy đua với thời gian."
+            }
+          ],
+          "start": "n1"
+        },
+        "x": 30,
+        "y": 21
+      }
+    ]
+  },
+  "-P22lvtzascaJ5BFSzHq": {
+    "mapId": "-P22lvtzascaJ5BFSzHq",
+    "name": "HỒ CHÍ MINH - LỊCH SỬ",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [
+      "TP Hồ Chí Minh"
+    ],
+    "tags": [
+      "Lịch sử"
+    ],
+    "npcCount": 1,
+    "npcs": [
+      {
+        "dialogue": [
+          "Chào bạn, mình là Minh Khang. Mình đang làm một dòng thời gian về Sài Gòn – Gia Định và tên Thành phố Hồ Chí Minh. Có một khoảng trống trước năm 1698 khiến mình băn khoăn. Bạn cùng mình đọc thử nhé? T",
+          "Dòng đầu bản nháp ghi: Năm 1698, vùng đất lần đầu có người sinh sống. Bạn nghĩ mình cần làm gì?",
+          "Một vùng có thể có cư dân và giao lưu trước khi bộ máy quản lý được tổ chức theo một cách mới. Mình đã dùng mốc của một loại sự kiện để trả lời một câu hỏi khác. Ta cùng đọc lại vai trò của năm 1698 n",
+          "Bạn chỉ đúng chỗ cần sửa. Mốc 1698 rất quan trọng, nhưng không thể biến phần trước đó thành một vùng trắng không người. Mình sẽ ghi rõ đây là mốc tổ chức hành chính, và giữ chỗ cho lịch sử cư trú sớm",
+          "THẺ 1 — MỘT MỐC KHÔNG THỂ LÀM MỌI VIỆC. Năm 1698, Nguyễn Hữu Cảnh được chúa Nguyễn cử vào kinh lược phương Nam, gắn với việc lập phủ Gia Định và dinh Phiên Trấn. Đây là mốc quan trọng về tổ chức quản",
+          "Sau phần quyết định hành chính, mình nên thêm trang nào để câu chuyện đô thị có đời sống hơn?",
+          "Mình cũng muốn người xem nhận ra thành phố trong những việc nhỏ: đưa hàng tới bến, trao đổi ở chợ, cung cấp lương thực và dịch vụ. Những việc ấy cần được kể bằng tư liệu, không phải bằng một nhân vật",
+          "Văn bản quan trọng vẫn cần có, nhưng lặp lại nó không kể thêm đời sống. Mình sẽ tìm tư liệu về giao thương và lao động. Câu chuyện gia đình hư cấu của mình chỉ là lời gợi mở, không được dùng thay bằng",
+          "THẺ 2 — THÀNH PHỐ TRONG NHỮNG CHUYẾN HÀNG. Sông, bến và chợ nối vùng sản xuất với nhu cầu đô thị. Hàng hóa cần nơi tập kết; cư dân cần lương thực, vật liệu và dịch vụ. Các cộng đồng Việt, Hoa, Khmer c",
+          "Mình có hai bản đồ giả định cùng ghi Gia Định nhưng khác năm và khác ranh giới. Có nên kết luận một bản sai ngay không?",
+          "Đúng rồi. Tên có thể được giữ trong ký ức trong khi phạm vi quản lý thay đổi. Mình sẽ đặt năm và chú thích cạnh mỗi bản đồ, để người xem không vô tình ghép hai thời điểm thành một.",
+          "Tên giống nhau chưa đủ chứng minh cùng phạm vi. Ta cần đọc niên đại, mục đích và đơn vị mà bản đồ thể hiện. Điều ấy cũng nhắc mình không đem ranh giới hiện nay áp lên mọi trang quá khứ.",
+          "THẺ 3 — TÊN GỌI, CÔNG TRÌNH VÀ THỜI GIAN. Sài Gòn và Gia Định không luôn có cùng phạm vi trong mọi tư liệu. Một tòa nhà có thể giữ mặt ngoài nhưng đổi công năng, nên cần tìm cách sử dụng của từng thời",
+          "Ở mốc 1976, mình từng vẽ một cánh cửa và viết: Thành phố bắt đầu từ đây. Bạn muốn thay câu đó thế nào?",
+          "Cách viết của bạn giữ được ý nghĩa tên mới mà vẫn nối với quá khứ. Mình sẽ để đường thời gian đi qua cánh cửa, thay vì chặn nó ở đó.",
+          "Mình cần giữ mối nối với quá khứ. Tư liệu mang tên Sài Gòn hay Gia Định vẫn giúp nghiên cứu lịch sử vùng đất, miễn là đọc đúng thời điểm và phạm vi. Đổi tên không khiến những đời sống trước đó biến mấ",
+          "Dòng thời gian đã có thêm nhiều lớp. Bạn muốn gửi lời nhắn nào cho người xem? Đây là lựa chọn suy ngẫm, không tính điểm.",
+          "Mình sẽ giữ cả hai lời nhắc: nhớ những người làm việc bình thường và hỏi mỗi mốc năm đánh dấu điều gì. Dòng thời gian cần có cả quyết định lớn lẫn những đời sống trước và giữa các mốc. Cảm ơn bạn. Mìn",
+          "THẺ BỔ SUNG — MỐC CỦA MỘT NGÔI CHỢ. Tài liệu giới thiệu lịch sử địa phương ghi chợ Bến Thành mới, tại vị trí quen thuộc ngày nay, được khánh thành năm 1914. Đây là mốc của công trình chợ mới, không ph",
+          "Bạn muốn làm gì tiếp? Quiz có 25 câu và giải thích sau đáp án. Bạn có thể đọc chậm, cùng người thân suy nghĩ, rồi xem vì sao một cách hiểu phù hợp hơn cách khác."
+        ],
+        "name": "Minh Khang",
+        "quiz": [
+          {
+            "correct": 1,
+            "explain": "Nguyễn Hữu Cảnh được chúa Nguyễn cử vào kinh lược phương Nam. Nguyễn Tri Phương gắn với mặt trận Đà Nẵng; hai vua Lý thuộc câu chuyện Thăng Long.",
+            "id": "93ew8i",
+            "options": [
+              "Nguyễn Tri Phương",
+              "Nguyễn Hữu Cảnh",
+              "Lý Công Uẩn",
+              "Lý Thánh Tông"
+            ],
+            "q": "Nhân vật nào gắn với việc tổ chức hành chính ở Gia Định năm 1698?"
+          },
+          {
+            "correct": 2,
+            "explain": "Năm 1698 gắn với hoạt động của Nguyễn Hữu Cảnh. Năm 1976 là mốc quyết định tên Thành phố Hồ Chí Minh, không phải mốc tổ chức hành chính này.",
+            "id": "62jdrv",
+            "options": [
+              "1010",
+              "1858",
+              "1698",
+              "1976"
+            ],
+            "q": "Mốc tổ chức hành chính được nhấn mạnh trong lịch sử Sài Gòn – Gia Định là năm nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Bài đọc nêu phủ Gia Định và dinh Phiên Trấn. Các cặp còn lại thuộc địa điểm hoặc sự kiện khác, không phải hai đơn vị được nêu ở mốc này.",
+            "id": "5lcypk",
+            "options": [
+              "Phủ Gia Định và dinh Phiên Trấn",
+              "Thành Đại La và kinh đô Thăng Long",
+              "Thành Điện Hải và bán đảo Sơn Trà",
+              "Khu Hoàng thành và khu khảo cổ Hoàng Diệu"
+            ],
+            "q": "Cặp đơn vị nào được Explore nhắc trong sự kiện năm 1698?"
+          },
+          {
+            "correct": 3,
+            "explain": "Mốc quyết định tên là 2/7/1976. Ngày 30/4/1975 là một mốc khác, không được dùng thay cho ngày quyết định tên thành phố.",
+            "id": "n9zdqb",
+            "options": [
+              "30/4/1975",
+              "1/9/1858",
+              "1/1/1698",
+              "2/7/1976"
+            ],
+            "q": "Ngày nào Quốc hội quyết định tên Thành phố Hồ Chí Minh theo bài đọc?"
+          },
+          {
+            "correct": 0,
+            "explain": "Explore nêu quyết định của Quốc hội. UNESCO gắn với việc ghi danh di sản, không phải quyết định này.",
+            "id": "4camsj",
+            "options": [
+              "Quốc hội",
+              "UNESCO",
+              "Triều đình nhà Lý",
+              "Bộ chỉ huy mặt trận Đà Nẵng"
+            ],
+            "q": "Cơ quan nào quyết định đổi tên thành phố vào năm 1976?"
+          },
+          {
+            "correct": 2,
+            "explain": "Bài đọc nêu đổi tên thành phố Sài Gòn – Gia Định thành Thành phố Hồ Chí Minh. Không nên thay bằng địa danh thuộc các chủ đề khác.",
+            "id": "kth3z6",
+            "options": [
+              "Đại La – Thăng Long",
+              "Hoa Lư – Huế",
+              "Sài Gòn – Gia Định",
+              "Sơn Trà – Điện Hải"
+            ],
+            "q": "Tên thành phố được nêu ngay trước quyết định đổi tên năm 1976 là gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Sông, bến và chợ kết nối vận chuyển, tập kết hàng và trao đổi. Các nhóm khác gắn với địa hình hoặc lịch sử quân sự, kinh đô trong những câu chuyện khác.",
+            "id": "m6jie7",
+            "options": [
+              "Núi, đèo và phòng tuyến",
+              "Sông, bến và chợ",
+              "Hoàng cung, chiếu dời đô và quốc hiệu",
+              "Pháo hạm, đồn lũy và chiến thuật bao vây"
+            ],
+            "q": "Những yếu tố nào được Explore nêu cùng nhau là động lực giao thương đô thị?"
+          },
+          {
+            "correct": 3,
+            "explain": "Mốc tổ chức bộ máy quản lý không phải mốc cư trú đầu tiên. Gộp hai loại mốc sẽ làm mất những lớp quá khứ sớm hơn.",
+            "id": "so5wwa",
+            "options": [
+              "Mọi cư dân đều chỉ xuất hiện sau quyết định đổi tên năm 1976",
+              "Một đơn vị hành chính luôn được lập trước khi có con người",
+              "Năm 1698 chỉ là năm UNESCO ghi danh di sản",
+              "Việc tổ chức hành chính diễn ra trên vùng đã có cư dân từ trước"
+            ],
+            "q": "Vì sao không thể xem 1698 là năm vùng đất bắt đầu có người sinh sống?"
+          },
+          {
+            "correct": 2,
+            "explain": "Mốc 1698 được dùng để hiểu quá trình tổ chức quản lý. Nó không chứng minh vùng đất trống trước đó và không phải quyết định tên năm 1976.",
+            "id": "v9h7yx",
+            "options": [
+              "Chứng minh trước đó toàn vùng chưa có hoạt động con người",
+              "Quyết định tên Thành phố Hồ Chí Minh",
+              "Định hình tổ chức và phạm vi quản lý hành chính",
+              "Kết thúc toàn bộ lịch sử phát triển đô thị"
+            ],
+            "q": "Ý nghĩa nổi bật của mốc 1698 trong bài là gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Hàng hóa cần được vận chuyển và tập kết, còn cư dân cần nguồn cung và dịch vụ. Giao thương là mối liên hệ giữa nhiều hoạt động và nhiều người.",
+            "id": "t1chnk",
+            "options": [
+              "Làm cư dân đô thị không cần lương thực từ bên ngoài",
+              "Nối vùng sản xuất với nhu cầu trao đổi và tiêu dùng đô thị",
+              "Thay thế mọi hoạt động của người lao động bằng tên địa danh",
+              "Khiến ranh giới hành chính không bao giờ thay đổi"
+            ],
+            "q": "Sông, bến và chợ giúp đô thị phát triển bằng cách nào?"
+          },
+          {
+            "correct": 3,
+            "explain": "Explore nhắc đóng góp đa dạng, không quy mọi người về một nghề hoặc một trải nghiệm. Thành phố được tạo nên cả từ lao động và quan hệ xã hội thường ngày.",
+            "id": "azr25l",
+            "options": [
+              "Chỉ một cộng đồng duy nhất từng sống tại vùng đất này",
+              "Lịch sử đô thị chỉ gồm việc ban hành quyết định hành chính",
+              "Mọi cộng đồng đều có cùng nghề và cùng trải nghiệm lịch sử",
+              "Nhiều cộng đồng cùng góp phần vào đời sống và giao thương"
+            ],
+            "q": "Việc nhắc các cộng đồng Việt, Hoa, Khmer giúp làm rõ điều gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Quyết định hành chính rất quan trọng nhưng chỉ phản ánh một phần. Bổ sung đời sống cư dân giúp câu chuyện đầy đủ hơn, không phải phủ nhận văn bản chính thức.",
+            "id": "y0o2uv",
+            "options": [
+              "Vì quyết định hành chính không có giá trị làm tư liệu",
+              "Còn có quá trình cư trú, lao động và trao đổi hằng ngày",
+              "Vì lịch sử chỉ nên được kể qua công trình đẹp nhất",
+              "Vì những người không giữ chức vụ không để lại tác động nào"
+            ],
+            "q": "Vì sao các quyết định hành chính chưa kể hết lịch sử thành phố?"
+          },
+          {
+            "correct": 2,
+            "explain": "Cần phân biệt hình thức và cách sử dụng. Muốn biết công năng từng thời kỳ phải tìm thêm tư liệu, không chỉ nhìn mặt tiền.",
+            "id": "19isfi",
+            "options": [
+              "Mọi hoạt động trong tòa nhà đều giữ nguyên qua các thế kỷ",
+              "Tòa nhà chắc chắn được xây lại hoàn toàn trong năm đổi tên",
+              "Hình thức kiến trúc có thể tiếp nối trong khi cách sử dụng thay đổi",
+              "Ảnh mặt ngoài đủ cho biết toàn bộ chức năng ở mọi thời kỳ"
+            ],
+            "q": "Một tòa nhà giữ mặt ngoài nhưng đổi công năng có nghĩa là gì?"
+          },
+          {
+            "correct": 1,
+            "explain": "Địa danh có thể giữ trong ký ức trong khi phạm vi hành chính thay đổi. Cần đọc tên cùng niên đại và bối cảnh tư liệu.",
+            "id": "gt83uy",
+            "options": [
+              "Hai tên luôn có cùng ranh giới trong mọi thế kỷ",
+              "Phạm vi tên gọi có thể thay đổi, không luôn trùng nhau",
+              "Tên địa danh tự cho biết chính xác dân số từng năm",
+              "Mọi bản đồ mang hai tên đều được lập năm 1698"
+            ],
+            "q": "Vì sao cần kiểm tra thời điểm khi gặp tên Sài Gòn hoặc Gia Định?"
+          },
+          {
+            "correct": 3,
+            "explain": "Không được gộp hai ngày. Bài đặt việc sắp xếp hành chính sau 30/4/1975 và nêu riêng quyết định tên ngày 2/7/1976.",
+            "id": "3mwsy5",
+            "options": [
+              "Đó là hai cách viết cho cùng một ngày đổi tên",
+              "Ngày 2/7/1976 là lúc vùng đất mới bắt đầu có cư dân",
+              "Ngày 30/4/1975 là mốc Nguyễn Hữu Cảnh vào kinh lược",
+              "Đó là hai mốc khác nhau; quyết định tên thành phố thuộc ngày 2/7/1976"
+            ],
+            "q": "Cách phân biệt 30/4/1975 và 2/7/1976 nào đúng với bài?"
+          },
+          {
+            "correct": 3,
+            "explain": "Ba lớp đầu phân biệt những quá trình và loại sự kiện khác nhau tại Sài Gòn – Gia Định. Hai nhóm cuối thuộc các chủ đề Hà Nội và Đà Nẵng.",
+            "id": "hnl2d7",
+            "options": [
+              "Đổi tên năm 1976, cư trú lần đầu năm 1976, xây mọi công trình năm 1976",
+              "Dời đô năm 1010, đổi quốc hiệu năm 1054, ghi danh năm 2010",
+              "Nổ súng năm 1858, lập phòng tuyến, rút quân năm 1860",
+              "Cư trú lâu dài, tổ chức hành chính năm 1698, quyết định tên năm 1976"
+            ],
+            "q": "Ba lớp nào giúp đọc đúng câu chuyện hơn ba thế kỷ của thành phố?"
+          },
+          {
+            "correct": 2,
+            "explain": "Bảng đang nhầm sự kiện quản lý với khởi đầu cư trú. Sửa như đáp án giữ vai trò mốc 1698 mà không xóa lớp lịch sử trước đó.",
+            "id": "flgbq1",
+            "options": [
+              "1698: mốc đổi tên chính thức thành Thành phố Hồ Chí Minh",
+              "1698: mọi cộng đồng cùng xuất hiện đúng một ngày",
+              "1698: mốc tổ chức hành chính trong một vùng đã có đời sống cư dân",
+              "1698: năm mọi chợ và bến sông hiện nay được xây xong"
+            ],
+            "q": "Một bảng trưng bày ghi “1698: những người đầu tiên đến vùng đất chưa có cư dân”. Bạn sửa thế nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Tên giống nhau chưa đủ để khẳng định cùng phạm vi. Đọc bản đồ phải gắn với thời điểm và mục đích lập bản đồ.",
+            "id": "i8qncx",
+            "options": [
+              "Kiểm tra niên đại, mục đích và đơn vị mà mỗi bản đồ thể hiện",
+              "Ưu tiên bản mới hơn rồi coi ranh giới ấy đúng cho cả hai giai đoạn",
+              "Ghép các ranh giới thành một vùng chung mà bỏ qua thời điểm",
+              "Giữ tên Gia Định nhưng thay cả hai ranh giới bằng bản đồ hiện nay"
+            ],
+            "q": "Bạn gặp hai bản đồ khác năm cùng ghi Gia Định nhưng ranh giới khác nhau. Nên làm gì?"
+          },
+          {
+            "correct": 0,
+            "explain": "Tư liệu về lao động và giao thương làm rõ phần đời sống mà các quyết định chưa kể hết. Bổ sung cần bám chủ đề lịch sử đô thị.",
+            "id": "x175v4",
+            "options": [
+              "Tư liệu về vận chuyển hàng, người lao động và sinh hoạt ở chợ",
+              "Bổ sung tiểu sử người ký nhưng giữ phần đời sống cư dân để trống",
+              "Thêm ảnh ba văn bản ở độ phân giải cao hơn mà không đổi nội dung",
+              "Thêm sơ đồ bộ máy quản lý mà không có hoạt động đời sống đô thị"
+            ],
+            "q": "Nhóm bạn kể lịch sử thành phố chỉ bằng ba quyết định của chính quyền. Nên thêm tư liệu nào?"
+          },
+          {
+            "correct": 2,
+            "explain": "Hình thức kiến trúc không tự xác nhận chức năng. Cần thêm hồ sơ hoặc tư liệu được kiểm chứng trước khi viết chú thích cụ thể.",
+            "id": "o7i685",
+            "options": [
+              "Tạm coi công năng cũ vẫn giữ nguyên vì mặt tiền chưa đổi",
+              "Lấy công năng hiện nay làm chú thích cho mọi ảnh chụp trước đó",
+              "Cần đối chiếu tư liệu để xác định tòa nhà được sử dụng ra sao ở từng thời kỳ",
+              "Dùng năm đổi tên thành phố làm mốc thay công năng của tòa nhà"
+            ],
+            "q": "Một ảnh mặt tiền tòa nhà không có thông tin công năng. Câu chú thích nào phù hợp nhất?"
+          },
+          {
+            "correct": 1,
+            "explain": "Trình tự giữ được khác biệt giữa đời sống có trước, mốc quản lý và mốc tên gọi. Không cần tự đặt một năm cư trú đầu tiên mà nguồn chưa cung cấp.",
+            "id": "e681cq",
+            "options": [
+              "Quyết định tên 1976 → cư trú từ trước → tổ chức hành chính 1698",
+              "Cư trú từ trước → tổ chức hành chính 1698 → quyết định tên 1976",
+              "Tổ chức hành chính 1698 → quyết định tên 1976 → bắt đầu có cư dân",
+              "Cả ba cùng xảy ra ngày 2/7/1976"
+            ],
+            "q": "Bạn sắp xếp ba thẻ “cư trú từ trước”, “tổ chức hành chính 1698”, “tên TP.HCM 1976”. Cách nào đúng?"
+          },
+          {
+            "correct": 0,
+            "explain": "Đổi tên không tạo ra vùng đất từ con số không. Nhưng cũng không được thay bằng khẳng định sai rằng mọi công trình đều có cùng niên đại 1698.",
+            "id": "2187ru",
+            "options": [
+              "Tên năm 1976 nối tiếp một lịch sử cư trú và phát triển đô thị lâu hơn",
+              "Đúng vì đổi tên luôn xóa toàn bộ lịch sử địa điểm",
+              "Sai vì mọi công trình trong thành phố đều xây năm 1698",
+              "Đúng vì tư liệu mang tên Sài Gòn không liên quan đến nơi này"
+            ],
+            "q": "Một video kết luận “Thành phố chỉ có lịch sử từ năm mang tên TP.HCM”. Bạn phản hồi thế nào?"
+          },
+          {
+            "correct": 3,
+            "explain": "Tài liệu được dẫn ghi năm khánh thành là 1914. Đây là mốc của công trình chợ mới, không phải năm vùng đất bắt đầu có cư dân.",
+            "id": "asr4l2",
+            "options": [
+              "1698",
+              "1858",
+              "1976",
+              "1914"
+            ],
+            "q": "Theo thẻ bổ sung của Minh Khang, chợ Bến Thành mới tại vị trí quen thuộc ngày nay được khánh thành năm nào?"
+          },
+          {
+            "correct": 0,
+            "explain": "Cần phân biệt công trình tại một địa điểm với hoạt động buôn bán có quá trình phát triển lâu hơn. Cách ghi rõ đối tượng tránh kéo kết luận vượt quá dữ kiện.",
+            "id": "cjdkhr",
+            "options": [
+              "Một mốc công trình mới không đại diện cho toàn bộ lịch sử giao thương",
+              "Vì năm khánh thành luôn đồng thời là năm cư trú đầu tiên",
+              "Vì trước công trình mới không thể có nơi trao đổi hàng hóa",
+              "Vì tên chợ chứng minh mọi bến sông đều mở cùng năm"
+            ],
+            "q": "Vì sao thẻ ghi “chợ Bến Thành mới khánh thành năm 1914” thay vì “mọi hoạt động chợ bắt đầu năm 1914”?"
+          },
+          {
+            "correct": 0,
+            "explain": "So sánh các năm cho thấy 1698 trước 1914, rồi mới đến 1976. Ba thẻ vẫn phải ghi rõ ba loại sự kiện, không biến thành ba lần thành phố bắt đầu tồn tại.",
+            "id": "7j3xp3",
+            "options": [
+              "Sau mốc tổ chức hành chính 1698 và trước quyết định tên 1976",
+              "Trước mốc 1698 và sau quyết định tên 1976",
+              "Cùng vị trí năm 1698 vì mọi công trình đều có từ lúc ấy",
+              "Cùng vị trí năm 1976 vì công trình đổi tên cùng thành phố"
+            ],
+            "q": "Bạn bổ sung thẻ “Bến Thành mới khánh thành 1914” vào dòng thời gian. Vị trí đúng là đâu?"
+          }
+        ],
+        "talk": {
+          "nodes": [
+            {
+              "choices": [
+                {
+                  "label": "Mình muốn xem khoảng trống ấy.",
+                  "next": "n2"
+                },
+                {
+                  "label": "Mình sẽ ghé lại sau.",
+                  "next": "end"
+                }
+              ],
+              "id": "n1",
+              "text": "Chào bạn, mình là Minh Khang. Mình đang làm một dòng thời gian về Sài Gòn – Gia Định và tên Thành phố Hồ Chí Minh. Có một khoảng trống trước năm 1698 khiến mình băn khoăn. Bạn cùng mình đọc thử nhé? T"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Sửa, vì mốc tổ chức hành chính khác với khởi đầu cư trú.",
+                  "next": "n4"
+                },
+                {
+                  "label": "Giữ, vì có bộ máy quản lý rồi mới có thể có cư dân.",
+                  "next": "n3"
+                }
+              ],
+              "id": "n2",
+              "text": "Dòng đầu bản nháp ghi: Năm 1698, vùng đất lần đầu có người sinh sống. Bạn nghĩ mình cần làm gì?"
+            },
+            {
+              "id": "n3",
+              "next": "n5",
+              "text": "Một vùng có thể có cư dân và giao lưu trước khi bộ máy quản lý được tổ chức theo một cách mới. Mình đã dùng mốc của một loại sự kiện để trả lời một câu hỏi khác. Ta cùng đọc lại vai trò của năm 1698 n"
+            },
+            {
+              "id": "n4",
+              "next": "n5",
+              "text": "Bạn chỉ đúng chỗ cần sửa. Mốc 1698 rất quan trọng, nhưng không thể biến phần trước đó thành một vùng trắng không người. Mình sẽ ghi rõ đây là mốc tổ chức hành chính, và giữ chỗ cho lịch sử cư trú sớm"
+            },
+            {
+              "id": "n5",
+              "next": "n6",
+              "text": "THẺ 1 — MỘT MỐC KHÔNG THỂ LÀM MỌI VIỆC. Năm 1698, Nguyễn Hữu Cảnh được chúa Nguyễn cử vào kinh lược phương Nam, gắn với việc lập phủ Gia Định và dinh Phiên Trấn. Đây là mốc quan trọng về tổ chức quản"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Trang về sông, bến, chợ và người làm việc ở đó.",
+                  "next": "n7"
+                },
+                {
+                  "label": "Chỉ chép lại cùng một quyết định nhiều lần.",
+                  "next": "n8"
+                }
+              ],
+              "id": "n6",
+              "text": "Sau phần quyết định hành chính, mình nên thêm trang nào để câu chuyện đô thị có đời sống hơn?"
+            },
+            {
+              "id": "n7",
+              "next": "n9",
+              "text": "Mình cũng muốn người xem nhận ra thành phố trong những việc nhỏ: đưa hàng tới bến, trao đổi ở chợ, cung cấp lương thực và dịch vụ. Những việc ấy cần được kể bằng tư liệu, không phải bằng một nhân vật"
+            },
+            {
+              "id": "n8",
+              "next": "n9",
+              "text": "Văn bản quan trọng vẫn cần có, nhưng lặp lại nó không kể thêm đời sống. Mình sẽ tìm tư liệu về giao thương và lao động. Câu chuyện gia đình hư cấu của mình chỉ là lời gợi mở, không được dùng thay bằng"
+            },
+            {
+              "id": "n9",
+              "next": "n10",
+              "text": "THẺ 2 — THÀNH PHỐ TRONG NHỮNG CHUYẾN HÀNG. Sông, bến và chợ nối vùng sản xuất với nhu cầu đô thị. Hàng hóa cần nơi tập kết; cư dân cần lương thực, vật liệu và dịch vụ. Các cộng đồng Việt, Hoa, Khmer c"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Chưa; phải kiểm tra thời điểm và đối tượng mỗi bản thể hiện.",
+                  "next": "n11"
+                },
+                {
+                  "label": "Có; cùng tên thì ranh giới phải giống hệt ở mọi thời kỳ.",
+                  "next": "n12"
+                }
+              ],
+              "id": "n10",
+              "text": "Mình có hai bản đồ giả định cùng ghi Gia Định nhưng khác năm và khác ranh giới. Có nên kết luận một bản sai ngay không?"
+            },
+            {
+              "id": "n11",
+              "next": "n13",
+              "text": "Đúng rồi. Tên có thể được giữ trong ký ức trong khi phạm vi quản lý thay đổi. Mình sẽ đặt năm và chú thích cạnh mỗi bản đồ, để người xem không vô tình ghép hai thời điểm thành một."
+            },
+            {
+              "id": "n12",
+              "next": "n13",
+              "text": "Tên giống nhau chưa đủ chứng minh cùng phạm vi. Ta cần đọc niên đại, mục đích và đơn vị mà bản đồ thể hiện. Điều ấy cũng nhắc mình không đem ranh giới hiện nay áp lên mọi trang quá khứ."
+            },
+            {
+              "id": "n13",
+              "next": "n14",
+              "text": "THẺ 3 — TÊN GỌI, CÔNG TRÌNH VÀ THỜI GIAN. Sài Gòn và Gia Định không luôn có cùng phạm vi trong mọi tư liệu. Một tòa nhà có thể giữ mặt ngoài nhưng đổi công năng, nên cần tìm cách sử dụng của từng thời"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Tên mới nối tiếp một lịch sử cư trú và phát triển lâu hơn.",
+                  "next": "n15"
+                },
+                {
+                  "label": "Mọi tư liệu trước tên mới đều thuộc một nơi không liên quan.",
+                  "next": "n16"
+                }
+              ],
+              "id": "n14",
+              "text": "Ở mốc 1976, mình từng vẽ một cánh cửa và viết: Thành phố bắt đầu từ đây. Bạn muốn thay câu đó thế nào?"
+            },
+            {
+              "id": "n15",
+              "next": "n17",
+              "text": "Cách viết của bạn giữ được ý nghĩa tên mới mà vẫn nối với quá khứ. Mình sẽ để đường thời gian đi qua cánh cửa, thay vì chặn nó ở đó."
+            },
+            {
+              "id": "n16",
+              "next": "n17",
+              "text": "Mình cần giữ mối nối với quá khứ. Tư liệu mang tên Sài Gòn hay Gia Định vẫn giúp nghiên cứu lịch sử vùng đất, miễn là đọc đúng thời điểm và phạm vi. Đổi tên không khiến những đời sống trước đó biến mấ"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Hãy nhớ những người làm công việc bình thường.",
+                  "next": "n18"
+                },
+                {
+                  "label": "Hãy hỏi mỗi mốc năm đang đánh dấu điều gì.",
+                  "next": "n18"
+                }
+              ],
+              "id": "n17",
+              "text": "Dòng thời gian đã có thêm nhiều lớp. Bạn muốn gửi lời nhắn nào cho người xem? Đây là lựa chọn suy ngẫm, không tính điểm."
+            },
+            {
+              "id": "n18",
+              "next": "n19",
+              "text": "Mình sẽ giữ cả hai lời nhắc: nhớ những người làm việc bình thường và hỏi mỗi mốc năm đánh dấu điều gì. Dòng thời gian cần có cả quyết định lớn lẫn những đời sống trước và giữa các mốc. Cảm ơn bạn. Mìn"
+            },
+            {
+              "id": "n19",
+              "next": "n20",
+              "text": "THẺ BỔ SUNG — MỐC CỦA MỘT NGÔI CHỢ. Tài liệu giới thiệu lịch sử địa phương ghi chợ Bến Thành mới, tại vị trí quen thuộc ngày nay, được khánh thành năm 1914. Đây là mốc của công trình chợ mới, không ph"
+            },
+            {
+              "choices": [
+                {
+                  "label": "Bắt đầu 25 câu lịch sử TP. Hồ Chí Minh.",
+                  "next": "quiz"
+                },
+                {
+                  "label": "Đọc lại ba lớp của dòng thời gian.",
+                  "next": "n5"
+                },
+                {
+                  "label": "Kết thúc cuộc trò chuyện.",
+                  "next": "end"
+                }
+              ],
+              "id": "n20",
+              "text": "Bạn muốn làm gì tiếp? Quiz có 25 câu và giải thích sau đáp án. Bạn có thể đọc chậm, cùng người thân suy nghĩ, rồi xem vì sao một cách hiểu phù hợp hơn cách khác."
+            }
+          ],
+          "start": "n1"
+        },
+        "x": 27,
+        "y": 13
+      }
+    ]
+  },
+  "-P3B7cieI_lOe6etsfie": {
+    "mapId": "-P3B7cieI_lOe6etsfie",
+    "name": "Hội AN",
+    "description": "",
+    "creatorName": "bendangcap",
+    "provinces": [],
+    "tags": [],
+    "npcCount": 0,
+    "npcs": []
+  }
+}

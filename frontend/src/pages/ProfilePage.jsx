@@ -13,6 +13,8 @@ import VV from '../utils/vvLearn';
 import Navbar from '../components/Navbar';
 import './ProfilePage.css';
 
+const Wardrobe = React.lazy(() => import('../adventure/Wardrobe'));
+
 const SKIN_DATA = [
   { color: 'blue', name: 'Xanh Dương', price: 0, spriteY: 0 },
   { color: 'red', name: 'Đỏ Rực', price: 10, spriteY: -16 },
@@ -264,6 +266,12 @@ export default function ProfilePage() {
           <Navbar position="sticky" activePath="/profile" />
 
           <main className="page">
+            <React.Suspense fallback={null}>
+              <Wardrobe look={playerData?.adventureLook} onChange={look =>
+                update(ref(rtdb, 'players/' + user.uid), { adventureLook: look })
+                  .catch(() => showToast('Chưa lưu được nhân vật. Hãy thử lại.', 'error'))
+              } />
+            </React.Suspense>
             <div className="profile-top-bar">
               <div className="profile-heading">
                 <h1>Hồ Sơ Nhà Khám Phá</h1>
