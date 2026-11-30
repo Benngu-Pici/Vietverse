@@ -1,0 +1,221 @@
+.vv-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--nh, 70px);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px 0 22px;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+  z-index: 1000;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+  flex-shrink: 0;
+}
+
+.vv-navbar.vv-navbar--sticky {
+  position: sticky;
+}
+
+.vv-navbar.vv-navbar--relative {
+  position: relative;
+  z-index: 100;
+}
+
+.vv-navbar.scrolled {
+  box-shadow: 0 4px 28px rgba(0, 0, 0, 0.1);
+}
+
+.vv-navbar .logo {
+  height: 38px;
+  cursor: pointer;
+  display: block;
+  transition: opacity 0.2s;
+}
+
+.vv-navbar .logo:hover {
+  opacity: 0.82;
+}
+
+.vv-navbar .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+
+.vv-navbar .nav-links a {
+  text-decoration: none;
+  color: var(--red, #d32f2f);
+  font-weight: 700;
+  font-size: 0.97rem;
+  position: relative;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.vv-navbar .nav-links a:not(.nav-active)::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0;
+  height: 2.5px;
+  background: var(--red, #d32f2f);
+  border-radius: 3px;
+  transition: width 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+.vv-navbar .nav-links a:not(.nav-active):hover::after {
+  width: 100%;
+}
+
+.vv-navbar .nav-links a:not(.nav-active):hover {
+  opacity: 0.72;
+  transform: translateY(-1px);
+}
+
+.vv-navbar .nav-links a.nav-active {
+  background: var(--red, #d32f2f);
+  color: #fff !important;
+  padding: 8px 24px;
+  border-radius: 999px;
+  animation: vvNavPulse 2.4s infinite;
+}
+
+.vv-navbar .nav-links a.nav-active::after {
+  display: none;
+}
+
+@keyframes vvNavPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(211, 47, 47, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+  }
+}
+
+.vv-navbar .hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 38px;
+  height: 38px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.vv-navbar .hamburger:hover {
+  background: rgba(211, 47, 47, 0.09);
+}
+
+.vv-navbar .hamburger span {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  background: var(--red, #d32f2f);
+  border-radius: 4px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+  transform-origin: center;
+  flex-shrink: 0;
+}
+
+.vv-navbar .hamburger.open span:nth-child(1) {
+  transform: translateY(8.5px) rotate(45deg);
+}
+
+.vv-navbar .hamburger.open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.vv-navbar .hamburger.open span:nth-child(3) {
+  transform: translateY(-8.5px) rotate(-45deg);
+}
+
+.vv-mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  z-index: 997;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+}
+
+.vv-mobile-drawer.open {
+  max-height: calc(var(--nh, 70px) + 440px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.14);
+}
+
+.vv-drawer-inner {
+  padding: 16px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--nh, 70px);
+}
+
+.vv-drawer-inner a {
+  text-decoration: none;
+  color: var(--red, #d32f2f);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 11px 16px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.18s, transform 0.18s;
+}
+
+.vv-drawer-inner a:not(.nav-active):hover {
+  background: rgba(211, 47, 47, 0.07);
+  transform: translateX(4px);
+}
+
+.vv-drawer-inner a.nav-active {
+  background: var(--red, #d32f2f);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(211, 47, 47, 0.3);
+}
+
+.vv-drawer-inner a.nav-active:hover {
+  transform: none;
+}
+
+.vv-drawer-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 5px 0;
+}
+
+@media (max-width: 860px) {
+  .vv-navbar .nav-links {
+    display: none;
+  }
+  .vv-navbar .hamburger {
+    display: flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .vv-navbar {
+    padding: 0 16px;
+  }
+}

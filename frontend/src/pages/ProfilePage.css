@@ -1,0 +1,575 @@
+.profile-page {
+  --gold: #ffb300;
+  --gold-dark: #c98a00;
+  --red: #d32f2f;
+  --red-dark: #b71c1c;
+  --bg: #fff5f5;
+  --bg2: #ffffff;
+  --bg3: #fff0ef;
+  --accent: #d32f2f;
+  --text: #2b1212;
+  --text-muted: #9a6a6a;
+  --border: rgba(211, 47, 47, 0.14);
+  --danger: #e24b4a;
+  --success: #2e7d32;
+
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.profile-page .loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-page .auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: linear-gradient(160deg, #fff5f5 0%, #ffe2e2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.profile-page .auth-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px 36px;
+  width: 360px;
+  max-width: 100%;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(211, 47, 47, 0.12);
+}
+
+.profile-page .auth-logo {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.profile-page .auth-box h1 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--red);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.profile-page .auth-box p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.profile-page .auth-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 15px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.profile-page .auth-input:focus {
+  border-color: var(--accent);
+}
+
+.profile-page .auth-btn {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  margin-bottom: 10px;
+}
+
+.profile-page .auth-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.profile-page .auth-btn.google {
+  background: linear-gradient(135deg, #ea4335, #cc2c20);
+  margin-top: 4px;
+}
+
+.profile-page .auth-divider {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-page .auth-divider::before,
+.profile-page .auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.profile-page .auth-toggle {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.profile-page .auth-toggle button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.profile-page .auth-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 8px;
+  min-height: 20px;
+}
+
+.profile-page .auth-back-home {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.profile-page .auth-back-home:hover {
+  color: var(--red);
+}
+
+.profile-page .spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: profileSpin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+
+@keyframes profileSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.profile-page .page {
+  padding: 32px 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.profile-page .avatar-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+}
+
+.profile-page .avatar-preview-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 2px 14px rgba(211, 47, 47, 0.07);
+}
+
+.profile-page .avatar-character {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  image-rendering: pixelated;
+  position: relative;
+}
+
+.profile-page .avatar-sprite {
+  background: url('/images/characters.png') no-repeat;
+  width: 16px;
+  height: 16px;
+  transform: scale(4);
+  transform-origin: top left;
+  position: absolute;
+}
+
+.profile-page .avatar-shadow {
+  background: url('/images/shadow.png') no-repeat;
+  width: 16px;
+  height: 16px;
+  transform: scale(4);
+  transform-origin: top left;
+  position: absolute;
+}
+
+.profile-page .avatar-name {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.profile-page .avatar-email {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.profile-page .avatar-name-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 14px;
+  outline: none;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 14px;
+  transition: border 0.2s;
+}
+
+.profile-page .avatar-name-input:focus {
+  border-color: var(--accent);
+}
+
+.profile-page .save-name-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  color: var(--accent);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.profile-page .save-name-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.profile-page .coins-info {
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--bg3);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 215, 0, 0.25);
+}
+
+.profile-page .coins-big {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.profile-page .coins-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.profile-page .skin-panel h3 {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.profile-page .skin-panel p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.profile-page .skin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+}
+
+.profile-page .skin-card {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 10px;
+  text-align: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 10px rgba(211, 47, 47, 0.06);
+}
+
+.profile-page .skin-card.owned {
+  border-color: var(--success);
+}
+
+.profile-page .skin-card.equipped {
+  border-color: var(--gold);
+  background: rgba(255, 215, 0, 0.05);
+}
+
+.profile-page .skin-card:hover {
+  transform: translateY(-2px);
+}
+
+.profile-page .skin-sprite-wrap {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  position: relative;
+  image-rendering: pixelated;
+}
+
+.profile-page .skin-sprite {
+  background: url('/images/characters.png') no-repeat;
+  width: 16px;
+  height: 16px;
+  transform: scale(4);
+  transform-origin: top left;
+  position: absolute;
+}
+
+.profile-page .skin-shadow {
+  background: url('/images/shadow.png') no-repeat;
+  width: 16px;
+  height: 16px;
+  transform: scale(4);
+  transform-origin: top left;
+  position: absolute;
+}
+
+.profile-page .skin-color-name {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.profile-page .skin-action-btn {
+  width: 100%;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  border: none;
+  transition: all 0.2s;
+}
+
+.profile-page .skin-action-btn.buy {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #222;
+}
+
+.profile-page .skin-action-btn.equip {
+  background: var(--bg3);
+  border: 1px solid var(--success);
+  color: var(--success);
+}
+
+.profile-page .skin-action-btn.equipped-state {
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  cursor: default;
+}
+
+.profile-page .skin-action-btn.disabled {
+  background: var(--bg3);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.profile-page .skin-action-btn.buy:hover {
+  opacity: 0.85;
+}
+
+.profile-page .skin-action-btn.equip:hover {
+  background: var(--success);
+  color: #fff;
+}
+
+.profile-page .skin-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.profile-page .skin-badge.free,
+.profile-page .skin-badge.owned-badge {
+  background: rgba(63, 185, 80, 0.15);
+  color: var(--success);
+}
+
+.profile-page .skin-badge.price {
+  background: rgba(255, 215, 0, 0.12);
+  color: var(--gold);
+}
+
+.profile-page .bottom-util-bar {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 28px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.profile-page .bub-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 18px;
+  box-shadow: 0 2px 12px rgba(211, 47, 47, 0.06);
+}
+
+.profile-page .bub-coins {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--gold-dark);
+}
+
+.profile-page .bub-friends-btn {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--red);
+  cursor: pointer;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  box-shadow: 0 2px 12px rgba(211, 47, 47, 0.06);
+}
+
+.profile-page .bub-friends-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.profile-page .bub-logout-btn {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  transition: all 0.2s;
+}
+
+.profile-page .bub-logout-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.profile-page .nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger);
+  color: #fff;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 900;
+  margin-left: 2px;
+}
+
+.profile-page .vv-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 9999;
+  white-space: nowrap;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+.profile-page .vv-toast.success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.profile-page .vv-toast.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.profile-page .vv-toast.info {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .profile-page .page {
+    padding: 20px 16px;
+  }
+  .profile-page .avatar-layout {
+    grid-template-columns: 1fr;
+  }
+  .profile-page .bottom-util-bar {
+    padding: 0 16px 28px;
+    gap: 10px;
+  }
+  .profile-page .bub-card,
+  .profile-page .bub-friends-btn,
+  .profile-page .bub-logout-btn {
+    padding: 7px 14px;
+    font-size: 12.5px;
+  }
+}
