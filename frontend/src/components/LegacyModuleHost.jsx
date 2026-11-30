@@ -31,7 +31,7 @@ export default function LegacyModuleHost({ file, title }) {
       key={src}
       src={src}
       title={title || file}
-      allow="camera; microphone; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; fullscreen; autoplay"
+      allow="camera *; microphone *; accelerometer *; gyroscope *; magnetometer *; xr-spatial-tracking *; fullscreen *; autoplay *"
       allowFullScreen
       style={{
         position: 'fixed',

@@ -601,7 +601,10 @@
     // Tạm dừng video nền để giải phóng 100% phần cứng giải mã cho Camera AR
     if (bgVideo) bgVideo.pause();
 
-    preloadModel(item.modelUrl).then(() => {
+    const resolvedUrl = (/^(https?:|blob:|data:)/i.test(item.modelUrl || ''))
+      ? item.modelUrl
+      : new URL(String(item.modelUrl || '').trim().replace(/^\.?\//, ''), window.location.origin + '/').href;
+    preloadModel(resolvedUrl).then(() => {
       loadingOverlay.classList.remove('active');
       launchXR8(item);
     }).catch(err => {
@@ -967,6 +970,13 @@ function optimizeCardMesh(root) {
   });
 }
 
+function resolveAssetUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+  const trimmed = rawUrl.trim();
+  if (/^(https?:|blob:|data:)/i.test(trimmed)) return trimmed;
+  return new URL(trimmed.replace(/^\.?\//, ''), window.location.origin + '/').href;
+}
+
 window._startCardAR = async function (item) {
   if (cardRunning) return;
   cardRunning = true;
@@ -976,11 +986,46 @@ window._startCardAR = async function (item) {
   if (bgVideo) bgVideo.pause();
 
   try {
+    const markerUrl = resolveAssetUrl(item.markerUrl);
+    const modelUrl  = resolveAssetUrl(item.modelUrl);
+
+    // Kiểm tra file marker (.mind) trước để báo lỗi chính xác nếu 404 / sai định dạng
+    try {
+      const mRes = await fetch(markerUrl, { method: 'GET' });
+      const ct = (mRes.headers.get('content-type') || '').toLowerCase();
+      if (!mRes.ok || ct.includes('text/html')) {
+        throw new Error('Không tìm thấy file marker (.mind) tại: ' + markerUrl);
+      }
+    } catch (e) {
+      throw new Error(e?.message || ('Không tải được file marker (.mind): ' + markerUrl));
+    }
+
+    // Kiểm tra quyền camera trước khi MindAR nuốt mất mã lỗi gốc
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Trình duyệt không hỗ trợ hoặc đang chặn truy cập Camera (cần chạy trên HTTPS).');
+    }
+    try {
+      const testStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      testStream.getTracks().forEach(t => t.stop());
+    } catch (camErr) {
+      const name = camErr?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        throw new Error('Bạn chưa cấp quyền Camera cho trình duyệt.');
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        throw new Error('Không tìm thấy thiết bị Camera trên máy này.');
+      }
+      if (name === 'NotReadableError' || name === 'TrackStartError') {
+        throw new Error('Camera đang được ứng dụng hoặc tab khác sử dụng.');
+      }
+      throw new Error('Lỗi mở Camera: ' + (camErr?.message || name || 'Không xác định'));
+    }
+
     // Tối ưu hoá bộ lọc OneEuroFilter (filterMinCF, filterBeta) và missTolerance
     // Giúp mô hình nặng không bị rung lắc và không bị biến mất đột ngột khi lỡ tay lia lệch lá bài
     mindar = new MindARThree({
       container,
-      imageTargetSrc: item.markerUrl,
+      imageTargetSrc: markerUrl,
       filterMinCF: 0.001,
       filterBeta: 0.01,
       missTolerance: 8,
@@ -1008,19 +1053,19 @@ window._startCardAR = async function (item) {
 
     // Tải model (có hỗ trợ nén Draco & Cache)
     let gltf;
-    if (cardModelCache.has(item.modelUrl)) {
-      gltf = cardModelCache.get(item.modelUrl);
+    if (cardModelCache.has(modelUrl)) {
+      gltf = cardModelCache.get(modelUrl);
     } else {
       try {
         const loader = new GLTFLoader();
         const draco = new DRACOLoader();
         draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
         loader.setDRACOLoader(draco);
-        gltf = await loader.loadAsync(item.modelUrl);
+        gltf = await loader.loadAsync(modelUrl);
         optimizeCardMesh(gltf.scene);
-        cardModelCache.set(item.modelUrl, gltf);
+        cardModelCache.set(modelUrl, gltf);
       } catch (e) {
-        throw new Error('Không tải được file model từ link: ' + item.modelUrl + ' (link sai/404 hoặc bị chặn CORS)');
+        throw new Error('Không tải được file model từ link: ' + modelUrl + ' (link sai/404 hoặc bị chặn CORS)');
       }
     }
 
@@ -1089,7 +1134,8 @@ window._startCardAR = async function (item) {
   } catch (err) {
     console.error(err);
     stopCardAR();
-    showCardError('Không thể quét lá bài: ' + (err.message || err) +
+    const errText = (err && err.message) ? err.message : (err ? String(err) : 'Không thể mở camera hoặc khởi tạo bộ quét MindAR');
+    showCardError('Không thể quét lá bài: ' + errText +
       '. Hãy kiểm tra quyền camera, đường dẫn HTTPS và file marker (.mind).');
   }
 };
@@ -1100,8 +1146,14 @@ function stopCardAR() {
   activeWrapper = null;
   try {
     if (mindar) {
-      mindar.renderer.setAnimationLoop(null);
-      mindar.stop();
+      if (mindar.renderer) {
+        try { mindar.renderer.setAnimationLoop(null); } catch (_) {}
+      }
+      if (mindar.controller) {
+        mindar.stop();
+      } else if (mindar.video && mindar.video.srcObject) {
+        mindar.video.srcObject.getTracks().forEach(t => t.stop());
+      }
     }
   } catch (e) { console.warn(e); }
   mindar = null;
