@@ -9,43 +9,46 @@ export default function NotFoundPage() {
 
   return (
     <div
+      className="vv-paper-bg"
       style={{
         minHeight: '100vh',
-        background: '#ECEFF1',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: "'Be Vietnam Pro', sans-serif",
+        fontFamily: 'var(--vv-font-sans)',
       }}
     >
       <Navbar position="relative" />
       <div
         style={{
-          background: '#fff',
+          background: 'var(--vv-paper-light)',
+          border: '1px solid var(--vv-border-strong)',
+          borderTop: '3px solid var(--vv-lacquer)',
           maxWidth: 420,
-          margin: '80px auto',
-          padding: '32px 28px',
-          borderRadius: 16,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+          margin: '84px auto',
+          padding: '34px 28px',
+          borderRadius: 8,
           textAlign: 'center',
         }}
       >
-        <h2 style={{ color: '#d32f2f', fontWeight: 800, fontSize: 42, marginBottom: 8 }}>404</h2>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#222', marginBottom: 12 }}>
+        <div style={{ fontFamily: 'var(--vv-font-serif)', color: 'var(--vv-lacquer)', fontWeight: 700, fontSize: 44, marginBottom: 6 }}>
+          404
+        </div>
+        <h1 style={{ fontFamily: 'var(--vv-font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--vv-ink)', marginBottom: 10 }}>
           Không tìm thấy trang
         </h1>
-        <p style={{ fontSize: 14, color: '#666', lineHeight: 1.6, marginBottom: 24 }}>
+        <p style={{ fontSize: 14, color: 'var(--vv-ink-secondary)', lineHeight: 1.65, marginBottom: 24 }}>
           Đường dẫn bạn truy cập không tồn tại hoặc đã được di chuyển.
         </p>
         <Link
           to="/"
           style={{
             display: 'inline-block',
-            background: '#d32f2f',
-            color: '#fff',
-            padding: '10px 26px',
-            borderRadius: 999,
+            background: 'var(--vv-lacquer)',
+            color: '#faf7f0',
+            padding: '10px 24px',
+            borderRadius: 6,
             textDecoration: 'none',
-            fontWeight: 700,
+            fontWeight: 600,
           }}
         >
           Về Trang chủ

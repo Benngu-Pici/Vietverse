@@ -1,91 +1,104 @@
 /* ==========================================================================
-   VIETVERSE DESIGN SYSTEM TOKENS (UI/UX Pro Max)
-   Heritage Crimson + Imperial Gold + Warm Porcelain Surface
+   VIETVERSE — SƠN MÀI & GIẤY DÓ (Vietnamese Museum Editorial Design System)
+   Zero neon. Zero generic gradients. Authentic craft, stillness & contrast.
    ========================================================================== */
 :root {
-  /* Brand Palette */
-  --vv-red: #c8102e;
-  --vv-red-bright: #d32f2f;
-  --vv-red-dark: #9e0b22;
-  --vv-red-soft: #fff1f2;
-  --vv-red-tint: rgba(200, 16, 46, 0.08);
-  --vv-gold: #f5b82e;
-  --vv-gold-dark: #c98a00;
-  --vv-gold-soft: #fff8e1;
+  /* Heritage Material Palette */
+  --vv-lacquer: #8e191b;        /* Đỏ son sơn mài */
+  --vv-lacquer-deep: #681012;   /* Son thắm */
+  --vv-lacquer-dark: #3d090b;   /* Nền sơn mài tối */
+  --vv-lacquer-tint: rgba(142, 25, 27, 0.06);
 
-  /* Neutrals & Surfaces */
-  --vv-bg: #fff9f8;
+  --vv-paper: #f5efe4;          /* Giấy dó ngà */
+  --vv-paper-light: #faf7f0;    /* Lụa ngà sáng */
+  --vv-paper-warm: #ece3d3;     /* Giấy dó đậm */
   --vv-surface: #ffffff;
-  --vv-surface-muted: #fdf3f2;
-  --vv-ink: #1f1214;
-  --vv-ink-secondary: #5c4347;
-  --vv-ink-muted: #8a6d72;
-  --vv-border: rgba(200, 16, 46, 0.12);
-  --vv-border-strong: rgba(200, 16, 46, 0.24);
 
-  /* Semantic Status */
-  --vv-success: #1b8a4b;
-  --vv-success-soft: #e8f7ee;
-  --vv-danger: #d93025;
-  --vv-danger-soft: #fdecec;
+  --vv-ink: #1c1513;            /* Mực tàu */
+  --vv-ink-secondary: #52433d;  /* Nâu gỗ trầm */
+  --vv-ink-muted: #7d6d64;      /* Tro giấy */
 
-  /* Typography */
-  --vv-font-display: 'Baloo 2', 'Be Vietnam Pro', cursive, sans-serif;
+  --vv-bronze: #9c7a3c;         /* Đồng cổ trống đồng (matte, NO neon) */
+  --vv-bronze-light: #c8ad78;   /* Chỉ đồng mảnh trên nền tối */
+  --vv-bronze-tint: rgba(156, 122, 60, 0.1);
+
+  --vv-jade: #235c47;           /* Men ngọc gốm cổ (success) */
+  --vv-jade-soft: #e9f2ee;
+  --vv-danger: #9e1b1e;
+  --vv-danger-soft: #f8eaea;
+
+  /* Hairline Architectural Borders */
+  --vv-border: rgba(28, 21, 19, 0.11);
+  --vv-border-strong: rgba(28, 21, 19, 0.22);
+  --vv-border-lacquer: rgba(142, 25, 27, 0.24);
+  --vv-border-bronze: rgba(156, 122, 60, 0.34);
+
+  /* Editorial Typography */
+  --vv-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --vv-font-display: 'Playfair Display', Georgia, serif;
   --vv-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 
-  /* Layout & Spacing (8px rhythm) */
-  --nh: 70px;
-  --vv-radius-sm: 10px;
-  --vv-radius-md: 16px;
-  --vv-radius-lg: 24px;
+  /* Architectural Geometry (crisp, refined corners — not bubbly) */
+  --nh: 68px;
+  --vv-radius-xs: 4px;
+  --vv-radius-sm: 6px;
+  --vv-radius-md: 10px;
+  --vv-radius-lg: 16px;
   --vv-radius-pill: 999px;
 
-  /* Elevation Shadows */
-  --vv-shadow-xs: 0 2px 8px rgba(31, 18, 20, 0.05);
-  --vv-shadow-sm: 0 6px 20px rgba(31, 18, 20, 0.08);
-  --vv-shadow-md: 0 12px 32px rgba(31, 18, 20, 0.12);
-  --vv-shadow-lg: 0 22px 54px rgba(31, 18, 20, 0.18);
-  --vv-shadow-red: 0 8px 24px rgba(200, 16, 46, 0.26);
+  /* Restrained Gallery Elevation (no glow) */
+  --vv-shadow-xs: 0 1px 4px rgba(28, 21, 19, 0.06);
+  --vv-shadow-sm: 0 6px 20px rgba(28, 21, 19, 0.07);
+  --vv-shadow-md: 0 14px 36px rgba(28, 21, 19, 0.11);
+  --vv-shadow-lg: 0 24px 60px rgba(20, 12, 10, 0.22);
 
-  /* Motion Curves (UI/UX Pro Max: ease-out entry, swift exit) */
-  --vv-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --vv-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Museum Motion — calm, deliberate, authoritative */
+  --vv-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   --vv-ease-std: cubic-bezier(0.4, 0, 0.2, 1);
-  --vv-dur-fast: 160ms;
-  --vv-dur-base: 260ms;
-  --vv-dur-slow: 460ms;
 
-  /* Legacy aliases for seamless compatibility */
-  --red: var(--vv-red);
-  --red-dark: var(--vv-red-dark);
-  --gold: var(--vv-gold);
-  --gold-dark: var(--vv-gold-dark);
+  /* Compatibility aliases */
+  --vv-red: var(--vv-lacquer);
+  --vv-red-dark: var(--vv-lacquer-deep);
+  --vv-red-soft: var(--vv-lacquer-tint);
+  --vv-gold: var(--vv-bronze);
+  --vv-gold-dark: var(--vv-bronze);
+  --vv-gold-soft: var(--vv-bronze-tint);
+  --vv-bg: var(--vv-paper);
+  --vv-surface-muted: var(--vv-paper-light);
+  --vv-success: var(--vv-jade);
+  --vv-success-soft: var(--vv-jade-soft);
+  --red: var(--vv-lacquer);
+  --red-dark: var(--vv-lacquer-deep);
+  --gold: var(--vv-bronze);
+  --gold-dark: var(--vv-bronze);
 }
 
-/* Global accessible focus ring */
+/* Subtle Do Paper texture utility */
+.vv-paper-bg {
+  background-color: var(--vv-paper);
+  background-image: radial-gradient(rgba(28, 21, 19, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Accessible focus ring (refined bronze hairline, no neon blur) */
 :focus-visible {
-  outline: 2.5px solid var(--vv-gold);
+  outline: 2px solid var(--vv-bronze);
   outline-offset: 2px;
 }
 
-/* Shimmer utility for Skeleton loading states */
+/* Calm Shimmer Skeleton */
 @keyframes vvShimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .vv-skeleton {
-  background: linear-gradient(90deg, #f3e9e9 25%, #fbf5f5 50%, #f3e9e9 75%);
+  background: linear-gradient(90deg, #eae2d3 25%, #f5efe4 50%, #eae2d3 75%);
   background-size: 200% 100%;
-  animation: vvShimmer 1.4s ease-in-out infinite;
-  border-radius: var(--vv-radius-md);
+  animation: vvShimmer 1.6s ease-in-out infinite;
+  border-radius: var(--vv-radius-sm);
 }
 
-/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

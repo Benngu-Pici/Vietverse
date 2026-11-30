@@ -5,64 +5,39 @@ import ChatWidget from '../components/ChatWidget';
 import './HomePage.css';
 
 const FAN_CARDS = [
-  { id: 1, cls: 'card-1', src: '/assets/images/the1.png', alt: 'Thẻ 1', tip: 'Trống đồng Đông Sơn — Linh hồn thời đại Hùng Vương', z: 4 },
-  { id: 7, cls: 'card-7', src: '/assets/images/the7.png', alt: 'Thẻ 7', tip: 'Phố cổ Hội An — Di sản văn hóa thế giới', z: 4 },
-  { id: 2, cls: 'card-2', src: '/assets/images/the2.png', alt: 'Thẻ 2', tip: 'Áo dài & Nón lá — Vẻ đẹp thanh lịch Việt Nam', z: 5 },
-  { id: 6, cls: 'card-6', src: '/assets/images/the6.png', alt: 'Thẻ 6', tip: 'Chùa Một Cột — Biểu tượng kiến trúc Thăng Long', z: 5 },
-  { id: 3, cls: 'card-3', src: '/assets/images/the3.png', alt: 'Thẻ 3', tip: 'Văn Miếu Quốc Tử Giám — Trường đại học đầu tiên', z: 6 },
-  { id: 5, cls: 'card-5', src: '/assets/images/the5.png', alt: 'Thẻ 5', tip: 'Múa rối nước — Nghệ thuật dân gian độc đáo', z: 6 },
-  { id: 4, cls: 'card-4', src: '/assets/images/the4.png', alt: 'Thẻ 4', tip: 'Hát Bội & Tinh hoa di sản — Bản sắc dân tộc Việt', z: 7 },
+  { id: 1, cls: 'card-1', src: '/assets/images/the1.png', alt: 'Thẻ 1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
+  { id: 7, cls: 'card-7', src: '/assets/images/the7.png', alt: 'Thẻ 7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
+  { id: 2, cls: 'card-2', src: '/assets/images/the2.png', alt: 'Thẻ 2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
+  { id: 6, cls: 'card-6', src: '/assets/images/the6.png', alt: 'Thẻ 6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
+  { id: 3, cls: 'card-3', src: '/assets/images/the3.png', alt: 'Thẻ 3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
+  { id: 5, cls: 'card-5', src: '/assets/images/the5.png', alt: 'Thẻ 5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
+  { id: 4, cls: 'card-4', src: '/assets/images/the4.png', alt: 'Thẻ 4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
 ];
 
 const ECOSYSTEM_MODULES = [
   {
+    num: '01',
     to: '/explore',
-    title: 'Khám Phá 34 Tỉnh',
-    desc: 'Bản đồ Việt Nam tương tác đa tầng về lịch sử, văn hóa & địa lý.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-        <line x1="8" y1="2" x2="8" y2="18" />
-        <line x1="16" y1="6" x2="16" y2="22" />
-      </svg>
-    ),
+    title: 'Bản Đồ 34 Tỉnh Thành',
+    desc: 'Tra cứu địa lý hành chính hiện hành, chiều sâu lịch sử và nét văn hóa đặc trưng của từng vùng đất.',
   },
   {
+    num: '02',
     to: '/library',
-    title: 'Thư Viện Số',
-    desc: 'Kho sách điện tử tích hợp tra cứu thông minh & liên kết bài học.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
-      </svg>
-    ),
+    title: 'Tàng Thư Điện Tử',
+    desc: 'Kho sách số hóa trực quan về lịch sử, văn học, địa lý Việt Nam kết nối trực tiếp với bài học.',
   },
   {
+    num: '03',
     to: '/ar',
-    title: 'Trải Nghiệm WebAR',
-    desc: 'Quét thẻ bài vật lý & đặt mô hình 3D di sản trực tiếp trong không gian.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M12 2L2 7l10 5 10-5-10-5z" />
-        <path d="M2 17l10 5 10-5" />
-        <path d="M2 12l10 5 10-5" />
-      </svg>
-    ),
+    title: 'Di Sản Thực Tế Ảo AR',
+    desc: 'Quét bộ thẻ bài vật lý hoặc đặt mô hình 3D công trình cổ ngay trong không gian thực.',
   },
   {
+    num: '04',
     to: '/minigame',
-    title: 'Minigame 2D & Map',
-    desc: 'Vừa chơi đa người chơi, trả lời câu hỏi NPC, vừa tự tạo bản đồ học tập.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="2" y="6" width="20" height="12" rx="4" />
-        <line x1="6" y1="12" x2="10" y2="12" />
-        <line x1="8" y1="10" x2="8" y2="14" />
-        <circle cx="15" cy="11" r="1" fill="currentColor" />
-        <circle cx="17" cy="13" r="1" fill="currentColor" />
-      </svg>
-    ),
+    title: 'Trò Chơi & Kiến Tạo Map',
+    desc: 'Nhập vai khám phá đa người chơi, đối thoại cùng NPC và tự thiết kế bản đồ giáo dục.',
   },
 ];
 
@@ -70,7 +45,7 @@ const CORE_TEAM = [
   { name: 'Trần Hà Linh', img: '/assets/images/dn1.png', size: 'card--sm', delay: '0.06s' },
   { name: 'Lê Thị Phương Chi', img: '/assets/images/dn2.png', size: 'card--lg', delay: '0.14s' },
   { name: 'Nguyễn Ngọc Gia Bảo', img: '/assets/images/dn3.png', size: 'card--lg', delay: '0.22s' },
-  { name: 'Nguyễn Ngọc Minh Châu', img: '/assets/images/dn4.png', size: 'card--sm', delay: '0.30s', compactLabel: true },
+  { name: 'Nguyễn Ngọc Minh Châu', img: '/assets/images/dn4.png', size: 'card--sm', delay: '0.30s' },
 ];
 
 const GROUP_MEMBERS = [
@@ -86,7 +61,6 @@ const ADVISORS = [
 
 export default function HomePage() {
   const [teamRevealed, setTeamRevealed] = useState(false);
-  const [glowKey, setGlowKey] = useState(0);
   const [activeCardId, setActiveCardId] = useState(null);
   const [pastHero, setPastHero] = useState(false);
 
@@ -112,7 +86,7 @@ export default function HomePage() {
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.14 }
     );
 
     const introNodes = introRef.current?.querySelectorAll('.observe-intro') || [];
@@ -163,7 +137,6 @@ export default function HomePage() {
 
   const handleCardClick = (e, id) => {
     e.stopPropagation();
-    setGlowKey((k) => k + 1);
     setActiveCardId((prev) => (prev === id ? null : id));
   };
 
@@ -179,17 +152,17 @@ export default function HomePage() {
       <div className="hero-gradient-overlay" />
       <div className="hero">
         <img src="/assets/images/wordmark.png" className="wordmark" alt="Vietverse" />
-        <div className="tagline">&quot;Học để hiểu - hiểu để tự hào!&quot;</div>
+        <div className="tagline-row">
+          <span className="tagline-rule" aria-hidden="true" />
+          <div className="tagline">&ldquo;Học để hiểu — hiểu để tự hào&rdquo;</div>
+          <span className="tagline-rule" aria-hidden="true" />
+        </div>
       </div>
 
-      <div className="glow left" />
-      <div className="glow right" />
-      <div key={glowKey} className="glow-card-bg" />
-
-      {/* Spotlight Caption Pill */}
-      <div className={`card-spotlight-pill ${activeCard && !pastHero ? 'show' : ''}`} aria-live="polite">
-        <span className="card-spotlight-dot" />
-        <span>{activeCard?.tip || ''}</span>
+      {/* Exhibition Placard */}
+      <div className={`card-placard ${activeCard && !pastHero ? 'show' : ''}`} aria-live="polite">
+        <div className="card-placard-title">{activeCard?.title || ''}</div>
+        <div className="card-placard-sub">{activeCard?.sub || ''}</div>
       </div>
 
       {/* Subtle Scroll Cue */}
@@ -201,8 +174,8 @@ export default function HomePage() {
           introRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
       >
-        <span>Giới thiệu dự án</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <span>Giới thiệu</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
@@ -218,7 +191,7 @@ export default function HomePage() {
               style={{ zIndex: isActive ? 40 : card.z }}
               role="button"
               tabIndex={0}
-              aria-label={card.tip}
+              aria-label={`${card.title} — ${card.sub}`}
               onMouseEnter={() => setActiveCardId(card.id)}
               onMouseLeave={() => setActiveCardId(null)}
               onFocus={() => setActiveCardId(card.id)}
@@ -239,18 +212,25 @@ export default function HomePage() {
 
       <section className="intro-section" ref={introRef}>
         <div className="intro-inner">
-          <div className="section__eyebrow observe-intro">Hệ sinh thái văn hóa số Việt Nam</div>
-          <h1 className="section__title observe-intro">Giới Thiệu Dự Án</h1>
+          <div className="editorial-header">
+            <div className="section__eyebrow">Không gian di sản số Việt Nam</div>
+            <h1 className="section__title observe-intro">Giới Thiệu Dự Án</h1>
+            <div className="heritage-divider" aria-hidden="true">◆</div>
+          </div>
+
           <p className="section__body observe-intro">
-            <strong>Vietverse</strong> là một hệ sinh thái trải nghiệm văn hóa Việt Nam kết hợp giữa trò chơi và công nghệ, nơi người dùng không chỉ &quot;học&quot; mà còn thực sự &quot;chạm&quot; vào bản sắc dân tộc. Từ bộ bài tương tác đến website minigame trải dài Bắc – Trung – Nam – Tây Nguyên, Vietverse mang đến hành trình khám phá sinh động qua hình ảnh, câu chuyện và thử thách. Đặc biệt, công nghệ AR được tích hợp trên từng lá bài giúp văn hóa không còn là những trang sách tĩnh, mà trở nên sống động với âm thanh, video và trải nghiệm trực quan. Hướng đến học sinh, sinh viên, giáo viên và cả du khách quốc tế, Vietverse mở ra một cách tiếp cận mới mẻ: học văn hóa bằng sự tò mò, ghi nhớ bằng cảm xúc và lan tỏa bằng trải nghiệm.
+            <strong>Vietverse</strong> là một hệ sinh thái trải nghiệm văn hóa Việt Nam kết hợp giữa trò chơi và công nghệ, nơi người dùng không chỉ &ldquo;học&rdquo; mà còn thực sự &ldquo;chạm&rdquo; vào bản sắc dân tộc. Từ bộ bài tương tác đến website minigame trải dài Bắc – Trung – Nam – Tây Nguyên, Vietverse mang đến hành trình khám phá sinh động qua hình ảnh, câu chuyện và thử thách. Đặc biệt, công nghệ AR được tích hợp trên từng lá bài giúp văn hóa không còn là những trang sách tĩnh, mà trở nên sống động với âm thanh, video và trải nghiệm trực quan. Hướng đến học sinh, sinh viên, giáo viên và cả du khách quốc tế, Vietverse mở ra một cách tiếp cận mới mẻ: học văn hóa bằng sự tò mò, ghi nhớ bằng cảm xúc và lan tỏa bằng trải nghiệm.
           </p>
 
           <div className="ecosystem-grid observe-intro">
             {ECOSYSTEM_MODULES.map((m) => (
               <Link key={m.to} to={m.to} className="eco-card">
-                <div className="eco-icon">{m.icon}</div>
+                <div className="eco-num">{m.num}</div>
                 <div className="eco-title">{m.title}</div>
                 <div className="eco-desc">{m.desc}</div>
+                <div className="eco-link-hint">
+                  Khám phá <span aria-hidden="true">→</span>
+                </div>
               </Link>
             ))}
           </div>
@@ -262,10 +242,7 @@ export default function HomePage() {
           <div className="section__cta observe-intro">
             <a href="#teamSection" onClick={handleRevealTeam}>
               <span>Tìm hiểu về đội ngũ Vietverse</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -280,7 +257,7 @@ export default function HomePage() {
                 {CORE_TEAM.map((m) => (
                   <div key={m.name} className={`team-card ${m.size} fade-in`} style={{ transitionDelay: m.delay }}>
                     <img className="card__img" src={m.img} alt={m.name} loading="lazy" />
-                    <div className="card__label" style={m.compactLabel ? { padding: '9px 6px 11px' } : undefined}>
+                    <div className="card__label">
                       <div className="card__name">{m.name}</div>
                     </div>
                   </div>
