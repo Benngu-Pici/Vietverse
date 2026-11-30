@@ -275,8 +275,7 @@
 /* Inner wrapper handles dynamic spread + 3D tilt cleanly without fighting rise keyframes */
 .home-page .card-inner {
   position: relative;
-  overflow: hidden;
-  border-radius: 12px;
+  overflow: visible;
   transform-style: preserve-3d;
   transition: transform 0.42s var(--vv-ease-out), filter 0.38s var(--vv-ease-out);
   will-change: transform;

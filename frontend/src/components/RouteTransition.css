@@ -26,17 +26,17 @@
   }
 }
 
+/* IMPORTANT: Never apply transform/filter here — doing so creates a containing block
+   that traps position: fixed descendants (Navbar, 7-card fan, video bg, ChatWidget). */
 .vv-route-enter {
-  animation: vvPageReveal 0.42s cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation: vvPageReveal 0.36s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @keyframes vvPageReveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
