@@ -94,3 +94,16 @@
 - **Deploy bản thử nghiệm:** **THÀNH CÔNG** trên kênh preview `demo-react` (`firebase hosting:channel:deploy demo-react --expires 30d`, không đụng kênh live):
   - URL preview: `https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d` (hết hạn `2026-12-31`)
 - **Ghi chú cho task tiếp theo (`T06`):** Trang trí kiến trúc đặc trưng 5 sinh cảnh (rừng trúc + cổng Cổ Thành + Đài Vọng Cảnh, Tháp Hải Đăng + xác thuyền + san hô, chợ nổi + rừng tràm, màn Sương Lãng Quên + cổng Miếu Cổ) bằng `mergeGeometries` + `InstancedMesh` để giữ `< 90 draw calls` (hiện còn khoảng `26–36` draw calls dự phòng ở các vùng). Lưu ý cập nhật lại `scripts/playtest-harbor.mjs` sang tọa độ V2 ở giai đoạn kiểm thử tổng (`T15`).
+
+---
+
+## 2026-12-01 15:54 · T07 — Minimap giấy dó mực tàu (`MinimapHud.jsx`)
+- **Tóm tắt:** Thêm minimap gọn nhẹ ở góc trên phải màn hình bằng Canvas 2D (vẽ sẵn 5 đảo từ `terrainHeight`, cầu gỗ `BRIDGES`, tên 5 vùng, rào Sương Lãng Quên khi chưa mở khóa; cập nhật mượt vị trí + hướng nhân vật, thuyền nan và các điểm NPC qua `mapStateRef`, có nút thu gọn/mở rộng và tối ưu mobile).
+- **File chính:**
+  - `frontend/src/game/ui/MinimapHud.jsx` (tạo mới)
+  - `frontend/src/game/GameRoute.jsx`, `frontend/src/game/world/Voyage.jsx`, `frontend/src/game/game.css`
+- **Build & Deploy:**
+  - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `717 modules transformed`, `8.69s`).
+  - Draw calls WebGL: không đổi (Canvas 2D thuần, giữ nguyên **54–64 draw calls < 90** ở cả 5 vùng).
+  - Deploy preview `demo-react`: **THÀNH CÔNG** — `https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d` (`version 9fed6fc5bbe0c119`, hết hạn `2026-12-31`).
+- **Ghi chú cho task tiếp theo (`T06`):** Tiếp tục trang trí kiến trúc đặc trưng 5 sinh cảnh trong `Archipelago.jsx` & `LivingWorld.jsx` bằng batching/instancing.

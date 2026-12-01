@@ -111,6 +111,7 @@ export default function Voyage({
   debugEnabled = false,
   onDebugStats,
   teleportCommand = null,
+  mapStateRef = null,
 }) {
   const look = usePlayerLook();
   const heroGroup = useRef();
@@ -1157,6 +1158,16 @@ export default function Voyage({
     if (region !== ps.previousRegion) {
       ps.previousRegion = region;
       onRegion(region);
+    }
+
+    if (mapStateRef?.current) {
+      const ms = mapStateRef.current;
+      ms.x = p.x;
+      ms.z = p.z;
+      ms.facing = ps.facing;
+      ms.boatX = boat.x;
+      ms.boatZ = boat.z;
+      ms.aboard = craft.aboard;
     }
 
     // 8. Debug Telemetry Sampling (zero work unless ?debug is active)

@@ -202,15 +202,19 @@ $taskLines
 }
 
 # --- Chống ngủ Windows trong suốt thời gian chạy ---
-Add-Type -TypeDefinition @"
+if (-not ([System.Management.Automation.PSTypeName]'PowerState').Type) {
+  Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 public class PowerState {
   [DllImport("kernel32.dll")]
   public static extern uint SetThreadExecutionState(uint esFlags);
+  public static void KeepAwake() { SetThreadExecutionState(0x80000001u); }
+  public static void Restore() { SetThreadExecutionState(0x80000000u); }
 }
 "@
-[PowerState]::SetThreadExecutionState(0x80000001) | Out-Null
+}
+[PowerState]::KeepAwake()
 
 try {
   $AgyFlags = Resolve-AgyFlags $AgyFlags
@@ -329,6 +333,6 @@ try {
   Notify "Ket thuc phien chay tu dong. Da hoan thanh $batchesDone lo cong viec."
 }
 finally {
-  [PowerState]::SetThreadExecutionState(0x80000000) | Out-Null
+  [PowerState]::Restore()
   Cleanup-OrphanPreview
 }

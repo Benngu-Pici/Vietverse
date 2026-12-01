@@ -41,7 +41,7 @@
   - **Chi tiết:** Dựng bằng geometry gộp (`mergeGeometries`) + `InstancedMesh` để giữ draw call cực thấp: rừng trúc đung đưa + cổng Cổ Thành + Đài Vọng Cảnh (`doi-truc`); Tháp Hải Đăng Đông + xác thuyền cổ + san hô dưới nước (`hai-dang`); cầu sàn gỗ + ghe hàng chợ nổi + rừng tràm (`cho-noi`); màn Sương Lãng Quên + cổng Miếu Cổ (`dao-suong-mu`).
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; mở `/game3d?debug` đi qua 5 vùng thấy rõ cột mốc nhận diện ở đường chân trời (Cổ Thành, Hải Đăng, Chợ Nổi, Đảo Sương Mù) và `draw calls < 90`.
 
-- [ ] T07 — Thêm Minimap mực tàu & La bàn khám phá (`MinimapHud.jsx`)
+- [x] T07 — Thêm Minimap mực tàu & La bàn khám phá (`MinimapHud.jsx`)
   - **Phạm vi:** Tạo `frontend/src/game/ui/MinimapHud.jsx`, cập nhật `GameRoute.jsx`, `Voyage.jsx`, `game.css`.
   - **Chi tiết:** Vẽ minimap bằng Canvas 2D nhẹ mang phong cách bản đồ giấy dó mực tàu: hiển thị đường viền 5 đảo, vị trí nhân vật + hướng nhìn, vị trí thuyền nan, các trạm NPC, vùng Sương Lãng Quên chưa mở khóa và cho phép bấm thu gọn/mở rộng (tối ưu mobile).
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; thấy minimap góc màn hình cập nhật mượt khi đi bộ/chèo thuyền, ẩn/hiện được không che nút cảm ứng, `draw calls` WebGL không tăng.

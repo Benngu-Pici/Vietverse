@@ -12,6 +12,8 @@ import ChallengeModal from './ui/ChallengeModal';
 import StampRitualModal from './ui/StampRitualModal';
 import AtlasDeckModal from './ui/AtlasDeckModal';
 import DebugOverlay, { parseDebugQuery } from './ui/DebugOverlay';
+import MinimapHud from './ui/MinimapHud';
+import { SKIFF_START_V2, SPAWN_V2 } from './world/terrain';
 import './game.css';
 
 class CanvasBoundary extends Component {
@@ -127,6 +129,14 @@ export default function GameRoute() {
   const debugEnabled = debugQuery.debug;
   const [npcs, setNpcs] = useState(() => getDefaultNpcs({ includeDebug: debugEnabled }));
   const [debugStats, setDebugStats] = useState(null);
+  const mapStateRef = useRef({
+    x: SPAWN_V2.x,
+    z: SPAWN_V2.z,
+    facing: SPAWN_V2.facing,
+    boatX: SKIFF_START_V2.x,
+    boatZ: SKIFF_START_V2.z,
+    aboard: false,
+  });
 
   useEffect(() => {
     return subscribeHarborNpcs(setNpcs, { includeDebug: debugEnabled });
@@ -323,9 +333,17 @@ export default function GameRoute() {
             debugEnabled={debugEnabled}
             onDebugStats={setDebugStats}
             teleportCommand={teleportCommand}
+            mapStateRef={mapStateRef}
           />
         </Canvas>
       </CanvasBoundary>
+
+      <MinimapHud
+        mapStateRef={mapStateRef}
+        npcs={npcs}
+        progress={progress}
+        mistUnlocked={debugEnabled}
+      />
 
       {debugEnabled && (
         <DebugOverlay
