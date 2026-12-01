@@ -2,10 +2,17 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import Harbor from './Harbor';
+import { storySites } from './storySites';
 import Water from './Water';
+import MemoryInk from './MemoryInk';
+import { useHarborQuality } from './useHarborQuality';
 import LivingWorld from './LivingWorld';
-import { Explorer, LittleDragon } from '../actors/Travelers';
-import { CAMERA_ANGLE, SPAWN, surface, walkable, routeTo, isNearWater } from './ground';
+import StoryKeepers from '../actors/StoryKeepers';
+import { CHAPTERS, PRESS_STATION } from '../content/chapters';
+import { Explorer, LittleDragon } from '../actors/GlbTravelers';
+import { usePlayerLook } from '../actors/usePlayerLook';
+import { CAMERA_ANGLE, SPAWN, SKIFF_START, canRow, landingFor, waveHeight,
+  surface, walkable, routeTo, isWading, isOnBridge } from './ground';
 
 const PITCH = (49 * Math.PI) / 180;
 const COS = Math.cos(CAMERA_ANGLE);
@@ -77,7 +84,24 @@ function lerpAngle(current, target, alpha) {
   return current + diff * alpha;
 }
 
-export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onEmoteEnd }) {
+export default function Voyage({
+  helm,
+  onRegion,
+  mood = 'day',
+  emoteCommand,
+  onEmoteEnd,
+  onSkiffAction,
+  onReveal,
+  playSound,
+  onDpr,
+  progress,
+  onSelectChapter,
+  onOpenPress,
+  onNearAction,
+  modalOpen = false,
+  celebrateSeq = 0,
+}) {
+  const look = usePlayerLook();
   const heroGroup = useRef();
   const dragonGroup = useRef();
   const markerOuter = useRef();
@@ -92,6 +116,8 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
   const dragonRig = useRef({});
 
   const { gl, camera, size, scene } = useThree();
+  const compact = Math.min(size.width,size.height) <= 640;
+  const shadowSize = useHarborQuality(compact, sunRef, onDpr);
   const [heroBubble, setHeroBubble] = useState('');
   const [dragonBubble, setDragonBubble] = useState('');
   const bubbleTimers = useRef({ hero: 0, dragon: 0 });
@@ -110,7 +136,19 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
 
   // Shared refs for water shader & pooled VFX (zero React allocations in useFrame)
   const lanternPosRef = useRef(new T.Vector3(SPAWN.x, 1.2, SPAWN.z));
-  const boatPosRef = useRef(new T.Vector3(5.6, 0, -0.35));
+  const boatPosRef = useRef(new T.Vector3(SKIFF_START.x, 0, SKIFF_START.z));
+  const heroPosRef = useRef(new T.Vector3(SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z));
+  const nearActionRef = useRef('');
+  const modalOpenRef = useRef(modalOpen);
+  useEffect(() => {
+    modalOpenRef.current = modalOpen;
+    if (modalOpen) {
+      helm.current.path = [];
+      helm.current.jumpQueued = false;
+      helm.current.useQueued = false;
+    }
+  }, [modalOpen, helm]);
+  const skiff = useRef({ aboard: false, action: '', stroke: 0, rowing: false });
   const ripplesRef = useRef([
     new T.Vector4(0, 0, 0, -10),
     new T.Vector4(0, 0, 0, -10),
@@ -232,8 +270,10 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
       showBubbles('Lại đây nào bé Rồng~', 'Hì hì, nhột quá đi!', 3.0);
     } else if (type === 'cheer') {
       es.duration = 2.4;
-      phys.current.vy = 4.6;
-      phys.current.grounded = false;
+      if (!skiff.current.aboard) {
+        phys.current.vy = 4.6;
+        phys.current.grounded = false;
+      }
       showBubbles('Tuyệt vời quá!', 'Bay lên nào~!', 2.3);
     } else if (type === 'sit') {
       es.duration = Infinity;
@@ -256,6 +296,21 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     }
   };
 
+  // Celebratory particle burst & dragon joy spiral when a Bản Sắc Việt card is minted!
+  useEffect(() => {
+    if (!celebrateSeq || !heroGroup.current) return;
+    const p = heroGroup.current.position;
+    emitParticles('spark', p.x, p.y + 1.4, p.z, 16, 1.7, 1.8);
+    emitParticles('heart', dragonAI.current.pos.x, dragonAI.current.pos.y + 0.4, dragonAI.current.pos.z, 8, 1.2, 1.3);
+    const es = emoteState.current;
+    es.active = 'cheer';
+    es.time = 0;
+    es.duration = 2.3;
+    es.lastBurst = 1;
+    es.baseFacing = phys.current.facing;
+    showBubbles('Bến Vạn Sắc hồi sinh rồi!', 'Tuyệt quá! Bản Sắc Việt rực sáng!', 3.2);
+  }, [celebrateSeq]);
+
   function frameCamera() {
     const dist = zoomCurrent.current;
     camera.position.set(
@@ -272,7 +327,6 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
   }, [camera]);
 
   useLayoutEffect(() => {
-    gl.shadowMap.autoUpdate = true;
     gl.toneMapping = T.ACESFilmicToneMapping;
     gl.toneMappingExposure = 1.04;
   }, [gl]);
@@ -295,11 +349,18 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     const pointer = new T.Vector2();
 
     function pick(e) {
+      if (modalOpenRef.current) return;
       if (!e.isPrimary || e.button !== 0) return;
       const r = canvas.getBoundingClientRect();
       pointer.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
       ray.setFromCamera(pointer, camera);
       plane.constant = 0;
+      if (skiff.current.aboard) {
+        if (ray.ray.intersectPlane(plane, point)) {
+          helm.current.path = routeTo(boatPosRef.current, { x: point.x, z: point.z }, canRow);
+        }
+        return;
+      }
       for (let i = 0; i < 5; i++) {
         if (!ray.ray.intersectPlane(plane, point)) return;
         plane.constant = -surface(point.x, point.z);
@@ -336,6 +397,56 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     const hr = heroRig.current;
     const dr = dragonRig.current;
     const dai = dragonAI.current;
+    const craft = skiff.current;
+    const boat = boatPosRef.current;
+    const landing = craft.aboard ? landingFor(boat.x, boat.z) : null;
+    const canBoard = !craft.aboard && ps.grounded && !isOnBridge(p.x, p.z) &&
+      Math.hypot(p.x - boat.x, p.z - boat.z) < 2.45;
+    const action = craft.aboard ? (landing ? 'land' : 'rowing') : canBoard ? 'board' : '';
+    if (action !== craft.action) {
+      craft.action = action;
+      onSkiffAction(action);
+    }
+
+    // Proximity check for Story Keepers & Vietverse Printing Press Station
+    let nextNear = null;
+    if (!craft.aboard && !modalOpenRef.current) {
+      const dPress = Math.hypot(p.x - PRESS_STATION.x, p.z - PRESS_STATION.z);
+      if (dPress < 2.55) {
+        nextNear = { kind: 'press', id: 'press', label: 'Bàn Triện Vietverse' };
+      } else {
+        for (const ch of CHAPTERS) {
+          if (Math.hypot(p.x - ch.npc.x, p.z - ch.npc.z) < 2.85) {
+            nextNear = { kind: 'npc', id: ch.id, label: `Trò chuyện ${ch.npc.name}` };
+            break;
+          }
+        }
+      }
+    }
+    const nearKey = nextNear ? `${nextNear.kind}:${nextNear.id}` : '';
+    if (nearKey !== nearActionRef.current) {
+      nearActionRef.current = nearKey;
+      onNearAction?.(nextNear);
+    }
+
+    if (h.useQueued) {
+      h.useQueued = false;
+      if (!modalOpenRef.current) {
+        if (canBoard || landing) {
+          craft.aboard = canBoard;
+          h.path = [];
+          h.jumpQueued = false;
+          ps.vx = ps.vz = 0;
+          p.x = canBoard ? boat.x : landing.x;
+          p.z = canBoard ? boat.z : landing.z;
+          triggerRipple(boat.x, boat.z, t);
+          playSound('splash');
+        } else if (nextNear) {
+          if (nextNear.kind === 'press') onOpenPress?.();
+          else onSelectChapter?.(nextNear.id);
+        }
+      }
+    }
 
     // 0. Clear expired speech bubbles cleanly
     const nowSec = performance.now() / 1000;
@@ -384,16 +495,16 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     }
 
     // 2. Player Input & Smooth Inertia Physics
-    const held = (a, b) => Number(keys.has(a) || keys.has(b));
-    let sx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + h.stick.x;
-    let sy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') + h.stick.y;
+    const held = (a, b) => (modalOpenRef.current ? 0 : Number(keys.has(a) || keys.has(b)));
+    let sx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (modalOpenRef.current ? 0 : h.stick.x);
+    let sy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') + (modalOpenRef.current ? 0 : h.stick.y);
     const rawMag = Math.hypot(sx, sy);
     if (rawMag > 1) {
       sx /= rawMag;
       sy /= rawMag;
     }
     const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const maxSpeed = sprinting ? 5.15 : 3.75;
+    const maxSpeed = craft.aboard ? 2.8 : isWading(p.x, p.z) ? 2.15 : sprinting ? 5.15 : 3.75;
 
     let wantDx = COS * sx + SIN * sy;
     let wantDz = -SIN * sx + COS * sy;
@@ -428,12 +539,13 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     // Handle Jump (Space)
     if (h.jumpQueued) {
       h.jumpQueued = false;
-      if (ps.grounded) {
+      if (ps.grounded && !craft.aboard) {
         ps.vy = 5.5;
         ps.grounded = false;
         ps.squash = -0.22; // Stretch upward on takeoff
-        emitParticles('dust', p.x, p.y + 0.05, p.z, 5, 0.85, 0.5);
-        if (isNearWater(p.x, p.z)) triggerRipple(p.x, p.z, t);
+        const wet = isWading(p.x, p.z);
+        emitParticles(wet ? 'splash' : 'dust', p.x, Math.max(0, p.y) + 0.05, p.z, 5, 0.85, 0.5);
+        if (wet) triggerRipple(p.x, p.z, t);
       }
     }
 
@@ -448,13 +560,14 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     const oldZ = p.z;
     const stepX = ps.vx * dt;
     const stepZ = ps.vz * dt;
-    if (walkable(p.x + stepX, p.z + stepZ)) {
+    const navigable = craft.aboard ? canRow : walkable;
+    if (navigable(p.x + stepX, p.z + stepZ)) {
       p.x += stepX;
       p.z += stepZ;
-    } else if (walkable(p.x + stepX, p.z)) {
+    } else if (stepX !== 0 && navigable(p.x + stepX, p.z)) {
       p.x += stepX;
       ps.vz *= 0.25;
-    } else if (walkable(p.x, p.z + stepZ)) {
+    } else if (stepZ !== 0 && navigable(p.x, p.z + stepZ)) {
       p.z += stepZ;
       ps.vx *= 0.25;
     } else {
@@ -465,7 +578,20 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
 
     const moved = Math.hypot(p.x - oldX, p.z - oldZ);
     const speed = moved / Math.max(dt, 0.0001);
-    const speedNorm = Math.min(1.25, speed / 3.75);
+    const speedNorm = craft.aboard ? 0 : Math.min(1.25, speed / 3.75);
+    craft.rowing = craft.aboard && speed > 0.1;
+    if (craft.aboard) {
+      boat.set(p.x, waveHeight(p.x, p.z, t), p.z);
+      if (craft.rowing) {
+        const before = Math.floor(craft.stroke / (Math.PI * 2));
+        craft.stroke += moved * 3.1;
+        if (Math.floor(craft.stroke / (Math.PI * 2)) > before) {
+          triggerRipple(p.x, p.z + 0.62, t);
+          emitParticles('splash', p.x, 0.08, p.z + 0.62, 4, 0.45, 0.85);
+          playSound('splash');
+        }
+      }
+    }
 
     // Vertical Jump Gravity & Squash-Stretch Cushion
     if (!ps.grounded) {
@@ -476,15 +602,18 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
         ps.vy = 0;
         ps.grounded = true;
         ps.squash = 0.24; // Soft landing squash
-        emitParticles('dust', p.x, surface(p.x, p.z) + 0.05, p.z, 6, 1.0, 0.55);
-        if (isNearWater(p.x, p.z)) triggerRipple(p.x, p.z, t);
+        const wet = isWading(p.x, p.z);
+        emitParticles(wet ? 'splash' : 'dust', p.x, Math.max(0, surface(p.x, p.z)) + 0.05, p.z, 6, 1.0, 0.55);
+        if (wet) { triggerRipple(p.x, p.z, t); playSound('splash'); }
       }
     }
     ps.squash = T.MathUtils.lerp(ps.squash, 0, 1 - Math.exp(-dt * 12));
 
     // Smooth facing rotation + compute banking turnRate
     const prevFacing = ps.facing;
-    if (speed > 0.14) {
+    if (craft.aboard) {
+      ps.facing = lerpAngle(ps.facing, Math.PI / 2, 1 - Math.exp(-dt * 10));
+    } else if (speed > 0.14) {
       ps.idleTime = 0;
       const targetYaw = Math.atan2(p.x - oldX, p.z - oldZ);
       ps.facing = lerpAngle(ps.facing, targetYaw, 1 - Math.exp(-dt * 13));
@@ -493,8 +622,10 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
       const halfStep = Math.floor(ps.stride / Math.PI);
       if (halfStep !== ps.lastStepHalf && ps.grounded) {
         ps.lastStepHalf = halfStep;
-        emitParticles('dust', p.x, surface(p.x, p.z) + 0.04, p.z, 2, 0.55, 0.45);
-        if (isNearWater(p.x, p.z)) triggerRipple(p.x, p.z, t);
+        const wet = isWading(p.x, p.z);
+        emitParticles(wet ? 'splash' : 'dust', p.x, Math.max(0, surface(p.x, p.z)) + 0.04, p.z, 2, 0.55, 0.45);
+        playSound(wet ? 'splash' : isOnBridge(p.x, p.z) ? 'wood' : 'sand');
+        if (wet) triggerRipple(p.x, p.z, t);
       }
     } else {
       ps.idleTime += dt;
@@ -514,8 +645,9 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     }
 
     // Apply explorer world transform (smooth spin during cheer!)
-    const groundY = surface(p.x, p.z);
+    const groundY = craft.aboard ? boat.y + 0.35 : surface(p.x, p.z);
     p.y = groundY + ps.jumpY;
+    heroPosRef.current.copy(p);
     let displayYaw = ps.facing;
     if (es.active === 'cheer') {
       const spinT = Math.min(1, es.time / 0.85);
@@ -529,7 +661,7 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     heroGroup.current.rotation.y = displayYaw;
 
     // 3. Expressive Procedural Animation for Explorer Rig
-    const sitTarget = es.active === 'sit' ? 1 : 0;
+    const sitTarget = craft.aboard || es.active === 'sit' ? 1 : 0;
     ps.sitBlend = T.MathUtils.lerp(ps.sitBlend, sitTarget, 1 - Math.exp(-dt * 8));
 
     const strideSin = Math.sin(ps.stride) * Math.min(1, speedNorm);
@@ -609,8 +741,9 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
         lz = -0.58;
         rz = 0.58;
       } else if (ps.sitBlend > 0.05) {
-        lx = T.MathUtils.lerp(lx, -0.55, ps.sitBlend);
-        rx = T.MathUtils.lerp(rx, -0.55, ps.sitBlend);
+        const pull = craft.rowing ? 0.42 * Math.sin(craft.stroke) : 0;
+        lx = T.MathUtils.lerp(lx, -0.55 + pull, ps.sitBlend);
+        rx = T.MathUtils.lerp(rx, -0.55 + pull, ps.sitBlend);
         lz = T.MathUtils.lerp(lz, -0.14, ps.sitBlend);
         rz = T.MathUtils.lerp(rz, 0.14, ps.sitBlend);
       }
@@ -893,7 +1026,7 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
       markerOuter.current.visible = !!end;
       markerInner.current.visible = !!end;
       if (end) {
-        const my = surface(end.x, end.z) + 0.045;
+        const my = (craft.aboard ? 0.06 : surface(end.x, end.z)) + 0.045;
         const pulse = 1 + 0.14 * Math.sin(t * 6.5);
         markerOuter.current.position.set(end.x, my, end.z);
         markerOuter.current.scale.setScalar(pulse);
@@ -903,7 +1036,9 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
     }
 
     // 7. Region Name Callback
-    const region = Math.abs(p.x) < 1.45 && Math.abs(p.z) < 5.9 ? 'Cầu tre' : p.z < 0 ? 'Bờ xưởng in' : 'Bãi cát';
+    const site = storySites.find(s => Math.abs(p.x-s.x)<2.8 && Math.abs(p.z-s.z)<2.3);
+    const region = craft.aboard ? 'Trên thuyền' : isWading(p.x, p.z) ? 'Bãi lội' :
+      site?.title ?? (isOnBridge(p.x, p.z) ? 'Cầu tre' : p.z < 0 ? 'Bờ xưởng in' : 'Bãi cát');
     if (region !== ps.previousRegion) {
       ps.previousRegion = region;
       onRegion(region);
@@ -922,7 +1057,7 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
         intensity={2.35}
         color="#ffedc7"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-bias={-0.00035}
         shadow-normalBias={0.028}
         shadow-camera-left={-14}
@@ -937,10 +1072,18 @@ export default function Voyage({ helm, onRegion, mood = 'day', emoteCommand, onE
 
       <Harbor moodRef={moodRef} />
       <Water moodRef={moodRef} lanternPosRef={lanternPosRef} boatPosRef={boatPosRef} ripplesRef={ripplesRef} />
-      <LivingWorld moodRef={moodRef} boatPosRef={boatPosRef} vfxQueueRef={vfxQueueRef} />
+      <LivingWorld moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef} />
+      <StoryKeepers
+        heroPosRef={heroPosRef}
+        progress={progress}
+        moodRef={moodRef}
+        onSelectChapter={onSelectChapter}
+        onOpenPress={onOpenPress}
+      />
+      <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
 
       <group ref={heroGroup} name="Nhà khám phá" position={[SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z]} rotation-y={0.45}>
-        <Explorer rig={heroRig} bubble={heroBubble} />
+        <Explorer look={look} rig={heroRig} bubble={heroBubble} />
       </group>
 
       <group ref={dragonGroup} name="Rồng Hồng" position={[SPAWN.x + 1.5, 2.3, SPAWN.z - 1.2]}>

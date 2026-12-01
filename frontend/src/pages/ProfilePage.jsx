@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { guestLookKey, readGuestLook } from '../game/actors/appearance';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -48,6 +49,8 @@ const AUTH_ERR_MSGS = {
 };
 
 export default function ProfilePage() {
+  const [params] = useSearchParams();
+  const [guestLook, setGuestLook] = useState(readGuestLook);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [user, setUser] = useState(null);
   const [playerData, setPlayerData] = useState(null);
@@ -202,7 +205,20 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {!loadingAuth && !user && (
+      {!loadingAuth && !user && !params.has('login') && <>
+        <Navbar position="sticky" activePath="/profile" />
+        <main className="page">
+          <div className="profile-top-bar"><div className="profile-heading"><h1>Hồ sơ nhà khám phá</h1><p>Nhân vật khách được lưu trên trình duyệt này.</p></div>
+          <Link className="action-pill" to="/profile?login=1">Đăng nhập</Link></div>
+          <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
+            <Wardrobe look={guestLook} onSave={next => {
+              localStorage.setItem(guestLookKey, JSON.stringify(next));
+              setGuestLook(next);
+            }} />
+          </React.Suspense>
+        </main>
+      </>}
+      {!loadingAuth && !user && params.has('login') && (
         <div className="auth-overlay">
           <form className="auth-box" onSubmit={handleAuthSubmit}>
             <img src="/assets/images/logo.png" alt="Vietverse" className="auth-brand-logo" />
@@ -254,8 +270,8 @@ export default function ProfilePage() {
             <div className="auth-error" role="alert">
               {authError}
             </div>
-            <Link to="/" className="auth-back-home">
-              ← Quay về Trang chủ
+            <Link to="/profile" className="auth-back-home">
+              ← Về tủ đồ
             </Link>
           </form>
         </div>
@@ -266,12 +282,6 @@ export default function ProfilePage() {
           <Navbar position="sticky" activePath="/profile" />
 
           <main className="page">
-            <React.Suspense fallback={null}>
-              <Wardrobe look={playerData?.adventureLook} onChange={look =>
-                update(ref(rtdb, 'players/' + user.uid), { adventureLook: look })
-                  .catch(() => showToast('Chưa lưu được nhân vật. Hãy thử lại.', 'error'))
-              } />
-            </React.Suspense>
             <div className="profile-top-bar">
               <div className="profile-heading">
                 <h1>Hồ Sơ Nhà Khám Phá</h1>
@@ -299,6 +309,11 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            {playerData && <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
+              <Wardrobe key={user.uid} look={playerData.adventureLook} onSave={next =>
+                update(ref(rtdb, 'players/' + user.uid), { adventureLook: next })
+              } />
+            </React.Suspense>}
             <div className="avatar-layout">
               <section className="avatar-preview-card">
                 <div className="avatar-stage">

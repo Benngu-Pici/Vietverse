@@ -5,7 +5,7 @@ import {onValue,ref} from 'firebase/database';
 import {auth,rtdb,AI_CHAT_ENDPOINT} from '../config/firebase';
 import {stops} from './content';
 import {createWorld} from './world';
-import {defaultLook} from './Wardrobe';
+import {defaultLook,readGuestLook} from '../game/actors/appearance';
 import {commit,keyFor,loadSave} from './save';
 import './adventure.css';
 
@@ -14,7 +14,7 @@ const numeral=n=>String(n).padStart(2,'0');
 export default function Adventure(){
   const [user,setUser]=useState(undefined),[look,setLook]=useState(defaultLook);
   useEffect(()=>{let off;const unsub=onAuthStateChanged(auth,u=>{
-    off?.();setLook(defaultLook);setUser(u);
+    off?.();setLook(u ? defaultLook : readGuestLook());setUser(u);
     if(u)off=onValue(ref(rtdb,'players/'+u.uid+'/adventureLook'),s=>setLook(s.val()||defaultLook));
   });return ()=>{off?.();unsub();};},[]);
   return user===undefined?<p>Đang mở sổ hành trình…</p>:<Journey key={user?.uid||'guest'} saveKey={keyFor(user?.uid)} look={look}/>;

@@ -1,10 +1,18 @@
-import React, { useMemo, useRef, useEffect } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
+import { bridgePosts, MOORING, riverRocks } from './ground';
+
+const contacts = [
+  ...bridgePosts.map(([x, z]) => new T.Vector3(x, z, 0.093)),
+  new T.Vector3(MOORING.x, MOORING.z, 0.09),
+  ...riverRocks.map(({ x, z, r }) => new T.Vector3(x, z, r)),
+];
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
   varying vec3 vWorldPos;
+  varying vec2 vBanks;
   varying float vWave;
 
   void main() {
@@ -14,6 +22,10 @@ const vertexShader = /* glsl */ `
     world.y += w1 + w2;
     vWave = w1 + w2;
     vWorldPos = world.xyz;
+    // One column per metre, aligned with the sand mesh's shoreline vertices.
+    float centre = 0.9 * sin(world.x * 0.17);
+    vBanks = vec2(centre - 3.5 - 0.48 * sin(world.x * 0.34 - 1.0),
+                  centre + 3.5 + 0.48 * sin(world.x * 0.34 + 1.0));
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
@@ -34,13 +46,11 @@ const fragmentShader = /* glsl */ `
   uniform float uFogNear;
   uniform float uFogFar;
   uniform vec4 uRipples[4]; // xyz = world pos, w = start time
+  uniform vec3 uContacts[${contacts.length}]; // x, z, waterline radius
 
   varying vec3 vWorldPos;
   varying float vWave;
-
-  float edgeAnalytic(float x, float side) {
-    return 0.9 * sin(x * 0.17) + side * (3.5 + 0.48 * sin(x * 0.34 + side));
-  }
+  varying vec2 vBanks;
 
   // Smooth value noise for organic stylized caustics and foam breakup
   float hash(vec2 p) {
@@ -62,15 +72,15 @@ const fragmentShader = /* glsl */ `
     float n1 = noise(p * 0.75 + vec2(t * 0.28, t * 0.16));
     float n2 = noise(p * 1.15 - vec2(t * 0.22, -t * 0.31));
     float c = abs(n1 - n2);
-    return smoothstep(0.16, 0.0, c);
+    return 1.0 - smoothstep(0.0, 0.16, c);
   }
 
   void main() {
     float x = vWorldPos.x;
     float z = vWorldPos.z;
 
-    float northEdge = edgeAnalytic(x, -1.0);
-    float southEdge = edgeAnalytic(x, 1.0);
+    float northEdge = vBanks.x;
+    float southEdge = vBanks.y;
 
     // Distance from the nearest river bank inside the water channel
     float dNorth = z - northEdge;
@@ -95,29 +105,26 @@ const fragmentShader = /* glsl */ `
 
     // Animated shoreline lapping foam
     float waveLap = 0.12 * sin(uTime * 2.1 + x * 0.7 + n * 2.8);
-    float shoreBand1 = smoothstep(0.42, 0.05, shoreDist + waveLap);
-    float shoreBand2 = smoothstep(0.14, 0.0, abs(shoreDist - (0.68 + 0.18 * sin(uTime * 1.6 - x * 0.55)))) *
+    float shoreBand1 = 1.0 - smoothstep(0.05, 0.42, shoreDist + waveLap);
+    float shoreBand2 = (1.0 - smoothstep(0.0, 0.14, abs(shoreDist - (0.68 + 0.18 * sin(uTime * 1.6 - x * 0.55))))) *
       smoothstep(0.35, 0.72, n);
     float foam = clamp(shoreBand1 * 0.88 + shoreBand2 * 0.45, 0.0, 1.0);
 
-    // Bridge piling foam rings (posts at x = +-1.34, z = -3.8, -1.9, 0.0, 1.9, 3.8)
-    for (int i = -2; i <= 2; i++) {
-      float pz = float(i) * 1.9;
-      for (int s = -1; s <= 1; s += 2) {
-        vec2 post = vec2(float(s) * 1.34, pz);
-        float dPost = length(vWorldPos.xz - post);
-        float ring = smoothstep(0.09, 0.0, abs(dPost - (0.24 + 0.05 * sin(uTime * 2.4 + pz))));
-        float collar = smoothstep(0.28, 0.13, dPost);
-        foam = max(foam, collar * 0.78 + ring * 0.42);
-      }
+    for (int i = 0; i < ${contacts.length}; i++) {
+      vec3 contact = uContacts[i];
+      vec2 delta = vWorldPos.xz - contact.xy;
+      if (abs(delta.x) > contact.z + 0.35) continue;
+      float d = length(delta) - contact.z;
+      float ring = 1.0 - smoothstep(0.02, 0.085, abs(d - 0.14 - 0.045 * sin(uTime * 2.4 + contact.y)));
+      foam = max(foam, (1.0 - smoothstep(0.03, 0.17, d)) * 0.78 + ring * 0.42);
     }
 
     // Floating sampan boat wake / collar foam
     vec2 boatDelta = vWorldPos.xz - uBoatPos.xz;
     // Boat oriented slightly along x
     float boatD = length(vec2(boatDelta.x * 0.52, boatDelta.y * 1.15));
-    float boatRing = smoothstep(0.09, 0.0, abs(boatD - (0.86 + 0.07 * sin(uTime * 2.0))));
-    float boatCollar = smoothstep(0.92, 0.65, boatD) * 0.55;
+    float boatRing = 1.0 - smoothstep(0.0, 0.09, abs(boatD - (0.73 + 0.04 * sin(uTime * 2.0))));
+    float boatCollar = (1.0 - smoothstep(0.54, 0.75, boatD)) * 0.55;
     foam = max(foam, boatRing * 0.55 + boatCollar);
 
     // Interactive expanding water ripples (splashes / footsteps near shore)
@@ -127,7 +134,7 @@ const fragmentShader = /* glsl */ `
         float dist = length(vWorldPos.xz - uRipples[i].xz);
         float radius = 0.15 + age * 1.15;
         float fade = (1.0 - age / 2.2);
-        float ripple = smoothstep(0.085, 0.0, abs(dist - radius)) * fade * fade;
+        float ripple = (1.0 - smoothstep(0.0, 0.085, abs(dist - radius))) * fade * fade;
         foam = max(foam, ripple * 0.85);
       }
     }
@@ -171,7 +178,10 @@ const fragmentShader = /* glsl */ `
     float fogFactor = smoothstep(uFogNear, uFogFar, camDist);
     col = mix(col, uFogColor, fogFactor);
 
-    gl_FragColor = vec4(col, 0.95);
+    float alpha = mix(0.34, 0.83, depthT);
+    gl_FragColor = vec4(col, mix(alpha, 0.96, clamp(foam, 0.0, 1.0)));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -181,6 +191,7 @@ export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uContacts: { value: contacts },
       uShallowColor: { value: new T.Color('#77c8ba') },
       uMidColor: { value: new T.Color('#3f9b93') },
       uDeepColor: { value: new T.Color('#276c70') },
@@ -205,12 +216,6 @@ export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }
     }),
     []
   );
-
-  useEffect(() => {
-    return () => {
-      matRef.current?.dispose();
-    };
-  }, []);
 
   useFrame(({ clock }) => {
     const mat = matRef.current;
@@ -243,13 +248,14 @@ export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }
 
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]} receiveShadow>
-      <planeGeometry args={[170, 140, 128, 72]} />
+      <planeGeometry args={[170, 13, 170, 16]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         uniforms={uniforms}
         transparent
+        depthWrite={false}
       />
     </mesh>
   );

@@ -1,3 +1,4 @@
+import { storySites } from './storySites.js';
 export const HALF_LENGTH = 27;
 export const HALF_WIDTH = 1.4;
 export const BRIDGE_END = 6;
@@ -27,7 +28,7 @@ export const bankRings = [
 ];
 
 function bankHeight(x, z) {
-  const side = z >= edge(x, 1) ? 1 : -1;
+  const side = z - edge(x, -1) > edge(x, 1) - z ? 1 : -1;
   const inland = side * (z - edge(x, side));
   for (let i = 1; i < bankRings.length; i++) {
     const [end, h] = bankRings[i];
@@ -54,11 +55,12 @@ export function waveHeight(x, z, t) {
   );
 }
 
-export function isNearWater(x, z) {
-  if (Math.abs(x) <= HALF_WIDTH && Math.abs(z) <= BRIDGE_END) return false;
-  const dPos = Math.abs(z - edge(x, 1));
-  const dNeg = Math.abs(z - edge(x, -1));
-  return Math.min(dPos, dNeg) < 1.15;
+export function waterInset(x, z) {
+  return Math.min(z - edge(x, -1), edge(x, 1) - z);
+}
+
+export function isWading(x, z) {
+  return !isOnBridge(x, z) && waterInset(x, z) > 0.15;
 }
 
 export function isOnBridge(x, z) {
@@ -97,32 +99,60 @@ for (const x of [-1.34, 1.34]) {
 
 const radius = 0.23;
 
+export const MOORING = { x: 3.4, z: -1.7 };
+export const SKIFF_START = { x: 5.1, z: edge(5.1, -1) + 1.12 };
+export const riverRocks = [
+  { x: -4.3, z: edge(-4.3, 1) - 0.65, r: 0.36 },
+  { x: 11.5, z: edge(11.5, 1) - 0.9, r: 0.48 },
+  { x: 17.2, z: edge(17.2, -1) + 0.8, r: 0.32 },
+];
+
+// The low bridge has no headroom for the sampan. Sample a conservative hull
+// envelope so it can turn freely without clipping a bank, piling or boulder.
+export function canRow(x, z) {
+  if (x < HALF_WIDTH + 1.5 || x > HALF_LENGTH - 1.45) return false;
+  for (const dx of [-1.35, 0, 1.35]) {
+    if (waterInset(x + dx, z) < 0.79) return false;
+  }
+  if (Math.hypot(x - MOORING.x, z - MOORING.z) < 1.55) return false;
+  return riverRocks.every(rock => Math.hypot(x - rock.x, z - rock.z) > rock.r + 1.45);
+}
+
+export function landingFor(x, z) {
+  const side = z - edge(x, -1) < edge(x, 1) - z ? -1 : 1;
+  const landingZ = edge(x, side) + 0.24 * side;
+  if (Math.abs(landingZ - z) > 2.05 || !walkable(x, landingZ)) return null;
+  return { x, z: landingZ };
+}
+
 export function walkable(x, z) {
   if (Math.abs(x) > HALF_LENGTH || Math.abs(z) > 18) return false;
   const bridge = Math.abs(x) <= HALF_WIDTH - radius && Math.abs(z) <= BRIDGE_END + 0.15;
-  const bank = z > edge(x, 1) + radius || z < edge(x, -1) - radius;
+  const bank = waterInset(x, z) <= 0.82;
   if (!bridge && !bank) return false;
   if (Math.abs(z) < BRIDGE_END - 0.22 && Math.abs(x) > HALF_WIDTH - radius && Math.abs(x) < HALF_WIDTH + radius) {
     return false;
   }
   return (
+    !riverRocks.some(rock => Math.hypot(x - rock.x, z - rock.z) < rock.r + radius) &&
+    !storySites.some(site => Math.abs(x-site.x)<1.18+radius && Math.abs(z-site.z)<.53+radius) &&
     !cabins.some((c) => Math.abs(x - c.x) < c.w / 2 + radius && Math.abs(z - c.z) < c.d / 2 + radius) &&
     !trees.some(([tx, tz]) => (x - tx) ** 2 + (z - tz) ** 2 < 0.56 ** 2)
   );
 }
 
-function clearLine(a, b) {
+function clearLine(a, b, navigable) {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.16);
   for (let i = 1; i <= n; i++) {
-    if (!walkable(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
+    if (!navigable(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
   }
   return true;
 }
 
 // Search only on a click. Keyboard and joystick use continuous collision instead.
-export function routeTo(start, end) {
-  if (!walkable(end.x, end.z)) return [];
-  if (clearLine(start, end)) return [end];
+export function routeTo(start, end, navigable = walkable) {
+  if (!navigable(end.x, end.z)) return [];
+  if (clearLine(start, end, navigable)) return [end];
   const step = 0.55;
   const key = (x, z) => x + ',' + z;
   const root = { x: Math.round(start.x / step), z: Math.round(start.z / step), parent: null, g: 0, f: 0 };
@@ -143,7 +173,7 @@ export function routeTo(start, end) {
     const node = pending.pop();
     const pos = { x: node.x * step, z: node.z * step };
     if (node.g > (best.get(key(node.x, node.z)) ?? 0)) continue;
-    if (Math.hypot(pos.x - end.x, pos.z - end.z) < 1 && clearLine(pos, end)) {
+    if (Math.hypot(pos.x - end.x, pos.z - end.z) < 1 && clearLine(pos, end, navigable)) {
       const path = [end];
       for (let p = node; p.parent; p = p.parent) path.unshift({ x: p.x * step, z: p.z * step });
       return path;
@@ -154,7 +184,7 @@ export function routeTo(start, end) {
       const id = key(x, z);
       const g = node.g + Math.hypot(dx, dz) * step;
       const next = { x: x * step, z: z * step };
-      if ((best.get(id) ?? Infinity) <= g || !clearLine(node.parent ? pos : start, next)) continue;
+      if ((best.get(id) ?? Infinity) <= g || !clearLine(node.parent ? pos : start, next, navigable)) continue;
       best.set(id, g);
       pending.push({ x, z, g, f: g + Math.hypot(next.x - end.x, next.z - end.z), parent: node });
     }

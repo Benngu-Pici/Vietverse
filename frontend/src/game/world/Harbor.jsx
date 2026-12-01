@@ -1,8 +1,9 @@
+import { dressStorySites } from './storySites';
 import React, { useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bankRings, edge, surface, deckHeight, cabins, HALF_WIDTH, BRIDGE_END } from './ground';
+import { bankRings, edge, surface, deckHeight, cabins, riverRocks, MOORING, HALF_WIDTH, BRIDGE_END } from './ground';
 
 function bankMesh() {
   const positions = [];
@@ -39,6 +40,24 @@ function bankMesh() {
           vertex(...corners[idx]);
         }
       }
+    }
+  }
+  // Join the two submerged bank rings to the bed at the same vertices.
+  // The colour and slope stay continuous where the transparent water reveals the bottom.
+  function bedVertex(x, row) {
+    const north = edge(x, -1) + 1.5;
+    const south = edge(x, 1) - 1.5;
+    const side = row === 0 ? -1 : 1;
+    const middle = row === 1;
+    positions.push(x, middle ? -0.73 : bankRings[0][1], north + (south - north) * row / 2);
+    const color = new T.Color(middle ? '#54766b' : swatches[0]);
+    if (!middle) color.multiplyScalar(0.96 + 0.045 * Math.sin(x * 0.9) * Math.cos(x * 0.37 - side));
+    colors.push(color.r, color.g, color.b);
+  }
+  for (let x = -65; x < 65; x++) {
+    for (let row = 0; row < 2; row++) {
+      bedVertex(x, row); bedVertex(x, row + 1); bedVertex(x + 1, row);
+      bedVertex(x + 1, row); bedVertex(x, row + 1); bedVertex(x + 1, row + 1);
     }
   }
   const g = new T.BufferGeometry();
@@ -116,8 +135,8 @@ function harborGeometry() {
   }
 
   // Mooring post for the sampan boat on the east bank
-  add('round', '#6a4d36', 3.4, 0.25, -1.7, 0.17, 1.35, 0.17, 0.06, 0, -0.05);
-  add('round', '#c8aa79', 3.4, 0.62, -1.7, 0.21, 0.09, 0.21);
+  add('round', '#6a4d36', MOORING.x, 0.25, MOORING.z, 0.17, 1.35, 0.17, 0.06, 0, -0.05);
+  add('round', '#c8aa79', MOORING.x, 0.62, MOORING.z, 0.21, 0.09, 0.21);
 
   // Subtle flat stepping stones leading from north bridge end to the Print Shop
   const pathStones = [
@@ -238,6 +257,10 @@ function harborGeometry() {
     add('stone', i % 3 ? '#8d9281' : '#7b8473', x, y + 0.08 * s, z, 0.9 * s, 0.52 * s, 0.76 * s, 0.1 * i, i * 1.2, 0.08);
   }
 
+  for (const { x, z, r } of riverRocks) {
+    add('stone', '#76877e', x, -0.04, z, r * 2, r * 1.5, r * 2, 0, x, 0);
+  }
+  dressStorySites(add, surface);
   const merged = mergeGeometries(parts);
   parts.forEach((g) => g.dispose());
   Object.values(seeds).forEach((g) => g.dispose());

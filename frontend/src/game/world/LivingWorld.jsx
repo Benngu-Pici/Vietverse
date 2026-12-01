@@ -1,91 +1,88 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { trees, edge, surface, deckHeight, waveHeight, cabins } from './ground';
+import { trees, edge, surface, deckHeight, waveHeight, cabins, SKIFF_START } from './ground';
 
 const DUMMY = new T.Object3D();
 const COLOR = new T.Color();
 
-// Swaying stylized Vietnamese coastal trees (layered sunlit low-poly canopies)
+// The two batches share the same silhouettes, colours and wind pivots as the individual trees.
 function SwayingTrees() {
-  const crownRefs = useRef([]);
-  const treeData = useMemo(
-    () =>
-      trees.map(([x, z], i) => ({
-        x,
-        y: surface(x, z),
-        z,
-        size: 0.96 + (i % 3) * 0.16,
-        phase: i * 1.37,
-        variant: i,
-      })),
-    []
-  );
+  const trunks = useRef();
+  const leaves = useRef();
+  const forest = useMemo(() => {
+    const palette = ['#5f7e55', '#6b8c5f', '#7c9966', '#8fa56d', '#99ab74'];
+    return trees.map(([x, z], i) => {
+      const size = 0.96 + (i % 3) * 0.16;
+      const canopy = palette.map((color, j) => {
+        const angle = j * 2.35 + i;
+        const r = j === 4 ? 0.12 : 0.74;
+        const h = j === 4 ? 0.85 : 0.15 + j * 0.18;
+        DUMMY.position.set(Math.cos(angle) * r * size, h * size, Math.sin(angle) * r * size);
+        DUMMY.rotation.set(0.1 * j, angle, 0.08);
+        DUMMY.scale.set(1.18 * size, 0.84 * size, 1.06 * size);
+        DUMMY.updateMatrix();
+        return { color, local: DUMMY.matrix.clone() };
+      });
+      if (i % 3 === 0) {
+        DUMMY.position.set(0.55 * size, 0.62 * size, 0.48 * size);
+        DUMMY.rotation.set(0, 0, 0);
+        DUMMY.scale.setScalar(0.334 * size);
+        DUMMY.updateMatrix();
+        canopy.push({ color: '#df9c9c', local: DUMMY.matrix.clone() });
+      }
+      return { x, y: surface(x, z), z, size, phase: i * 1.37, canopy };
+    });
+  }, []);
+  const matrix = useMemo(() => new T.Matrix4(), []);
+  const count = forest.reduce((n, tree) => n + tree.canopy.length, 0);
+
+  React.useLayoutEffect(() => {
+    let leaf = 0;
+    forest.forEach(({ x, y, z, size, canopy }, i) => {
+      for (let part = 0; part < 2; part++) {
+        DUMMY.position.set(x + part * 0.04 * size, y + (part ? 1.35 : 0.25) * size, z);
+        DUMMY.rotation.set(0, 0, -part * 0.05);
+        DUMMY.scale.set((part ? 0.23 : 0.34) * size, (part ? 2.25 : 0.55) * size, (part ? 0.23 : 0.34) * size);
+        DUMMY.updateMatrix();
+        trunks.current.setMatrixAt(2 * i + part, DUMMY.matrix);
+        trunks.current.setColorAt(2 * i + part, COLOR.set(part ? '#7a5d43' : '#6a503a'));
+      }
+      for (const layer of canopy) leaves.current.setColorAt(leaf++, COLOR.set(layer.color));
+    });
+    trunks.current.computeBoundingSphere();
+    trunks.current.instanceMatrix.needsUpdate = true;
+    trunks.current.instanceColor.needsUpdate = true;
+    leaves.current.instanceColor.needsUpdate = true;
+  }, [forest]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    for (let i = 0; i < crownRefs.current.length; i++) {
-      const g = crownRefs.current[i];
-      if (!g) continue;
-      const p = treeData[i].phase;
-      // Layered organic wind gust sway
-      g.rotation.z = 0.042 * Math.sin(t * 1.35 + p) + 0.018 * Math.sin(t * 2.9 + p * 2.1);
-      g.rotation.x = 0.028 * Math.cos(t * 1.1 + p * 0.7);
+    let leaf = 0;
+    for (const { x, y, z, size, phase, canopy } of forest) {
+      DUMMY.position.set(x + 0.08 * size, y + 2.25 * size, z);
+      DUMMY.rotation.set(0.028 * Math.cos(t * 1.1 + phase * 0.7), 0,
+        0.042 * Math.sin(t * 1.35 + phase) + 0.018 * Math.sin(t * 2.9 + phase * 2.1));
+      DUMMY.scale.set(1, 1, 1);
+      DUMMY.updateMatrix();
+      for (const layer of canopy) {
+        matrix.multiplyMatrices(DUMMY.matrix, layer.local);
+        leaves.current.setMatrixAt(leaf++, matrix);
+      }
     }
+    leaves.current.instanceMatrix.needsUpdate = true;
   });
 
-  const foliagePalette = ['#5f7e55', '#6b8c5f', '#7c9966', '#8fa56d', '#99ab74'];
-
-  return (
-    <group>
-      {treeData.map(({ x, y, z, size, variant }, idx) => (
-        <group key={idx} position={[x, y, z]}>
-          {/* Tapered trunk with root flare */}
-          <mesh position={[0, 0.25 * size, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.2 * size, 0.34 * size, 0.55 * size, 7]} />
-            <meshStandardMaterial color="#6a503a" roughness={0.92} flatShading />
-          </mesh>
-          <mesh position={[0.04 * size, 1.35 * size, 0]} rotation={[0, 0, -0.05]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.14 * size, 0.23 * size, 2.25 * size, 7]} />
-            <meshStandardMaterial color="#7a5d43" roughness={0.9} flatShading />
-          </mesh>
-          {/* Swaying canopy pivoted from top of trunk */}
-          <group
-            ref={(el) => {
-              crownRefs.current[idx] = el;
-            }}
-            position={[0.08 * size, 2.25 * size, 0]}
-          >
-            {[0, 1, 2, 3, 4].map((j) => {
-              const a = j * 2.35 + variant;
-              const r = j === 4 ? 0.12 : 0.74;
-              const h = j === 4 ? 0.85 : 0.15 + j * 0.18;
-              return (
-                <mesh
-                  key={j}
-                  position={[Math.cos(a) * r * size, h * size, Math.sin(a) * r * size]}
-                  scale={[1.18 * size, 0.84 * size, 1.06 * size]}
-                  rotation={[0.1 * j, a, 0.08]}
-                  castShadow
-                  receiveShadow
-                >
-                  <dodecahedronGeometry args={[0.88, 1]} />
-                  <meshStandardMaterial color={foliagePalette[j]} roughness={0.84} flatShading />
-                </mesh>
-              );
-            })}
-            {/* Occasional warm coral/blossom cluster for poetic Vietnamese spring accent */}
-            {idx % 3 === 0 && (
-              <mesh position={[0.55 * size, 0.62 * size, 0.48 * size]} scale={0.42 * size} castShadow>
-                <dodecahedronGeometry args={[0.7, 0]} />
-                <meshStandardMaterial color="#df9c9c" roughness={0.85} flatShading />
-              </mesh>
-            )}
-          </group>
-        </group>
-      ))}
-    </group>
-  );
+  return <>
+    <instancedMesh ref={trunks} args={[null, null, forest.length * 2]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.60, 1, 1, 7]} />
+      <meshStandardMaterial roughness={0.91} flatShading />
+    </instancedMesh>
+    <instancedMesh ref={leaves} args={[null, null, count]} castShadow receiveShadow frustumCulled={false}>
+      <dodecahedronGeometry args={[0.88, 1]} />
+      <meshStandardMaterial roughness={0.84} flatShading />
+    </instancedMesh>
+  </>;
 }
 
 // Instanced swaying river reeds & coastal grass tufts
@@ -150,17 +147,16 @@ function SwayingReeds() {
 }
 
 // Buoyant handcrafted Vietnamese sampan boat gently rocking on the river waves
-function FloatingSampan({ boatPosRef, moodRef }) {
+function FloatingSampan({ boatPosRef, moodRef, skiff }) {
   const boatRef = useRef();
+  const oarRef = useRef();
   const lanternRef = useRef();
   const lanternMatRef = useRef();
   const lanternLightRef = useRef();
-  const basePos = useMemo(() => ({ x: 5.6, z: -0.35 }), []);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    const bx = basePos.x + 0.14 * Math.sin(t * 0.45);
-    const bz = basePos.z + 0.11 * Math.cos(t * 0.38);
+    const { x: bx, z: bz } = boatPosRef.current;
 
     // Sample true wave height at 4 points of the hull for authentic buoyancy pitch & roll
     const hCenter = waveHeight(bx, bz, t);
@@ -173,10 +169,12 @@ function FloatingSampan({ boatPosRef, moodRef }) {
       boatRef.current.position.set(bx, hCenter + 0.12, bz);
       boatRef.current.rotation.z = Math.atan2(hBow - hStern, 2.2) * 1.45;
       boatRef.current.rotation.x = Math.atan2(hStar - hPort, 1.1) * 1.35;
-      boatRef.current.rotation.y = 0.18 + 0.06 * Math.sin(t * 0.4);
+      boatRef.current.rotation.y = 0.035 * Math.sin(t * 0.4);
     }
-    if (boatPosRef?.current) {
-      boatPosRef.current.set(bx, hCenter, bz);
+    if (oarRef.current) {
+      const { aboard, stroke, rowing } = skiff.current;
+      oarRef.current.rotation.z = aboard ? 0.35 + (rowing ? 0.48 * Math.sin(stroke) : 0) : 1.55;
+      oarRef.current.rotation.x = aboard ? -0.45 - 0.14 * Math.cos(stroke) : 0;
     }
     if (lanternRef.current) {
       lanternRef.current.rotation.z = -0.08 * Math.sin(t * 1.8) - (boatRef.current?.rotation.z || 0) * 0.8;
@@ -192,7 +190,7 @@ function FloatingSampan({ boatPosRef, moodRef }) {
   });
 
   return (
-    <group ref={boatRef} position={[basePos.x, 0.12, basePos.z]}>
+    <group ref={boatRef} position={[SKIFF_START.x, 0.12, SKIFF_START.z]}>
       {/* Curved wooden sampan hull */}
       <mesh position={[0, 0.05, 0]} scale={[2.8, 0.48, 1.12]} castShadow receiveShadow>
         <sphereGeometry args={[0.5, 12, 8, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52]} />
@@ -222,11 +220,16 @@ function FloatingSampan({ boatPosRef, moodRef }) {
         <cylinderGeometry args={[0.85, 0.85, 1, 10, 1, true, 0, Math.PI]} />
         <meshStandardMaterial color="#c9aa76" roughness={0.92} flatShading side={T.DoubleSide} />
       </mesh>
-      {/* Resting wooden oar */}
-      <mesh position={[0.1, 0.17, 0.36]} rotation={[0.04, 0.16, 0.05]} castShadow>
-        <cylinderGeometry args={[0.026, 0.026, 1.9, 6]} />
-        <meshStandardMaterial color="#8f6340" roughness={0.88} />
-      </mesh>
+      <group ref={oarRef} position={[0.15, 0.43, 0.37]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.025, 0.035, 1.12, 6]} />
+          <meshStandardMaterial color="#8f6340" roughness={0.88} />
+        </mesh>
+        <mesh position-y={-0.60} scale={[0.13, 0.31, 0.035]}>
+          <octahedronGeometry args={[1, 0]} />
+          <meshStandardMaterial color="#ae8057" flatShading />
+        </mesh>
+      </group>
       {/* Curved bow lantern pole + warm red-silk lantern */}
       <mesh position={[1.18, 0.45, 0]} rotation={[0, 0, -0.28]} castShadow>
         <cylinderGeometry args={[0.025, 0.032, 0.9, 6]} />
@@ -521,24 +524,15 @@ function EffectParticles({ vfxQueueRef }) {
     const sInst = sparkRef.current;
     if (!dInst || !hInst || !sInst) return;
 
+    let dustCount = 0;
+    let heartCount = 0;
+    let sparkCount = 0;
     for (let i = 0; i < MAX; i++) {
       const p = pool[i];
-      if (!p.active) {
-        DUMMY.scale.set(0, 0, 0);
-        DUMMY.updateMatrix();
-        dInst.setMatrixAt(i, DUMMY.matrix);
-        hInst.setMatrixAt(i, DUMMY.matrix);
-        sInst.setMatrixAt(i, DUMMY.matrix);
-        continue;
-      }
+      if (!p.active) continue;
       p.age += dt;
       if (p.age >= p.life) {
         p.active = false;
-        DUMMY.scale.set(0, 0, 0);
-        DUMMY.updateMatrix();
-        dInst.setMatrixAt(i, DUMMY.matrix);
-        hInst.setMatrixAt(i, DUMMY.matrix);
-        sInst.setMatrixAt(i, DUMMY.matrix);
         continue;
       }
 
@@ -550,6 +544,8 @@ function EffectParticles({ vfxQueueRef }) {
         p.vx *= 0.94;
         p.vz *= 0.94;
         p.vy *= 0.95;
+      } else if (p.kind === 'splash') {
+        p.vy -= 4.3 * dt;
       } else if (p.kind === 'heart') {
         p.x += Math.sin(p.age * 7 + p.spin) * 0.25 * dt;
       } else {
@@ -559,39 +555,40 @@ function EffectParticles({ vfxQueueRef }) {
       const envelope = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8;
       const sc = p.size * Math.max(0.001, envelope);
 
-      // Zero out inactive meshes for this slot
-      DUMMY.scale.set(0, 0, 0);
-      DUMMY.updateMatrix();
-      dInst.setMatrixAt(i, DUMMY.matrix);
-      hInst.setMatrixAt(i, DUMMY.matrix);
-      sInst.setMatrixAt(i, DUMMY.matrix);
-
       DUMMY.position.set(p.x, p.y, p.z);
       DUMMY.rotation.set(p.spin + p.age * 2, p.spin + p.age * 3, 0);
       DUMMY.scale.set(sc, sc, sc);
       DUMMY.updateMatrix();
 
-      if (p.kind === 'dust') dInst.setMatrixAt(i, DUMMY.matrix);
-      else if (p.kind === 'heart') hInst.setMatrixAt(i, DUMMY.matrix);
-      else sInst.setMatrixAt(i, DUMMY.matrix);
+      if (p.kind === 'dust' || p.kind === 'splash') {
+        dInst.setColorAt(dustCount, COLOR.set(p.kind === 'splash' ? '#c7f1ed' : '#e8dec6'));
+        dInst.setMatrixAt(dustCount++, DUMMY.matrix);
+      } else if (p.kind === 'heart') hInst.setMatrixAt(heartCount++, DUMMY.matrix);
+      else sInst.setMatrixAt(sparkCount++, DUMMY.matrix);
     }
 
-    dInst.instanceMatrix.needsUpdate = true;
-    hInst.instanceMatrix.needsUpdate = true;
-    sInst.instanceMatrix.needsUpdate = true;
+    dInst.count = dustCount;
+    hInst.count = heartCount;
+    sInst.count = sparkCount;
+    if (dustCount) {
+      dInst.instanceColor.needsUpdate = true;
+      dInst.instanceMatrix.needsUpdate = true;
+    }
+    if (heartCount) hInst.instanceMatrix.needsUpdate = true;
+    if (sparkCount) sInst.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <group>
-      <instancedMesh ref={dustRef} args={[null, null, MAX]}>
+      <instancedMesh ref={dustRef} args={[null, null, MAX]} frustumCulled={false}>
         <dodecahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#e8dec6" transparent opacity={0.78} roughness={0.95} />
+        <meshStandardMaterial color="white" transparent opacity={0.78} roughness={0.95} depthWrite={false} />
       </instancedMesh>
-      <instancedMesh ref={heartRef} args={[null, null, MAX]}>
+      <instancedMesh ref={heartRef} args={[null, null, MAX]} frustumCulled={false}>
         <octahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color="#ee8594" emissive="#d85c71" emissiveIntensity={0.35} roughness={0.4} />
       </instancedMesh>
-      <instancedMesh ref={sparkRef} args={[null, null, MAX]}>
+      <instancedMesh ref={sparkRef} args={[null, null, MAX]} frustumCulled={false}>
         <octahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color="#e7c67f" emissive="#c99c4e" emissiveIntensity={0.45} roughness={0.35} />
       </instancedMesh>
@@ -599,12 +596,12 @@ function EffectParticles({ vfxQueueRef }) {
   );
 }
 
-export default function LivingWorld({ moodRef, boatPosRef, vfxQueueRef }) {
+export default function LivingWorld({ moodRef, boatPosRef, skiff, vfxQueueRef }) {
   return (
     <>
       <SwayingTrees />
       <SwayingReeds />
-      <FloatingSampan boatPosRef={boatPosRef} moodRef={moodRef} />
+      <FloatingSampan boatPosRef={boatPosRef} moodRef={moodRef} skiff={skiff} />
       <SwingingLanterns moodRef={moodRef} />
       <SwimmingFish />
       <AtmosphereParticles moodRef={moodRef} />

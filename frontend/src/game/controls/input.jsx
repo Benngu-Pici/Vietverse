@@ -22,13 +22,15 @@ export function useHelm(callbacksRef) {
       }
 
       if (e.code === 'Space') {
+        if (tag === 'BUTTON' || tag === 'A') return;
         e.preventDefault();
         if (!e.repeat) helm.jumpQueued = true;
         return;
       }
 
       if (!e.repeat && callbacksRef?.current) {
-        if (e.code === 'Digit1') callbacksRef.current.onEmote?.('wave');
+        if (e.code === 'KeyE') helm.useQueued = true;
+        else if (e.code === 'Digit1') callbacksRef.current.onEmote?.('wave');
         else if (e.code === 'Digit2') callbacksRef.current.onEmote?.('pet');
         else if (e.code === 'Digit3') callbacksRef.current.onEmote?.('cheer');
         else if (e.code === 'Digit4') callbacksRef.current.onEmote?.('sit');
@@ -45,6 +47,7 @@ export function useHelm(callbacksRef) {
       helm.path = [];
       helm.stick = { x: 0, y: 0 };
       helm.jumpQueued = false;
+      helm.useQueued = false;
     }
 
     window.addEventListener('keydown', press);
