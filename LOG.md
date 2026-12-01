@@ -312,3 +312,5 @@
 Đo qua Chrome headless SwiftShader, 1280 × 800, DPR 1. FPS là số đo trên trình dựng hình phần mềm.
 
 Kịch bản xuất Hộ chiếu chờ file PNG thật sau sự kiện tải xong của Chrome và giữ lỗi kiểm thử gốc khi tệp đã được Chrome dọn.
+
+**Preview Firebase** · [Bến Vạn Sắc V2](https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d) · kênh `demo-react`, phiên bản `bfa53ff3b3c73a4c`, hết hạn 20:58 ngày 31/12/2026 (UTC+7).
