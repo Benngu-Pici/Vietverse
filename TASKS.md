@@ -12,7 +12,7 @@
   - **Chi tiết:** Đọc query `?debug` và `?debug&tp=...` (`lang`, `doi-truc`, `hai-dang`, `cho-noi`, `dao-suong-mu`; ở V1 tạm ánh xạ vào 5 tọa độ sẵn có trên bản đồ rồi tự động trỏ đúng 5 đảo ở T05). Hiển thị FPS, `gl.info.render.calls`, `triangles`, vị trí `(x,y,z)`, cảnh báo đỏ nếu `calls >= 90`, và 5 nút bấm dịch chuyển nhanh.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; mở `/game3d?debug` thấy bảng FPS + draw calls (`< 90`) + 5 nút dịch chuyển; mở `/game3d?debug&tp=hai-dang` nhân vật xuất hiện đúng tọa độ đích; mở `/game3d` thường không hiện bảng debug.
 
-- [ ] T02 — Tạo `npcAnchors.js` (12 ô neo NPC) và `npcRegistry.js` (chuẩn dữ liệu JSON + đọc RTDB `harborNpcs/`)
+- [x] T02 — Tạo `npcAnchors.js` (12 ô neo NPC) và `npcRegistry.js` (chuẩn dữ liệu JSON + đọc RTDB `harborNpcs/`)
   - **Phạm vi:** Tạo `frontend/src/game/content/npcAnchors.js` và `frontend/src/game/content/npcRegistry.js`.
   - **Chi tiết:** Định nghĩa đủ 12 ô neo (`village_plaza`, `village_press`, `village_pier`, `hill_gate`, `hill_bamboo`, `hill_lookout`, `east_cove`, `east_lighthouse`, `south_market`, `south_flowerboat`, `south_fishing`, `mist_shrine`) với tọa độ V1 an toàn (kèm tọa độ V2 dự phòng cho T05). Chuẩn hóa schema NPC (`id`, `name`, `role`, `provinceName`, `anchorId`, `appearance`, `dialogue`, `challengeType`, `challengeData`, `reward`) và chuyển 3 NPC gốc (`An Nhiên`, `Hải An`, `Minh Khang`) sang dùng registry, hỗ trợ gộp thêm NPC từ Firebase RTDB `harborNpcs/` (fallback sạch nếu rỗng/offline).
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; kiểm tra bằng node script hoặc console thấy 12 ô neo hợp lệ và registry trả về đủ 3 NPC mặc định kèm đầy đủ thuộc tính chuẩn hóa.
@@ -101,3 +101,35 @@
   - **Phạm vi:** Tạo `frontend/src/game/ui/PassportModal.jsx`, cập nhật `Archipelago.jsx`, `LivingWorld.jsx`, `GameRoute.jsx`, `scripts/playtest-harbor.mjs`.
   - **Chi tiết:** Khi đặt Mảnh Ấn 7 tại Quảng Trường Trống Đồng / Xưởng In → kích hoạt **Lễ Hội Hoa Đăng Toàn Quần Đảo** (đèn trời, hoa đăng, pháo hoa giấy dó, nhạc ngũ cung chúc mừng). Thêm **Hộ Chiếu Nhà Thám Hiểm Vietverse** tải ảnh PNG `1080×1350` tổng hợp tên người chơi, `X/15` kho báu, `X/7` lá bài, `X/8` loài cá, kỷ lục đua thuyền, triện đỏ son & wordmark **VIETVERSE**, kèm nút đi thẳng `/explore`, `/ar`, `/profile`. Cập nhật script kiểm thử regression và đo FPS + draw calls cả 5 vùng.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; tải được file PNG Hộ Chiếu sắc nét; Lễ Hội Hồi 4 kích hoạt mượt; đo trên `/game3d?debug` cả 5 vùng đều `< 90 draw calls`; không lỗi console WebGL/Audio khi ra/vào `/game3d` nhiều lần.
+
+---
+
+## Pha 6 · Âm Thanh V2 & Bộ Thẻ Bài 120 Lá
+
+- [ ] T16 — Âm thanh: mở rộng hệ thống âm thanh hiện có (`useHarborSound`/`soundscape`) cho V2: tiếng môi trường theo vùng, tiếng sự kiện đã gọi `play(...)` (radar, đào, mở rương, câu cá, hoàn thành câu đố, nhận Mảnh Ấn), nút bật/tắt và chỉnh âm lượng, nhớ lựa chọn. Không phát tiếng trước khi người chơi tương tác lần đầu. Build 0 lỗi.
+
+- [~] T17 — Thẻ bài 120 lá (CHỜ: mình xuất ảnh PNG từ Canva vào `assets-src/cards/` và đưa `cards.csv`): chuyển PNG sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; hoàn thiện `content/cardCatalog.js` đủ 120 lá từ `cards.csv`; thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
+
+---
+
+## Pha 7 · Trực Tuyến (Online), Bạn Bè, Lập Đội & Minigame Nhiều Người
+
+- [ ] T18 — Thiết kế online (CHỈ VIẾT TÀI LIỆU `docs/ONLINE_DESIGN.md`, không viết code): so sánh Firebase RTDB/Firestore với một server thời gian thực riêng (Colyseus hoặc Socket.io) cho: vị trí người chơi trong thế giới 3D, chat, bạn bè, đội, minigame. Nêu chi phí ước tính, số người tối đa mỗi phòng, rủi ro, đề xuất chọn cái nào và lý do, kế hoạch triển khai từng bước. Mình sẽ duyệt và chốt trước khi làm T19.
+
+- [~] T19 — Hồ sơ & trạng thái online (CHỜ: mình chốt T18): hồ sơ người chơi công khai (tên hiển thị, avatar, mã bạn bè), trạng thái online/offline/đang chơi, tách riêng dữ liệu công khai và riêng tư.
+
+- [~] T20 — Kết bạn (CHỜ T19): tìm theo tên hoặc mã bạn, gửi/nhận/chấp nhận/từ chối lời mời, danh sách bạn kèm trạng thái, chặn người dùng, UI trong game và trên `/profile`.
+
+- [~] T21 — Nhắn tin & chat (CHỜ T20): nhắn riêng 1-1, kênh chat chung theo vùng đảo, giới hạn tốc độ gửi, lọc từ cấm cơ bản, báo cáo tin nhắn, chặn.
+
+- [~] T22 — Nhiều người trong thế giới 3D (CHỜ T19 và hoàn tất T04-T07): thấy người chơi khác di chuyển (gửi vị trí ~10 lần/giây, nội suy mượt), nhãn tên, bong bóng chat; tối đa 12 người hiển thị mỗi phòng; avatar người khác dùng instancing hoặc mô hình nhẹ, không làm vượt ngân sách draw call; phòng/kênh theo phiên.
+
+- [~] T23 — Lập đội (CHỜ T21): tạo/mời/rời đội, đội trưởng, chat đội, hiển thị đồng đội trên minimap.
+
+- [~] T24 — Thử thách đội (CHỜ T23 và T09-T10): ít nhất 2 thử thách hợp tác trong thế giới (ví dụ thắp 3 Trụ Đèn Đá cùng lúc bởi 3 người; rương cần 2 người mở), thưởng Xu/EXP chia cho cả đội.
+
+- [~] T25 — Khung minigame (CHỜ T23): sảnh chờ, vào phòng, bắt đầu cùng lúc, kết quả, bảng xếp hạng; kèm 1 minigame mẫu hoàn chỉnh (đố vui thời gian thực về các lá bài).
+
+- [~] T26 — Thêm 2 minigame (CHỜ T25): ví dụ đua Thuyền Hoa Đăng nhiều người và ghép thẻ bài đối kháng, dùng chung khung minigame.
+
+- [~] T27 — Hoàn thiện & an toàn online (CHỜ T21-T26): Firebase security rules cho từng collection (viết thành file, KHÔNG tự deploy), giới hạn tốc độ, nút báo cáo/chặn, kiểm thử bằng 3 tài khoản thử, kiểm tra hiệu năng khi 12 người cùng phòng.

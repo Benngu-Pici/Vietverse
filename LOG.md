@@ -25,3 +25,18 @@
   - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `711 modules transformed`).
   - Đo thực tế trên `/game3d?debug` tại **Cầu tre** (`lang`, baseline V1): **118 draw calls · 181 FPS · 57,2k tam giác**.
 - **Ghi chú cho task tiếp theo (`T02`):** Tạo `npcAnchors.js` (12 ô neo NPC) và `npcRegistry.js` (chuẩn hóa 3 NPC gốc + đọc thêm từ RTDB `harborNpcs/`). Giữ nguyên baseline V1 không vượt 118 draw calls tại Cầu tre.
+
+---
+
+## 2026-12-01 13:18 · T02 — `cardCatalog.js`, `npcAnchors.js` (12 ô neo) & `npcRegistry.js`
+- **Tóm tắt:** Tạo bộ danh mục thẻ bài tối thiểu `cardCatalog.js` (`the1`–`the7`, dùng `cardId` trong phần thưởng thay vì đường dẫn cứng), định nghĩa đủ 12 ô neo NPC chuẩn hóa (`npcAnchors.js`) với tọa độ V1 an toàn (giữ nguyên vị trí 3 NPC gốc) kèm tọa độ V2 dự phòng cho T05 (mọi cặp ô neo cách nhau `>= 3m`), và xây `npcRegistry.js` chuẩn hóa schema 3 NPC mặc định (`An Nhiên`, `Hải An`, `Minh Khang`) cùng cơ chế đọc/gộp RTDB `harborNpcs/` có fallback sạch khi rỗng/offline.
+- **File chính:**
+  - `frontend/src/game/content/cardCatalog.js` (tạo mới — tối thiểu 7 lá `the1`–`the7`)
+  - `frontend/src/game/content/npcAnchors.js` (tạo mới — 12 ô neo V1/V2)
+  - `frontend/src/game/content/npcRegistry.js` (tạo mới — schema NPC + RTDB `harborNpcs/`)
+  - `scripts/verify-t02-registry.mjs` (tạo mới — kiểm tra tự động 12 ô neo, khoảng cách `>= 3m`, tính hợp lệ `anchorId` & `cardId`)
+- **Build & Kiểm thử:**
+  - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `711 modules transformed`).
+  - `node scripts/verify-t02-registry.mjs`: **PASS** (`12 anchors`, mọi cặp `>= 3m`, `7 cards`, `3 public NPCs`).
+  - Draw call V1 tại Cầu tre: chưa thay đổi cảnh 3D (giữ nguyên baseline **118 draw calls**).
+- **Ghi chú cho task tiếp theo (`T03`):** Xây `NpcManager.jsx` sinh NPC từ `npcRegistry.js` + `npcAnchors.js`, giữ nguyên tương tác GĐ4 của 3 NPC gốc, thêm 1 NPC thử có cờ `debugOnly: true` chỉ hiện khi bật `?debug`.
