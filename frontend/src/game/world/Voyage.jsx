@@ -8,7 +8,10 @@ import MemoryInk from './MemoryInk';
 import { useHarborQuality } from './useHarborQuality';
 import LivingWorld from './LivingWorld';
 import StoryKeepers from '../actors/StoryKeepers';
-import { CHAPTERS, PRESS_STATION } from '../content/chapters';
+import NpcManager from '../actors/NpcManager';
+import { PRESS_STATION } from '../content/chapters';
+import { NPC_ANCHOR_BY_ID } from '../content/npcAnchors';
+import { getDefaultNpcs } from '../content/npcRegistry';
 import { Explorer, LittleDragon } from '../actors/GlbTravelers';
 import { usePlayerLook } from '../actors/usePlayerLook';
 import { DEBUG_TELEPORT_BY_ID } from '../ui/DebugOverlay';
@@ -96,7 +99,9 @@ export default function Voyage({
   playSound,
   onDpr,
   progress,
+  npcs,
   onSelectChapter,
+  onSelectNpc,
   onOpenPress,
   onNearAction,
   modalOpen = false,
@@ -143,6 +148,14 @@ export default function Voyage({
   const boatPosRef = useRef(new T.Vector3(SKIFF_START.x, 0, SKIFF_START.z));
   const heroPosRef = useRef(new T.Vector3(SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z));
   const nearActionRef = useRef('');
+  const activeNpcs = useMemo(
+    () => (Array.isArray(npcs) ? npcs : getDefaultNpcs({ includeDebug: debugEnabled })),
+    [npcs, debugEnabled]
+  );
+  const npcsRef = useRef(activeNpcs);
+  useEffect(() => {
+    npcsRef.current = activeNpcs;
+  }, [activeNpcs]);
   const modalOpenRef = useRef(modalOpen);
   useEffect(() => {
     modalOpenRef.current = modalOpen;
@@ -491,10 +504,14 @@ export default function Voyage({
       if (dPress < 2.55) {
         nextNear = { kind: 'press', id: 'press', label: 'Bàn Triện Vietverse' };
       } else {
-        for (const ch of CHAPTERS) {
-          if (Math.hypot(p.x - ch.npc.x, p.z - ch.npc.z) < 2.85) {
-            nextNear = { kind: 'npc', id: ch.id, label: `Trò chuyện ${ch.npc.name}` };
-            break;
+        let bestDist = 2.85;
+        for (const npc of npcsRef.current) {
+          const anchor = NPC_ANCHOR_BY_ID[npc.anchorId];
+          if (!anchor) continue;
+          const dist = Math.hypot(p.x - anchor.x, p.z - anchor.z);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nextNear = { kind: 'npc', id: npc.id, label: `Trò chuyện ${npc.name}` };
           }
         }
       }
@@ -519,7 +536,7 @@ export default function Voyage({
           playSound('splash');
         } else if (nextNear) {
           if (nextNear.kind === 'press') onOpenPress?.();
-          else onSelectChapter?.(nextNear.id);
+          else (onSelectNpc || onSelectChapter)?.(nextNear.id);
         }
       }
     }
@@ -1178,11 +1195,15 @@ export default function Voyage({
       <Water moodRef={moodRef} lanternPosRef={lanternPosRef} boatPosRef={boatPosRef} ripplesRef={ripplesRef} />
       <LivingWorld moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef} />
       <StoryKeepers
-        heroPosRef={heroPosRef}
         progress={progress}
         moodRef={moodRef}
-        onSelectChapter={onSelectChapter}
         onOpenPress={onOpenPress}
+      />
+      <NpcManager
+        npcs={activeNpcs}
+        heroPosRef={heroPosRef}
+        progress={progress}
+        onSelectNpc={onSelectNpc || onSelectChapter}
       />
       <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
 

@@ -40,3 +40,19 @@
   - `node scripts/verify-t02-registry.mjs`: **PASS** (`12 anchors`, mọi cặp `>= 3m`, `7 cards`, `3 public NPCs`).
   - Draw call V1 tại Cầu tre: chưa thay đổi cảnh 3D (giữ nguyên baseline **118 draw calls**).
 - **Ghi chú cho task tiếp theo (`T03`):** Xây `NpcManager.jsx` sinh NPC từ `npcRegistry.js` + `npcAnchors.js`, giữ nguyên tương tác GĐ4 của 3 NPC gốc, thêm 1 NPC thử có cờ `debugOnly: true` chỉ hiện khi bật `?debug`.
+
+---
+
+## 2026-12-01 14:36 · T03 — Xây `NpcManager.jsx` sinh NPC từ Registry & hỗ trợ NPC tùy chỉnh
+- **Tóm tắt:** Tạo `NpcManager.jsx` thay thế danh sách NPC cứng trong `StoryKeepers.jsx`, sinh toàn bộ NPC từ `npcRegistry.js` + `npcAnchors.js` (bao gồm 3 NPC gốc GĐ4, NPC từ Firebase RTDB `harborNpcs/` và 1 NPC thử nghiệm `debug-minh-thu` với cờ `debugOnly: true` chỉ hiện khi bật `?debug`). Gộp geometry tĩnh theo từng nhóm hoạt ảnh (`bodyGeo`, `armRGeo`, `headGeo`) bằng `mergeGeometries` + `vertexColors` kèm `dispose()` sạch khi unmount, giảm mạnh từ **18 xuống 4 draw calls/NPC** (5 nếu cầm đèn lồng phát sáng). Cập nhật `ChallengeModal.jsx` hỗ trợ `CustomNpcModal` (`quiz` & `treasure_clue`), sửa chọn NPC gần nhất trong `Voyage.jsx` và đồng bộ `modalOpen` an toàn trong `GameRoute.jsx`.
+- **File chính:**
+  - `frontend/src/game/actors/NpcManager.jsx` (tạo mới — render NPC từ registry, gộp geometry + `dispose()`)
+  - `frontend/src/game/actors/StoryKeepers.jsx` (gỡ danh sách NPC cứng & hàm `StoryKeeperActor` cũ, giữ lại bảng hiệu/Bàn Triện/WorldRestoration)
+  - `frontend/src/game/content/npcRegistry.js` (thêm NPC thử nghiệm `debug-minh-thu` có `debugOnly: true`)
+  - `frontend/src/game/ui/ChallengeModal.jsx` (thêm `CustomNpcModal` cho NPC tùy chỉnh `quiz` & `treasure_clue`)
+  - `frontend/src/game/world/Voyage.jsx`, `frontend/src/game/GameRoute.jsx` (đăng ký `subscribeHarborNpcs`, truyền `npcs` vào `NpcManager`, chọn NPC gần nhất khi bấm `E`)
+- **Build & Kiểm thử:**
+  - `node scripts/verify-t02-registry.mjs`: **PASS** (`12 anchors`, `7 cards`, `3 public NPCs`, `4 total`).
+  - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `715 modules transformed`).
+  - Ngân sách draw call: giảm từ `3 × 18 = 54` mesh xuống `3 × 4 = 12` mesh ở `/game3d` thường (và `17` mesh khi bật `?debug` có thêm `debug-minh-thu`), thấp hơn baseline V1 **118 draw calls** tại Cầu tre và sẵn sàng cho 12 NPC V2 `< 90 draw calls`.
+- **Ghi chú cho task tiếp theo (`T04`):** Xây bộ máy địa hình 5 vùng đảo `frontend/src/game/world/terrain.js` (`140m × 140m`, giữ `ground.js` tương thích ngược), đảm bảo 12 ô neo `npcAnchors.js` hợp lệ trên V2 và chèo thuyền xuyên gầm Cầu Vòm Cao.

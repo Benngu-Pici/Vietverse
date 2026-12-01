@@ -6,6 +6,7 @@ import Voyage from './world/Voyage';
 import { Joystick, useHelm } from './controls/input';
 import { useHarborSound } from './audio/useHarborSound';
 import { CHAPTERS, CHAPTER_BY_ID } from './content/chapters';
+import { getDefaultNpcs, subscribeHarborNpcs } from './content/npcRegistry';
 import { useHarborProgress } from './progress/useHarborProgress';
 import ChallengeModal from './ui/ChallengeModal';
 import StampRitualModal from './ui/StampRitualModal';
@@ -124,7 +125,12 @@ export default function GameRoute() {
   const location = useLocation();
   const debugQuery = useMemo(() => parseDebugQuery(location.search), [location.search]);
   const debugEnabled = debugQuery.debug;
+  const [npcs, setNpcs] = useState(() => getDefaultNpcs({ includeDebug: debugEnabled }));
   const [debugStats, setDebugStats] = useState(null);
+
+  useEffect(() => {
+    return subscribeHarborNpcs(setNpcs, { includeDebug: debugEnabled });
+  }, [debugEnabled]);
   const [activeTp, setActiveTp] = useState(() => debugQuery.tp);
   const [teleportCommand, setTeleportCommand] = useState(() =>
     debugQuery.tp ? { id: debugQuery.tp, seq: 1 } : null
@@ -175,7 +181,15 @@ export default function GameRoute() {
     pushNotice,
   } = useHarborProgress();
 
-  const modalOpen = Boolean(activeChapterId || pressChapterId || atlasTab);
+  const activeNpc = useMemo(
+    () => (activeChapterId ? npcs.find((n) => n.id === activeChapterId) || null : null),
+    [npcs, activeChapterId]
+  );
+  const activeChapter = activeChapterId
+    ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
+    : null;
+  const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || atlasTab);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -299,7 +313,9 @@ export default function GameRoute() {
             onReveal={onReveal}
             playSound={play}
             progress={progress}
+            npcs={npcs}
             onSelectChapter={openChapter}
+            onSelectNpc={openChapter}
             onOpenPress={openPress}
             onNearAction={setNearAction}
             modalOpen={modalOpen}
@@ -462,13 +478,15 @@ export default function GameRoute() {
         ))}
       </nav>
 
-      {/* Stage 4 Interactive Modals */}
-      {activeChapterId && (
+      {/* Stage 4 & Registry NPC Interactive Modals */}
+      {(activeChapter || activeNpc) && (
         <ChallengeModal
-          chapter={CHAPTER_BY_ID[activeChapterId]}
-          hasRubbing={Boolean(progress.rubbings[activeChapterId])}
-          alreadySolved={Boolean(progress.solved[activeChapterId])}
-          alreadyPrinted={Boolean(progress.printed[activeChapterId])}
+          key={activeProgressKey}
+          chapter={activeChapter}
+          npc={activeNpc}
+          hasRubbing={Boolean(progress.rubbings[activeProgressKey])}
+          alreadySolved={Boolean(progress.solved[activeProgressKey])}
+          alreadyPrinted={Boolean(progress.printed[activeProgressKey])}
           hints={progress.hints}
           onUseHint={spendHint}
           onSwitchNight={() => setMoodIdx(2)}

@@ -17,7 +17,7 @@
   - **Chi tiết:** Định nghĩa đủ 12 ô neo (`village_plaza`, `village_press`, `village_pier`, `hill_gate`, `hill_bamboo`, `hill_lookout`, `east_cove`, `east_lighthouse`, `south_market`, `south_flowerboat`, `south_fishing`, `mist_shrine`) với tọa độ V1 an toàn (kèm tọa độ V2 dự phòng cho T05). Chuẩn hóa schema NPC (`id`, `name`, `role`, `provinceName`, `anchorId`, `appearance`, `dialogue`, `challengeType`, `challengeData`, `reward`) và chuyển 3 NPC gốc (`An Nhiên`, `Hải An`, `Minh Khang`) sang dùng registry, hỗ trợ gộp thêm NPC từ Firebase RTDB `harborNpcs/` (fallback sạch nếu rỗng/offline).
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; kiểm tra bằng node script hoặc console thấy 12 ô neo hợp lệ và registry trả về đủ 3 NPC mặc định kèm đầy đủ thuộc tính chuẩn hóa.
 
-- [ ] T03 — Xây `NpcManager.jsx` thay danh sách NPC cứng và giữ nguyên toàn bộ hội thoại / thử thách GĐ4
+- [x] T03 — Xây `NpcManager.jsx` thay danh sách NPC cứng và giữ nguyên toàn bộ hội thoại / thử thách GĐ4
   - **Phạm vi:** Tạo `frontend/src/game/actors/NpcManager.jsx`, cập nhật `StoryKeepers.jsx`, `Voyage.jsx`, `GameRoute.jsx`, `ChallengeModal.jsx`.
   - **Chi tiết:** `NpcManager.jsx` sinh toàn bộ NPC từ `npcRegistry.js` theo đúng `anchorId`, hỗ trợ đổi ngoại hình/đạo cụ (`book`, `scroll`, `postcards`, `lantern`) và hỗ trợ cả NPC tùy chỉnh chỉ có `dialogue` + `quiz` hoặc `treasure_clue`. Không xóa file cũ; giữ nguyên tương tác phím `E` và nhấp chuột vào NPC.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; mở `/game3d?debug` thấy đủ 3 NPC đứng đúng vị trí, vẫy chào khi tới gần, bấm `E` mở được thử thách như GĐ4, và `draw calls < 90`.

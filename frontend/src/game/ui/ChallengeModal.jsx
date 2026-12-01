@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getCardById } from '../content/cardCatalog';
 
 function ProofreadStage({ mechanic, onSolved, onFeedback }) {
   const [fixedIds, setFixedIds] = useState([]);
@@ -181,8 +182,238 @@ function TimelineStage({ mechanic, onSolved, onFeedback }) {
   );
 }
 
+function CustomNpcModal({
+  npc,
+  alreadySolved,
+  hints,
+  onUseHint,
+  onComplete,
+  onClose,
+  playSound,
+}) {
+  const quizQuestions = useMemo(() => {
+    const raw = npc.challengeData?.quiz || npc.challengeData?.questions;
+    return Array.isArray(raw) ? raw.filter((q) => q && Array.isArray(q.options) && q.options.length > 0) : [];
+  }, [npc]);
+
+  const hasQuiz = npc.challengeType === 'quiz' && quizQuestions.length > 0;
+  const [step, setStep] = useState(alreadySolved && hasQuiz ? 'done' : 'story'); // story | quiz | done
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [picked, setPicked] = useState(null);
+  const [hintText, setHintText] = useState('');
+
+  const currentQ = quizQuestions[quizIdx];
+  const correctIdx = currentQ ? Number(currentQ.correct) : -1;
+  const rewardCard = getCardById(npc.reward?.cardId);
+  const dialogueLines =
+    Array.isArray(npc.dialogue) && npc.dialogue.length > 0
+      ? npc.dialogue
+      : [`Xin chào! Mình là ${npc.name}, người giữ chuyện tại ${npc.provinceName}.`];
+  const clueText =
+    npc.challengeData?.clue ||
+    npc.challengeData?.hint ||
+    'Hãy tiếp tục khám phá các vùng đảo của Bến Vạn Sắc để tìm thêm dấu tích ẩn!';
+
+  const askDragon = () => {
+    if (hintText) return;
+    if (hints <= 0) {
+      setHintText('Hết lượt Hỏi Rồng Hồng rồi! Hãy bật Đêm đèn lồng (N) soi đủ 3 Dấu Mực Ẩn để nhận thêm +3 lượt nhé.');
+      return;
+    }
+    const ok = onUseHint?.();
+    if (!ok) return;
+    playSound?.('ink');
+    setHintText(currentQ?.hint || 'Gợi ý Rồng Hồng: Hãy đọc kỹ hội thoại của người giữ chuyện nhé!');
+  };
+
+  const handlePickOption = (idx) => {
+    if (picked !== null) return;
+    setPicked(idx);
+    if (idx === correctIdx) {
+      playSound?.('chime');
+    }
+  };
+
+  const nextQuiz = () => {
+    setHintText('');
+    if (picked !== correctIdx) {
+      setPicked(null);
+      return;
+    }
+    if (quizIdx + 1 < quizQuestions.length) {
+      setQuizIdx(quizIdx + 1);
+      setPicked(null);
+    } else {
+      playSound?.('chime');
+      onComplete?.(npc.id);
+      setStep('done');
+    }
+  };
+
+  const handleAcceptClue = () => {
+    playSound?.('chime');
+    onComplete?.(npc.id);
+    onClose?.();
+  };
+
+  return (
+    <div className="vv-modal-backdrop" role="dialog" aria-modal="true" aria-label={npc.name}>
+      <div className="vv-modal-card">
+        <header className="vv-modal-head">
+          <div className="vv-modal-kicker">
+            <span>VIETVERSE · {npc.debugOnly ? 'NPC THỬ NGHIỆM (?DEBUG)' : npc.provinceName.toUpperCase()}</span>
+            <h2>{npc.challengeData?.title || npc.provinceName}</h2>
+            <p>
+              Người giữ chuyện: <strong>{npc.name}</strong> · {npc.role}
+            </p>
+          </div>
+          <button type="button" className="vv-modal-close" onClick={onClose} aria-label="Đóng">
+            ✕
+          </button>
+        </header>
+
+        <div className="vv-steps-bar">
+          <span className={step === 'story' ? 'is-on' : 'is-done'}>1. Trò chuyện</span>
+          {hasQuiz ? (
+            <>
+              <span className={step === 'quiz' ? 'is-on' : step === 'done' ? 'is-done' : ''}>2. Kiểm chứng</span>
+              <span className={step === 'done' ? 'is-on' : ''}>3. Hoàn tất</span>
+            </>
+          ) : (
+            <span className={alreadySolved ? 'is-done' : ''}>2. Manh mối</span>
+          )}
+        </div>
+
+        <div className="vv-modal-body">
+          {step === 'story' && (
+            <>
+              <div className="vv-dialogue-list">
+                {dialogueLines.map((line, i) => (
+                  <div key={i} className="vv-dialogue-item">
+                    <strong>{npc.name}</strong>
+                    <p>{line}</p>
+                  </div>
+                ))}
+              </div>
+
+              {!hasQuiz && (
+                <div className={`vv-clue-panel${alreadySolved ? ' is-found' : ''}`}>
+                  <div>
+                    <strong>{npc.challengeData?.clueTitle || 'Manh mối kho báu'}</strong>
+                    <p>{clueText}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="vv-modal-foot">
+                <button type="button" className="vv-btn-ghost" onClick={onClose}>
+                  Để sau
+                </button>
+                {hasQuiz ? (
+                  <button type="button" className="vv-btn-primary" onClick={() => setStep('quiz')}>
+                    Bắt đầu kiểm chứng →
+                  </button>
+                ) : (
+                  <button type="button" className="vv-btn-primary" onClick={handleAcceptClue}>
+                    {alreadySolved ? 'Đã ghi nhận ✓' : 'Ghi nhận manh mối ✓'}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {step === 'quiz' && currentQ && (
+            <>
+              <div className="vv-quiz-head">
+                <span>
+                  Câu kiểm chứng {quizIdx + 1}/{quizQuestions.length}
+                </span>
+                <button type="button" className="vv-btn-dragon" onClick={askDragon}>
+                  Hỏi Rồng Hồng ({hints})
+                </button>
+              </div>
+              <h3 className="vv-quiz-q">{currentQ.q}</h3>
+              <div className="vv-quiz-options">
+                {currentQ.options.map((opt, idx) => {
+                  let cls = 'vv-quiz-opt';
+                  if (picked !== null) {
+                    if (idx === correctIdx) cls += ' is-right';
+                    else if (idx === picked) cls += ' is-wrong';
+                  }
+                  return (
+                    <button key={idx} type="button" className={cls} onClick={() => handlePickOption(idx)}>
+                      <i>{String.fromCharCode(65 + idx)}</i>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {hintText && <div className="vv-dragon-hint">{hintText}</div>}
+
+              {picked !== null && (
+                <div className={`vv-explain${picked === correctIdx ? ' is-right' : ' is-wrong'}`}>
+                  <strong>{picked === correctIdx ? '✓ Chính xác!' : 'Chưa đúng — thử lại nhé!'}</strong>
+                  {currentQ.explain && <p>{currentQ.explain}</p>}
+                </div>
+              )}
+
+              <div className="vv-modal-foot">
+                <button type="button" className="vv-btn-ghost" onClick={onClose}>
+                  Đóng
+                </button>
+                {picked !== null && (
+                  <button type="button" className="vv-btn-primary" onClick={nextQuiz}>
+                    {picked !== correctIdx
+                      ? 'Chọn lại đáp án'
+                      : quizIdx + 1 < quizQuestions.length
+                        ? 'Câu tiếp theo →'
+                        : 'Hoàn thành →'}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {step === 'done' && (
+            <div className="vv-done-panel">
+              <div className="vv-done-seal">ĐÃ HOÀN THÀNH</div>
+              <h3>Cảm ơn bạn đã trò chuyện cùng {npc.name}!</h3>
+              <p>
+                Phần thưởng ghi nhận từ registry:{' '}
+                <strong>
+                  +{npc.reward?.coins || 0} Xu · +{npc.reward?.exp || 0} EXP
+                </strong>
+                {rewardCard ? ` · Gắn lá bài “${rewardCard.name}” (${rewardCard.id})` : ''}.
+              </p>
+              <div className="vv-modal-foot">
+                <button
+                  type="button"
+                  className="vv-btn-ghost"
+                  onClick={() => {
+                    setStep('quiz');
+                    setQuizIdx(0);
+                    setPicked(null);
+                    setHintText('');
+                  }}
+                >
+                  Chơi lại câu hỏi
+                </button>
+                <button type="button" className="vv-btn-primary" onClick={onClose}>
+                  Tiếp tục khám phá Bến Vạn Sắc
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ChallengeModal({
   chapter,
+  npc,
   hasRubbing,
   alreadySolved,
   alreadyPrinted,
@@ -198,6 +429,20 @@ export default function ChallengeModal({
   const [quizIdx, setQuizIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [hintText, setHintText] = useState('');
+
+  if (!chapter && npc) {
+    return (
+      <CustomNpcModal
+        npc={npc}
+        alreadySolved={alreadySolved}
+        hints={hints}
+        onUseHint={onUseHint}
+        onComplete={onComplete}
+        onClose={onClose}
+        playSound={playSound}
+      />
+    );
+  }
 
   if (!chapter) return null;
 

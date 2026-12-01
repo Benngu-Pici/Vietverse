@@ -100,6 +100,43 @@ const RAW_DEFAULT_NPCS = [
       cardId: 'the6',
     },
   },
+  {
+    id: 'debug-minh-thu',
+    name: 'Minh Thư (Thử nghiệm)',
+    role: 'Người giữ đèn lồng Cố đô',
+    provinceName: 'TP Huế',
+    anchorId: 'village_plaza',
+    appearance: {
+      coat: '#5b3256',
+      accent: '#e8cfa0',
+      hat: 'non',
+      prop: 'lantern',
+    },
+    dialogue: [
+      'Chào bạn! Mình là NPC thử nghiệm được sinh hoàn toàn từ dữ liệu trong npcRegistry.js (cờ debugOnly: true nên chỉ hiện khi mở ?debug).',
+      'Bạn có thể thêm NPC mới bằng JSON hoặc Firebase RTDB harborNpcs/ vào bất kỳ ô nào trong 12 ô neo mà không cần sửa code 3D!',
+    ],
+    challengeType: 'quiz',
+    challengeData: {
+      title: 'Thử thách dữ liệu · Nét duyên Cố đô Huế',
+      quiz: [
+        {
+          q: 'Nón bài thơ là sản phẩm thủ công truyền thống nổi tiếng gắn liền với vùng đất nào?',
+          options: ['TP Huế', 'Hà Giang', 'Cà Mau', 'Đắk Lắk'],
+          correct: 0,
+          explain: 'Nón bài thơ Huế nổi tiếng với những câu thơ và hình ảnh cầu Tràng Tiền, chùa Thiên Mụ hiện lên khi soi dưới ánh sáng.',
+          hint: 'Gợi ý Rồng Hồng: Đây là kinh đô xưa của triều Nguyễn bên dòng sông Hương.',
+        },
+      ],
+    },
+    reward: {
+      coins: 10,
+      exp: 20,
+      sealId: null,
+      cardId: 'the2',
+    },
+    debugOnly: true,
+  },
 ];
 
 function normalizeDialogue(rawDialogue) {
