@@ -314,3 +314,9 @@
 Kịch bản xuất Hộ chiếu chờ file PNG thật sau sự kiện tải xong của Chrome và giữ lỗi kiểm thử gốc khi tệp đã được Chrome dọn.
 
 **Preview Firebase** · [Bến Vạn Sắc V2](https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d) · kênh `demo-react`, phiên bản `bfa53ff3b3c73a4c`, hết hạn 20:58 ngày 31/12/2026 (UTC+7).
+
+## 2026-12-01 · 21:51 (UTC+7) · Áo dài truyền thống và tóc nhân vật
+
+- Chỉnh hai mẫu người chơi và hình dự phòng về phom áo dài cổ đứng, tay dài, xẻ hông thành hai tà mặc ngoài quần. Hai tà có khớp riêng để theo bước chạy và tư thế ngồi. Màu đỏ sơn mài trong Sạp dùng lại mã vật phẩm cũ để giữ trang bị đã mua.
+- Làm lại lớp tóc phủ đỉnh và gáy, giữ bím nữ. Kiểm tra ở chế độ Tóc tự nhiên trong Tủ đồ, xoay nhiều góc và lưu ngoại hình nữ để vào game. Blender kiểm tra phần mesh đã sửa. GLB nam 278.920 byte (5.908 tam giác), GLB nữ 315.292 byte (7.336 tam giác).
+- Build production đạt 0 lỗi. Chrome SwiftShader ở 1280 × 900, DPR 1, đo mẫu khi dùng nhân vật nữ: Làng Bến 48 draw calls / 4 FPS / 131.862 tam giác, Đồi Trúc 46 / 5 / 124.602, Hải Đăng 50 / 4 / 100.152, Chợ Nổi 55 / 5 / 118.524, Đảo Sương Mù 38 / 4 / 70.582.

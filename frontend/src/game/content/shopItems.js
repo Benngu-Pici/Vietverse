@@ -4,7 +4,7 @@ export const SHOP_GROUPS = [
   {
     name: 'Nhà khám phá',
     items: [
-      { id: 'lacquer-ao-ngu-than', slot: 'coat', name: 'Áo Ngũ Thân Sơn Mài', price: 24, color: '#681012', detail: 'Áo ngũ thân sắc son thắm.' },
+      { id: 'lacquer-ao-ngu-than', slot: 'coat', name: 'Áo Dài Đỏ Sơn Mài', price: 24, color: '#681012', detail: 'Màu son thắm cho áo dài truyền thống.' },
       { id: 'quai-thao', slot: 'hat', name: 'Nón Quai Thao', price: 18, detail: 'Vành phẳng đan tre với quai lụa đỏ.' },
       { id: 'carp-lantern', slot: 'lantern', name: 'Đèn Lồng Cá Chép', price: 19, detail: 'Đèn giấy hình cá chép, sáng dịu khi trời tối.' },
       { id: 'lotus-lantern', slot: 'lantern', name: 'Đèn Lồng Hoa Sen', price: 20, detail: 'Đèn giấy xếp cánh sen hồng.' },

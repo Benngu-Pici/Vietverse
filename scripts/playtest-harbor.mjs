@@ -318,7 +318,7 @@ try {
   assert.equal(await evaluate(`Boolean(${query(overlay)})`), false);
   assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.mistUnlocked"), 'false');
   for (const name of ['traveler', 'vietverse']) {
-    await until(`performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/game/models/${name}.glb') && entry.decodedBodySize > 0)`);
+    await until(`performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/game/models/${name}.glb' && entry.decodedBodySize > 0)`);
   }
   await click('.harbor-emotes button');
   await until("document.querySelectorAll('.harbor-bubble').length === 2");

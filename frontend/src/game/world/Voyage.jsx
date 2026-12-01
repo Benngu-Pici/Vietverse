@@ -1095,6 +1095,12 @@ export default function Voyage({
         hr.legL.rotation.x = T.MathUtils.lerp(hr.legL.rotation.x, strideSin * 0.62, 1 - Math.exp(-dt * 16));
         hr.legR.rotation.x = T.MathUtils.lerp(hr.legR.rotation.x, -strideSin * 0.62, 1 - Math.exp(-dt * 16));
       }
+      if (hr.panelFront && hr.panelBack) {
+        const { x: left } = hr.legL.rotation;
+        const { x: right } = hr.legR.rotation;
+        hr.panelFront.rotation.x = Math.min(0, left, right) * 0.76;
+        hr.panelBack.rotation.x = Math.max(0, left, right) * 0.68 + speedNorm * 0.065;
+      }
     }
 
     if (hr.armL && hr.armR) {

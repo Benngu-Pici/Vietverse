@@ -3,6 +3,7 @@ import { Html } from '@react-three/drei';
 import * as T from 'three';
 import { SHOP_ITEM_BY_ID } from '../content/shopItems';
 import { DragonNeckwear, DragonScarfTail, ShopHat, ShopLantern } from './ShopAccessories';
+import { defaultLook } from './appearance';
 
 function Part({ kind = 'orb', color, at = [0, 0, 0], size = [1, 1, 1], tilt = [0, 0, 0], rough = 0.78, metal = 0.04, flat = false, emissive, emissiveIntensity = 0 }) {
   return (
@@ -23,8 +24,9 @@ function Part({ kind = 'orb', color, at = [0, 0, 0], size = [1, 1, 1], tilt = [0
   );
 }
 
-export function Explorer({ rig, equipment, bubble }) {
-  const coat = SHOP_ITEM_BY_ID[equipment?.coat]?.color;
+export function Explorer({ rig, equipment, bubble, look = defaultLook, preview = false }) {
+  const coat = SHOP_ITEM_BY_ID[equipment?.coat]?.color || look.coat || defaultLook.coat;
+  const female = look.form === 'nu';
   const bind = (key) => (el) => {
     if (rig?.current) rig.current[key] = el;
   };
@@ -39,7 +41,7 @@ export function Explorer({ rig, equipment, bubble }) {
           position={[side * 0.145, 0.58, 0]}
         >
           {/* Indigo/charcoal pleated trousers */}
-          <Part kind="tube" color="#343c44" at={[0, -0.22, 0]} size={[0.23, 0.46, 0.25]} rough={0.86} />
+          <Part kind="tube" color={female ? '#f5ead8' : '#343c44'} at={[0, -0.22, 0]} size={[0.28, 0.46, 0.25]} rough={0.86} />
           {/* Warm chestnut boots */}
           <Part color="#5b4134" at={[0, -0.49, 0.055]} size={[0.25, 0.19, 0.37]} rough={0.76} />
           <Part color="#473126" at={[0, -0.55, 0.055]} size={[0.26, 0.06, 0.38]} rough={0.85} />
@@ -48,22 +50,13 @@ export function Explorer({ rig, equipment, bubble }) {
 
       {/* Upper Body & Articulated Torso */}
       <group ref={bind('torso')} position={[0, 0.58, 0]}>
-        {/* Lacquer-red traditional tunic (Áo Ngũ Thân stylized) */}
-        <Part kind="tube" color={coat || '#963432'} at={[0, 0.34, 0]} size={[0.66, 0.74, 0.52]} rough={0.8} />
-        {/* Lower flared tunic hem */}
-        <Part kind="tube" color={coat || '#842a28'} at={[0, 0.04, 0]} size={[0.74, 0.22, 0.58]} rough={0.82} />
-        {/* Matte bronze-gold waist sash + tiny lacquer pouch */}
-        <Part kind="tube" color="#b79659" at={[0, 0.24, 0]} size={[0.69, 0.1, 0.55]} rough={0.62} metal={0.14} />
-        <Part kind="box" color="#6c4934" at={[0.31, 0.18, 0.11]} size={[0.14, 0.18, 0.14]} tilt={[0, 0.2, -0.1]} rough={0.8} />
-
-        {/* Warm ivory woven neckerchief collar */}
-        <Part kind="tube" color="#ead7ad" at={[0, 0.66, 0.01]} size={[0.56, 0.14, 0.47]} rough={0.85} />
-
-        {/* Flowing scarf tail (secondary wind/run physics) */}
-        <group ref={bind('scarfTail')} position={[0.17, 0.62, -0.22]}>
-          <Part kind="box" color="#e4ca94" at={[0, -0.18, -0.04]} size={[0.14, 0.38, 0.055]} tilt={[0.22, 0.08, -0.14]} rough={0.85} />
-          <Part kind="box" color="#8e191b" at={[0, -0.37, -0.08]} size={[0.13, 0.07, 0.058]} tilt={[0.25, 0.08, -0.14]} rough={0.8} />
-        </group>
+        <Part kind="tube" color={coat} at={[0, 0.31, 0]} size={[0.63, 0.64, 0.43]} />
+        <Part kind="tube" color={coat} at={[0, 0.66, 0]} size={[0.32, 0.09, 0.29]} />
+        {[-1, 1].map((side) => (
+          <group key={side} ref={bind(side > 0 ? 'panelFront' : 'panelBack')} position={[0, 0, side * 0.16]}>
+            <Part kind="box" color={coat} at={[0, -0.21, side * 0.072]} size={[0.54, 0.44, 0.052]} tilt={[-side * 0.29, 0, 0]} />
+          </group>
+        ))}
 
         {/* Handheld / Hip Brass Paper Lantern (swings with stride & glows warmly at dusk/night) */}
         <group ref={bind('lanternPivot')} position={[-0.38, 0.28, 0.12]}>
@@ -95,7 +88,7 @@ export function Explorer({ rig, equipment, bubble }) {
               </mesh>
             </>
           )}
-          <pointLight ref={bind('lanternLight')} position={[0, -0.18, 0.1]} color="#f6b365" distance={9.5} decay={2} intensity={0} />
+          {!preview && <pointLight ref={bind('lanternLight')} position={[0, -0.18, 0.1]} color="#f6b365" distance={9.5} decay={2} intensity={0} />}
         </group>
 
         {/* Left & Right Articulated Arms */}
@@ -106,9 +99,7 @@ export function Explorer({ rig, equipment, bubble }) {
             position={[side * 0.35, 0.56, 0]}
           >
             {/* Sleeved upper arm */}
-            <Part kind="tube" color={coat || '#913633'} at={[side * 0.03, -0.17, 0]} size={[0.19, 0.38, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
-            {/* Cuff trim */}
-            <Part kind="tube" color="#e4ca94" at={[side * 0.05, -0.34, 0.01]} size={[0.195, 0.06, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
+            <Part kind="tube" color={coat} at={[side * 0.03, -0.17, 0]} size={[0.19, 0.38, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
             {/* Expressive little hand */}
             <Part color="#e4b28a" at={[side * 0.06, -0.42, 0.025]} size={[0.16, 0.17, 0.16]} rough={0.72} />
           </group>
@@ -119,9 +110,12 @@ export function Explorer({ rig, equipment, bubble }) {
           {/* Warm skin head */}
           <Part color="#e4b28a" at={[0, 0.2, 0]} size={[0.64, 0.61, 0.6]} rough={0.72} />
           {/* Sculpted dark hair bob peeking beneath the conical hat */}
-          <Part color="#2d2629" at={[0, 0.27, -0.06]} size={[0.68, 0.5, 0.62]} rough={0.84} />
+          <Part color="#2d2629" at={[0, 0.29, -0.046]} size={[0.69, 0.52, 0.665]} rough={0.84} />
           <Part color="#2d2629" at={[-0.25, 0.12, -0.02]} size={[0.18, 0.28, 0.28]} rough={0.84} />
           <Part color="#2d2629" at={[0.25, 0.12, -0.02]} size={[0.18, 0.28, 0.28]} rough={0.84} />
+          {female && [-1, 1].map((side) => (
+            <Part key={side} color="#392a30" at={[side * 0.28, -0.095, 0.10]} size={[0.13, 0.38, 0.15]} tilt={[0.15, 0, -side * 0.12]} />
+          ))}
 
           {/* Soft rosy cheeks */}
           {[-1, 1].map((side) => (
@@ -147,7 +141,10 @@ export function Explorer({ rig, equipment, bubble }) {
 
           {/* Woven Vietnamese Conical Hat (Nón Lá) with secondary bounce */}
           {equipment?.hat && <ShopHat />}
-          <group ref={bind('hat')} position={[0, 0.44, -0.03]} rotation={[0.08, 0, -0.04]} visible={!equipment?.hat}>
+          {!equipment?.hat && look.hat === 'khan' && (
+            <Part kind="tube" color={coat} at={[0, 0.44, -0.025]} size={[0.73, 0.21, 0.63]} />
+          )}
+          <group ref={bind('hat')} position={[0, 0.44, -0.03]} rotation={[0.08, 0, -0.04]} visible={!equipment?.hat && look.hat === 'non'}>
             {/* Under-brim shadow weave */}
             <Part kind="cone" color="#c29e63" at={[0, 0.1, 0]} size={[1.48, 0.48, 1.48]} rough={0.88} flat />
             {/* Main sunlit palm-leaf cone */}

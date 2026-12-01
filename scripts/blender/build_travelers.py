@@ -101,38 +101,59 @@ def stroke(j,points,radii,color,n=7):
     bands(j,rings,color,smooth=True)
 
 
+def ao_dai(torso, female, color):
+    # Side openings start at the hip. Front and back panels have separate
+    # pivots so they can follow the stride and drape across the lap when seated.
+    width = 1.0 if female else 1.09
+    waist = .263 if female else .288
+    loft(torso, (0,0,0), [(-.025,.313*width,.222,0),(.13,waist,.199,0),
+        (.39,.282*width,.211,0),(.54,.296*width,.199,0),(.635,.159,.147,0)], color, 18, 'silk')
+    for side, name in [(1,'panelFront'),(-1,'panelBack')]:
+        panel = joint(name, (0,0,side*.169), torso)
+        hem = -.41 if female else -.37
+        loft(panel, (0,0,0), [(hem,.274*width,.025,side*.141),
+            (hem+.046,.303*width,.033,side*.133),(-.24,.309*width,.038,side*.095),
+            (-.095,.302*width,.044,side*.046),(.024,.286*width,.057,-side*.016)],
+            color, 16, 'silk')
+    # Same-fabric stand collar.
+    loft(torso, (0,.61,0), [(0,.169,.149,0),(.085,.160,.143,0)], color, 18, 'silk')
+
+
+def hair_cap(head, female):
+    # Follow the full scalp with a higher hairline over the forehead and a
+    # lower edge at the temples and nape. Keep the braids on their own sockets.
+    rings = []
+    count = 24
+    width = .354 if female else .373
+    hairline_base = -.37 if female else -.15
+    for row in range(8):
+        ring = []
+        for col in range(count):
+            angle = TAU * col / count
+            front = max(0, math.sin(angle))
+            hairline = hairline_base + (.56 - hairline_base) * front**2
+            latitude = hairline + (1.55 - hairline) * row / 7
+            ring.append((width*math.cos(latitude)*math.cos(angle),
+                .17+.354*math.sin(latitude), .346*math.cos(latitude)*math.sin(angle)))
+        rings.append(ring)
+    bands(head, rings, '352a2c', smooth=True)
+
+
 def figure(female=False):
     hips=joint('hips')
     torso=joint('torso',(0,.58,0),hips)
     coat='ffffff'
-    if female:
-        # Two long panels with a contrasting lining and a fitted high collar.
-        loft(torso,(0,0,0),[(-.09,.324,.225,0),(.13,.268,.21,0),(.36,.271,.208,0),(.5,.298,.215,0),(.58,.251,.18,0),(.64,.15,.145,0)],coat,18,'silk')
-        for front in (-1,1):
-            loft(torso,(0,0,0),[(-.36,.302,.055,front*.19),(-.30,.339,.069,front*.184),(-.12,.327,.084,front*.157),(.075,.295,.104,front*.114)],coat,18,'silk')
-        for i in range(3):
-            x=.185+.027*i
-            oval(torso,(x,-.25+.06*i,.226-.01*i),(.052,.071,.035),'dfb780',9)
-    else:
-        loft(torso,(0,0,0),[(-.16,.358,.249,0),(-.12,.368,.258,0),(.15,.285,.223,0),(.47,.329,.234,0),(.57,.298,.19,0),(.63,.17,.155,0)],coat,18,'silk')
-    loft(torso,(0,.24,0),[(0,.30,.234,0),(.061,.302,.239,0)],'a78048',18)
-    stroke(torso,[(.01,.61,.15),(.11,.53,.187),(.23,.47,.17),(.235,.27,.15)],[.012,.013,.012,.009],'efd4a1')
-    for i in range(3):
-        oval(torso,(.235,.44-.065*i,.176),(.038,.034,.036),'dfbf81',8)
-    loft(torso,(0,.59,0),[(0,.211,.18,0),(.105,.181,.16,0)],'f0d9aa')
-    scarf=joint('scarfTail',(.13,.61,-.17),torso)
-    stroke(scarf,[(0,0,0),(.035,-.10,-.075),(.088,-.25,-.11),(.065,-.38,-.16)],[.063,.068,.054,.009],'e8cf9a')
+    ao_dai(torso, female, coat)
     for s,side in [(-1,'L'),(1,'R')]:
         leg=joint('leg'+side,(s*.152,.58,0),hips)
-        loft(leg,(0,0,0),[(-.47,.09,.116,0),(-.39,.118,.12,0),(-.14,.139,.142,0),(.05,.111,.11,0)],'e9d7bb' if female else '34404a')
+        loft(leg,(0,0,0),[(-.47,.142,.125,0),(-.39,.144,.132,0),(-.14,.139,.139,0),(.05,.123,.114,0)],'f5ead8' if female else '30343c')
         oval(leg,(0,-.485,.055),(.245,.188,.361),'5c3f36')
         arm=joint('arm'+side,(s*(.278 if female else .30),.54,0),torso)
         loft(arm,(0,0,0),[(-.35,.095,.103,0),(-.32,.119,.121,0),(-.13,.128,.131,0),(.055,.097,.10,0)],coat,12,'silk')
-        loft(arm,(0,-.33,0),[(-.022,.116,.12,0),(.021,.117,.122,0)],'d4ac69')
         oval(arm,(0,-.382,.021),(.165,.18,.157),'e8b390')
     head=joint('head',(0,.74,.02),torso)
     oval(head,(0,.17,0),(.661 if female else .704,.656,.654),'f0be96',18)
-    oval(head,(0,.265,-.052),(.733,.53,.636),'352a2c',16)
+    hair_cap(head, female)
     for s in [-1,1]:
         oval(head,(s*.19,.13,.256),(.13,.057,.049),'dc9787',10)
         stroke(head,[(s*.302,.30,.05),(s*.313,.22,.135),(s*.29,.12,.14)],[.064,.064,.017],'392d30')
@@ -239,7 +260,10 @@ def build(name, designer):
     objects=[o for o in bpy.context.scene.objects if o.name.startswith(prefix)]
     for ob in bpy.context.selected_objects:ob.select_set(False)
     for ob in objects:ob.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'.glb')),export_format='GLB',use_selection=True,export_extras=True,export_animations=False)
+    result = bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'.glb')), export_format='GLB',
+        use_selection=True, use_active_scene=True, export_extras=True, export_animations=False)
+    if result != {'FINISHED'}:
+        raise RuntimeError(f'GLB export failed for {name}: {result}')
     print(name, len(objects), sum(len(o.data.polygons) for o in objects if o.type=='MESH'), (OUT/(name+'.glb')).stat().st_size)
 
 

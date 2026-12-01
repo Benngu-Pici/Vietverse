@@ -8,7 +8,7 @@ import './Wardrobe.css';
 export default function Wardrobe({ look, onSave }) {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(() => normalizeLook(look));
-  const [turn, setTurn] = useState(.14);
+  const [turn, setTurn] = useState(.54);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const saved = normalizeLook(look);
@@ -51,8 +51,8 @@ export default function Wardrobe({ look, onSave }) {
     <div className="wardrobe-settings">
       <h2>Tủ đồ Bến Vạn Sắc</h2>
       <fieldset disabled={saving}><legend>Nhân vật</legend><div className="wardrobe-choices">
-        {[['nam','Nam','Áo ngũ thân'],['nu','Nữ','Áo dài hai tà']].map(([id,title,detail]) =>
-          <button type="button" key={id} aria-pressed={draft.form===id} onClick={() => choose('form',id)}><strong>{title}</strong><small>{detail}</small></button>)}
+        {[['nam','Nam'],['nu','Nữ']].map(([id,title]) =>
+          <button type="button" key={id} aria-pressed={draft.form===id} onClick={() => choose('form',id)}><strong>{title}</strong><small>Áo dài truyền thống</small></button>)}
       </div></fieldset>
       <fieldset disabled={saving}><legend>Màu áo</legend><div className="wardrobe-choices">
         {coats.map(([color,label]) => <button type="button" key={color} aria-pressed={draft.coat===color} onClick={() => choose('coat',color)}><i style={{backgroundColor:color}}/>{label}</button>)}

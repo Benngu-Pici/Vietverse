@@ -16,7 +16,7 @@ class ModelBoundary extends Component {
 
 function ImportedActor({ name, rig, look = defaultLook, equipment, light = true }) {
   const invalidate = useThree(state => state.invalidate);
-  const { scene } = useGLTF('/game/models/' + name + '.glb');
+  const { scene } = useGLTF(`/game/models/${name}.glb${name === 'vietverse' ? '' : '?v=ao-dai'}`);
   const actor = useMemo(() => {
     const root = scene.clone(true);
     const joints = {}, owned = new Map();
@@ -84,7 +84,7 @@ function ImportedActor({ name, rig, look = defaultLook, equipment, light = true 
 }
 
 export function Explorer({ rig, look, equipment, bubble, preview = false }) {
-  const fallback = <PrototypeHero rig={rig} equipment={equipment} />;
+  const fallback = <PrototypeHero rig={rig} look={look} equipment={equipment} preview={preview} />;
   return <><ModelBoundary fallback={fallback}><Suspense fallback={preview ? fallback : null}>
     <ImportedActor name={look?.form === 'nu' ? 'traveler-female' : 'traveler'} rig={rig} look={look} equipment={equipment} light={!preview}/>
   </Suspense></ModelBoundary>
