@@ -1,5 +1,35 @@
 import { provinceData } from '../../utils/provinces';
 import VV from '../../utils/vvLearn';
+import { CARD_CATALOG } from './cardCatalog';
+
+const SEAL_SOURCES = {
+  the1: 'Gõ đúng nhịp Trống Đồng Cộng Hưởng ở Làng Bến.',
+  the2: 'Mở Đại Rương Di Sản ở Làng Bến.',
+  the3: 'Thắp ba Trụ Đèn Đá Bắc ở Đồi Trúc.',
+  the4: 'Soi Đèn Lồng vào khóa Rương Mặt Nạ Hát Bội ở Hải Đăng Đông.',
+  the5: 'Hoàn thành Đua Thuyền Hoa Đăng hoặc theo Đom Đóm Dẫn Đường ở Chợ Nổi.',
+  the6: 'Mở Đại Rương Di Sản ở Đồi Trúc.',
+  the7: 'Thỉnh ấn tại Miếu Cổ Rồng Lạc Hồng sau khi sương tan.',
+};
+
+export const HERITAGE_SEALS = CARD_CATALOG.filter(({ seal }) => seal >= 1 && seal <= 7)
+  .sort((a, b) => a.seal - b.seal)
+  .map((card) => ({ ...card, source: SEAL_SOURCES[card.id] }));
+export const MIST_SHRINE_SEAL = 'the7';
+export const MIST_SEALS_REQUIRED = 4;
+
+export function countHeritageSeals(seals) {
+  return HERITAGE_SEALS.filter(({ id }) => seals?.[id] === true).length;
+}
+
+export function canAccessMistIsland(progress) {
+  return progress.lighthouseLit === true && countHeritageSeals(progress.placedSeals) >= MIST_SEALS_REQUIRED;
+}
+
+export function mistProgressText(progress) {
+  const placed = Math.min(countHeritageSeals(progress.placedSeals), MIST_SEALS_REQUIRED);
+  return `Hải Đăng Đông ${progress.lighthouseLit === true ? 'đã sáng' : 'chưa sáng'} + ${placed}/${MIST_SEALS_REQUIRED} Mảnh Ấn đã đặt`;
+}
 
 export const PRESS_STATION = {
   id: 'press',

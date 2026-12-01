@@ -1,124 +1,452 @@
-// Browser regression check for the production preview, using a dedicated Chrome CDP session.
-import assert from 'node:assert/strict';
-import {writeFile} from 'node:fs/promises';
-import {PerspectiveCamera,Vector3} from '../frontend/node_modules/three/build/three.module.js';
-import {SPAWN,CAMERA_ANGLE,surface,SKIFF_START} from '../frontend/src/game/world/ground.js';
-const base=process.argv[2] || 'http://127.0.0.1:5195';
-const cdp='http://127.0.0.1:'+(process.argv[3] || 9338);
-const tab=await (await fetch(cdp+'/json/new?about:blank',{method:'PUT'})).json();
-const ws=new WebSocket(tab.webSocketDebuggerUrl);
-await new Promise(resolve=>ws.onopen=resolve);
-const pending=new Map(),errors=[];let seq=0;
-ws.onmessage=({data})=>{const m=JSON.parse(data);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
-  if(m.method==='Runtime.consoleAPICalled' && m.params.type==='error' && m.params.args.some(a=>/Shader Error|VALIDATE_STATUS/.test(a.value))) errors.push('Water shader failed to compile');
-  if(pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}};
-async function send(method,params={}){const msg=await new Promise(r=>{pending.set(++seq,r);ws.send(JSON.stringify({id:seq,method,params}));});if(msg.error)throw Error(msg.error.message);return msg.result;}
-async function ev(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
-const pause=ms=>new Promise(r=>setTimeout(r,ms));
-async function until(expr){for(let i=0;i<100;i++){if(await ev('Boolean('+expr+')'))return;await pause(150);}throw Error('Timed out: '+expr+' '+await ev('document.body.innerText.slice(0,400)'));}
-async function start(){await send('Page.navigate',{url:base+'/game3d'});await until("document.querySelector('.harbor-heading span') && window.liveGL?.()===1");await pause(800);}
-const region="document.querySelector('.harbor-heading span')?.textContent";
-async function key(type,code){await send('Input.dispatchKeyEvent',{type,code,key:code.slice(-1).toLowerCase()});}
-async function clickAt(x,y){
-  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',buttons:1,clickCount:1,x,y});
-  await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x,y});
-}
-async function clickGround(from,x,z,height=surface(x,z)){
-  const at=new Vector3(from.x,(from.height ?? surface(from.x,from.z))+.78,from.z);
-  const cam=new PerspectiveCamera(32,960/650,.15,120),pitch=49*Math.PI/180;
-  cam.position.copy(at).add(new Vector3(Math.sin(CAMERA_ANGLE)*Math.cos(pitch),Math.sin(pitch),Math.cos(CAMERA_ANGLE)*Math.cos(pitch)).multiplyScalar(20.5));
-  cam.lookAt(at);cam.updateMatrixWorld();
-  const point=new Vector3(x,height,z).project(cam);
-  assert.ok(Math.abs(point.x)<1 && Math.abs(point.y)<1,'destination on screen');
-  await clickAt((point.x+1)*480,(1-point.y)*325);
-}
-async function clickControl(selector){
-  const [x,y]=await ev(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
-  await clickAt(x,y);
-}
-try{
-  await send('Page.enable');await send('Runtime.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const contexts=new Set(),original=HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext=function(...a){const gl=original.apply(this,a);if(gl && a[0]==='webgl2')contexts.add(gl);return gl;};
-    window.liveGL=()=>Array.from(contexts).filter(gl=>!gl.isContextLost()).length;
-    const sessions=[];window.AudioContext=class extends AudioContext {constructor(...a){super(...a);sessions.push(this);}};
-    window.activeAudio=()=>sessions.filter(c=>c.state!=='closed').length;
-    window.runningAudio=()=>sessions.some(c=>c.state==='running');
-  `});
-  await send('Emulation.setDeviceMetricsOverride',{width:960,height:650,deviceScaleFactor:1,mobile:false});
-  await start();
-  for(const name of ['traveler','vietverse']){
-    await until("performance.getEntriesByType('resource').some(e=>e.name.endsWith('/game/models/"+name+".glb') && e.decodedBodySize>0)");
+﻿import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { PerspectiveCamera, Vector3 } from '../frontend/node_modules/three/build/three.module.js';
+import { CAMERA_ANGLE, SPAWN_V2, TELEPORT_SPOTS_V2, surface } from '../frontend/src/game/world/terrain.js';
+import { STORY_SITES_V2 } from '../frontend/src/game/world/storySites.js';
+
+// Use an isolated guest context in a dedicated Chrome CDP session and a Vite preview.
+const [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot] = process.argv.slice(2);
+const cdp = `http://127.0.0.1:${port}`;
+const { webSocketDebuggerUrl } = await (await fetch(`${cdp}/json/version`)).json();
+const socket = new WebSocket(webSocketDebuggerUrl);
+await new Promise((resolve, reject) => {
+  socket.addEventListener('open', resolve, { once: true });
+  socket.addEventListener('error', reject, { once: true });
+});
+
+const progressKey = 'vietverse.harbor.progress.v1';
+const overlay = '[data-debug-overlay]';
+const heading = '.harbor-heading span';
+const plaza = { x: 0, z: 0.75 };
+const shrine = { x: -44.8, z: 4 };
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const query = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
+const errors = [];
+const downloads = new Map();
+const pending = new Map();
+let sequence = 0;
+let sessionId;
+let browserContextId;
+let downloadDir;
+let downloadPath;
+
+socket.addEventListener('message', ({ data }) => {
+  const message = JSON.parse(data);
+  if (message.id) {
+    pending.get(message.id)?.(message);
+    pending.delete(message.id);
+    return;
   }
-  await ev("document.querySelector('.harbor-emotes button').click()");
-  await until("document.querySelectorAll('.harbor-bubble').length===2");
-  for(let i=0;i<2;i++){await ev("document.querySelector('.harbor-mood-btn').click()");await pause(300);}
-  await until("document.querySelector('.harbor-mood-btn').innerText.includes('Đêm đèn lồng')");
-  await pause(900);
-  await ev("document.querySelector('.harbor-mood-btn').click()");
-  await pause(2300);
-  console.log('GLB resources, companion reaction and three lighting states loaded');
-  if(process.argv[4])await writeFile(process.argv[4],Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await clickGround(SPAWN,.02,6.3);
-  await until(region+"==='Bãi cát'");console.log('Mouse reached near bank');
-  // Walk back along the bridge (camera-relative forward and right).
-  await key('keyDown','KeyW');await key('keyDown','KeyD');
-  await until(region+"==='Bờ xưởng in'");await key('keyUp','KeyW');await key('keyUp','KeyD');console.log('WASD crossed bridge');
-  for(let i=0;i<4;i++){
-    await ev("document.querySelector('.harbor-home[href=\"/\"]').click()");await until("!document.querySelector('.harbor-game') && liveGL()===0 && activeAudio()===0");
-    await ev("history.back()");await until("document.querySelector('.harbor-game canvas') && liveGL()===1");
-    await until(region+"==='Cầu tre'");
+  const { method, params } = message;
+  if (method === 'Browser.downloadWillBegin') {
+    downloads.set(params.guid, params);
+  } else if (method === 'Browser.downloadProgress') {
+    downloads.set(params.guid, { ...downloads.get(params.guid), ...params });
+  } else if (method === 'Runtime.exceptionThrown') {
+    errors.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+  } else {
+    const error = method === 'Runtime.consoleAPICalled' && ['warning', 'error'].includes(params.type)
+      ? params.args.map((arg) => arg.value ?? arg.description ?? '').join(' ')
+      : method === 'Log.entryAdded' && ['warning', 'error'].includes(params.entry.level)
+        ? params.entry.text
+        : '';
+    if (/WebGL|THREE\.|shader|VALIDATE_STATUS|AudioContext|Web Audio/i.test(error)
+      && !/^THREE\.WebGLRenderer: Context Lost\.?$/i.test(error)) {
+      errors.push(error);
+    }
   }
-  console.log('Four SPA exit/re-entry cycles: 0 active WebGL contexts on exit, 1 on entry');
-  await pause(750);
-  if(await ev("document.querySelector('.harbor-sound').getAttribute('aria-pressed')==='true'")) await clickControl('.harbor-sound');
-  await clickControl('.harbor-sound');await until("runningAudio()");
-  await clickGround(SPAWN,5.1,-2.59);
-  await until(region+"==='Bãi lội'");await until("document.querySelector('.harbor-skiff button')?.textContent.includes('Lên thuyền')");
-  await key('keyDown','KeyE');await key('keyUp','KeyE');
-  await until(region+"==='Trên thuyền'");await pause(900);
-  await clickGround({...SKIFF_START,height:.35},7.2,0,0);
-  await until("document.querySelector('.harbor-skiff span')");
-  await pause(1600);
-  await clickGround({x:7.2,z:0,height:.35},8.5,-1.75,0);
+});
+
+async function send(method, params = {}, inTab = true) {
+  const id = ++sequence;
+  const response = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error(`CDP timed out: ${method}`));
+    }, 30_000);
+    pending.set(id, (message) => {
+      clearTimeout(timeout);
+      resolve(message);
+    });
+    socket.send(JSON.stringify({ id, method, params, ...(inTab ? { sessionId } : {}) }));
+  });
+  if (response.error) throw Error(`${method}: ${response.error.message}`);
+  return response.result;
+}
+
+async function evaluate(expression) {
+  const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (result.exceptionDetails) {
+    throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+  }
+  return result.result.value;
+}
+
+async function until(expression) {
+  const deadline = Date.now() + 25_000;
+  while (Date.now() < deadline) {
+    try {
+      if (await evaluate(`Boolean(${expression})`)) return;
+    } catch (error) {
+      if (!/execution context|Cannot find context|Inspected target navigated/i.test(error.message)) throw error;
+    }
+    await pause(160);
+  }
+  throw Error(`Timed out: ${expression}\n${await evaluate('document.body?.innerText.slice(0, 650)')}`);
+}
+
+async function navigate(path) {
+  const url = new URL(path, base).href;
+  const [current, previousDocument] = await evaluate('[location.href, window.playtestDocumentId]');
+  if (current === url) await send('Page.reload');
+  else await send('Page.navigate', { url });
+  await until(`location.href === ${JSON.stringify(url)} && window.playtestDocumentId
+    && window.playtestDocumentId !== ${JSON.stringify(previousDocument)}`);
+}
+
+async function start(search = '') {
+  await navigate(`/game3d${search}`);
+  await until(`${query(heading)} && window.liveGL?.() === 1`);
+  if (search) await until(`Number(${query(overlay)}?.dataset.calls) > 0`);
+}
+
+async function click(selector) {
+  await until(query(selector));
+  await evaluate(`${query(selector)}.click()`);
+}
+
+async function pointerClick(x, y) {
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', buttons: 1, clickCount: 1, x, y });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, x, y });
+}
+
+async function clickControl(selector) {
+  await until(query(selector));
+  const [x, y] = await evaluate(`(() => {
+    const element = ${query(selector)};
+    element.scrollIntoView({block:'nearest'});
+    const rect = element.getBoundingClientRect();
+    return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+  })()`);
+  await pointerClick(x, y);
+}
+
+async function key(type, code, value = code.slice(-1).toLowerCase()) {
+  await send('Input.dispatchKeyEvent', { type, code, key: value });
+}
+
+async function tap(code, value) {
+  await key('keyDown', code, value);
+  await key('keyUp', code, value);
+}
+
+async function closeWithEscape() {
+  await tap('Escape', 'Escape');
+  await until("!document.querySelector('dialog[open], .vv-modal-backdrop')");
+}
+
+async function stats() {
+  const values = await evaluate(`Object.fromEntries(
+    ['calls','fps','avgFps','triangles','x','y','z'].map(key => [key, Number(${query(overlay)}.dataset[key])])
+  )`);
+  assert.ok(values.fps > 0 && values.calls > 0 && values.triangles > 0, JSON.stringify(values));
+  return values;
+}
+
+async function at({ x, z }, tolerance = 0.85) {
+  await until(`Math.hypot(Number(${query(overlay)}?.dataset.x) - (${x}), Number(${query(overlay)}?.dataset.z) - (${z})) < ${tolerance}`);
+}
+
+async function teleport(id) {
+  await click(`[data-tp="${id}"]`);
+  await at(TELEPORT_SPOTS_V2.find((spot) => spot.id === id), 0.15);
+}
+
+async function clickGround(from, to) {
+  const [left, top, width, height] = await evaluate(`(() => {
+    const {left,top,width,height} = document.querySelector('.harbor-game canvas').getBoundingClientRect();
+    return [left,top,width,height];
+  })()`);
+  const pitch = 49 * Math.PI / 180;
+  const focus = new Vector3(from.x, (from.y ?? surface(from.x, from.z)) + 0.78, from.z);
+  const camera = new PerspectiveCamera(32, width / height, 0.15, 120);
+  camera.position.copy(focus).addScaledVector(new Vector3(
+    Math.sin(CAMERA_ANGLE) * Math.cos(pitch), Math.sin(pitch), Math.cos(CAMERA_ANGLE) * Math.cos(pitch),
+  ), width < height ? 18.5 : 20.5);
+  camera.lookAt(focus);
+  camera.updateMatrixWorld();
+  const point = new Vector3(to.x, to.y ?? surface(to.x, to.z), to.z).project(camera);
+  assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1, 'Ground target must be on screen');
+  await pointerClick(left + (point.x + 1) * width / 2, top + (1 - point.y) * height / 2);
+}
+
+async function verifyRubbings() {
+  for (const [index, id] of ['doi-truc', 'hai-dang', 'cho-noi'].entries()) {
+    const spot = TELEPORT_SPOTS_V2.find((entry) => entry.id === id);
+    const site = STORY_SITES_V2[index];
+    const near = { x: site.x, z: site.z + (index === 0 ? 1.1 : -1.1) };
+    await teleport(id);
+    await clickGround(spot, near);
+    await until(`JSON.parse(localStorage.getItem(${JSON.stringify(progressKey)}))?.rubbings?.${site.id}`);
+  }
+  await click('.harbor-mood-btn');
+  await until("!document.querySelector('.harbor-ink')");
+}
+
+async function verifySkiff() {
+  const market = TELEPORT_SPOTS_V2.find(({ id }) => id === 'cho-noi');
+  await teleport(market.id);
+  await clickGround(market, { x: 5.6, z: 32.45 });
+  await until("document.querySelector('.harbor-skiff button')?.textContent.includes('Lên thuyền')");
+  await tap('KeyE');
+  await until(`${query(heading)}.textContent.startsWith('Trên thuyền')`);
+  await until("document.querySelector('.harbor-interact')?.textContent.includes('Thả phao câu cá')");
+  await tap('KeyF');
+  await until("document.querySelector('.harbor-fishing-track')");
+  await click('.harbor-fishing-hud button:last-child');
+  await until("!document.querySelector('.harbor-fishing-track')");
+  await pause(800);
+  const dock = { x: 12.4, z: 33.2, y: 0 };
+  await clickGround(await stats(), dock);
+  await at(dock, 0.6);
+  await until("document.querySelector('.harbor-race-panel')?.textContent.includes('Dừng đua')");
+  await click('.harbor-race-panel button');
   await until("document.querySelector('.harbor-skiff button')?.textContent.includes('Lên bờ')");
-  await clickControl('.harbor-skiff button');await until(region+"==='Bờ xưởng in'");
-  console.log('Shallows, boarding with E, mouse rowing and docking verified');
-  await ev("document.querySelector('.harbor-home[href=\"/\"]').click()");await until("liveGL()===0 && activeAudio()===0");
-  await ev("history.back()");await until("document.querySelector('.harbor-sound')?.getAttribute('aria-pressed')==='true' && liveGL()===1");
-  await clickControl('.harbor-mood-btn');await clickControl('.harbor-mood-btn');await until("runningAudio()");
-  assert.equal(await ev("document.querySelector('.harbor-ink strong').innerText"),'Đèn Lồng Ký Ức');
-  await clickGround(SPAWN,-4.0,-4.65);
-  await until("document.querySelector('.harbor-ink')?.textContent.includes('An Nhiên')");
-  if(process.argv[5]){
-    await pause(1200);
-    await writeFile(process.argv[5],Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  await tap('KeyE');
+  await until(`!${query(heading)}.textContent.startsWith('Trên thuyền')`);
+}
+
+async function measure(label) {
+  const samples = [];
+  for (const spot of TELEPORT_SPOTS_V2) {
+    await teleport(spot.id);
+    let peak = 0;
+    let sample;
+    for (let i = 0; i < 4; i++) {
+      await pause(450);
+      sample = await stats();
+      peak = Math.max(peak, sample.calls);
+    }
+    assert.ok(peak < 90, `${label} · ${spot.id} · ${peak}/90 draw calls`);
+    samples.push({ region: spot.id, ...sample, peakCalls: peak });
   }
-  await clickControl('.harbor-mood-btn');await until("!document.querySelector('.harbor-ink')");
-  await start();await pause(900);
-  await clickGround(SPAWN,0.02,6.3);await until(region+"==='Bãi cát'");await pause(1200);
-  await clickGround({x:0.02,z:6.3},5.0,6.55);await until(region+".includes('Hải An')");await pause(1700);
-  await clickControl('.harbor-mood-btn');await clickControl('.harbor-mood-btn');
-  await until("document.querySelector('.harbor-ink')?.textContent.includes('Hải An')");
-  await clickGround({x:5.0,z:6.55},8.4,8.05);
-  await until("document.querySelector('.harbor-ink')?.textContent.includes('Minh Khang')");
-  await clickControl('.harbor-sound');await until("activeAudio()===0");
-  console.log('All three lamp rubbings, daylight hide, sound preference and audio cleanup verified');
+  console.log(label);
+  console.table(samples);
+}
+
+async function stageFixture(lighthouseLit, placed) {
+  const earned = Object.fromEntries(['the1', 'the2', 'the3', 'the4', 'the5', 'the6'].map((id) => [id, true]));
+  const fixture = {
+    lighthouseLit,
+    heritageSeals: earned,
+    placedSeals: Object.fromEntries(Object.keys(earned).slice(0, placed).map((id) => [id, true])),
+    treasuresFound: { 'village-sand': true },
+    bestRaceSec: 19.25,
+    fishingHauls: { test: { 'ca-bong-tuong': 1 } },
+  };
+  await evaluate(`localStorage.setItem(${JSON.stringify(progressKey)}, ${JSON.stringify(JSON.stringify(fixture))})`);
+  await start('?debug&tp=lang');
+}
+
+async function pngDownload() {
+  const modal = 'dialog[aria-labelledby="passport-title"]';
+  await click('.harbor-passport-trigger');
+  await until(`${query(modal + ' canvas')}?.width === 1080 && ${query(modal + ' canvas')}?.height === 1350`);
+  assert.deepEqual(await evaluate(`Array.from(${query(modal)}.querySelectorAll('nav a'), a => a.getAttribute('href'))`), ['/explore', '/ar', '/profile']);
+  assert.deepEqual(await evaluate(`Array.from(${query(modal)}.querySelectorAll('dd'), dd => dd.textContent)`),
+    ['1/15', '7/7', '1/8', '19.25 giây']);
+  await clickControl(`${modal} .vv-btn-primary:not(:disabled)`);
+  const deadline = Date.now() + 15_000;
+  let complete;
+  while (!complete && Date.now() < deadline) {
+    complete = Array.from(downloads.values()).find((entry) => entry.state === 'completed');
+    if (!complete) await pause(150);
+  }
+  assert.ok(complete, 'Passport download completed');
+  downloadPath = complete.filePath ?? join(downloadDir, complete.guid);
+  assert.equal(complete.suggestedFilename, 'vietverse-ho-chieu-nha-tham-hiem.png');
+  let png;
+  const fileDeadline = Date.now() + 5000;
+  while (!png) {
+    try {
+      png = await readFile(downloadPath);
+    } catch (error) {
+      if (error.code !== 'ENOENT' || Date.now() >= fileDeadline) throw error;
+      await pause(150);
+    }
+  }
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1350);
+  await closeWithEscape();
+}
+
+async function screenshot(path) {
+  if (path) await writeFile(path, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+}
+
+try {
+  ({ browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true }, false));
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId }, false);
+  ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }, false));
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Log.enable');
+  downloadDir = await mkdtemp(join(tmpdir(), 'vietverse-passport-'));
+  await send('Browser.setDownloadBehavior', {
+    behavior: 'allowAndName', browserContextId, downloadPath: downloadDir, eventsEnabled: true,
+  }, false);
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.playtestDocumentId = Math.random().toString(36);
+    const contexts = new Set(), original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(...args) {
+      const context = original.apply(this,args);
+      if (context && args[0] === 'webgl2') contexts.add(context);
+      return context;
+    };
+    window.liveGL = () => [...contexts].filter(gl => !gl.isContextLost()).length;
+    const sessions = [], Audio = window.AudioContext || window.webkitAudioContext;
+    window.AudioContext = class extends Audio { constructor(...args) { super(...args); sessions.push(this); } };
+    window.activeAudio = () => sessions.filter(context => context.state !== 'closed').length;
+    window.runningAudio = () => sessions.some(context => context.state === 'running');
+  ` });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await start();
-  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});await pause(450);
-  const stick=await ev("(()=>{const r=document.querySelector('.harbor-stick').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()");
-  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});
-  await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+17,y:stick.y+24}]});
-  await until(region+"==='Bãi cát'");await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  assert.equal(await ev("document.querySelector('.harbor-stick span').style.transform"),'none');
-  console.log('Touch joystick reached sand and reset after release');
-  const gpu=await ev("(()=>{const gl=document.querySelector('canvas').getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);})()");
-  await key('keyDown','KeyS');
-  const stats=await ev(`new Promise(resolve=>{let prev=performance.now(),ms=[];function frame(t){if(t>prev)ms.push(t-prev);prev=t;if(ms.length<120)requestAnimationFrame(frame);else{ms.sort((a,b)=>a-b);resolve({median:ms[60],p95:ms[114],over33:ms.filter(v=>v>33).length});}}requestAnimationFrame(frame)})`);
-  await key('keyUp','KeyS');
-  const buffer=await ev("(()=>{const c=document.querySelector('canvas');return [c.width,c.height]})()");
-  console.log('390×844 headless movement baseline (ms)',gpu,stats,'3D buffer',buffer);
-  await send('Page.navigate',{url:base+'/minigame'});await until("document.querySelector('.exp-action') && liveGL()===1");console.log('Legacy Three.js adventure rendered');
-  assert.deepEqual(errors,[]);
-}finally{ws.close();await fetch(cdp+'/json/close/'+tab.id);}
+  assert.equal(await evaluate(`${query(heading)}.textContent`), 'Làng Bến');
+  assert.equal(await evaluate(`Boolean(${query(overlay)})`), false);
+  assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.mistUnlocked"), 'false');
+  for (const name of ['traveler', 'vietverse']) {
+    await until(`performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/game/models/${name}.glb') && entry.decodedBodySize > 0)`);
+  }
+  await click('.harbor-emotes button');
+  await until("document.querySelectorAll('.harbor-bubble').length === 2");
+  await click('.harbor-map-trigger');
+  await until("document.querySelector('.harbor-treasure-dialog[open]')");
+  await closeWithEscape();
+  await click('.harbor-journal-trigger');
+  await until("document.body.innerText.includes('Cá bống tượng')");
+  await closeWithEscape();
+  await clickControl('.harbor-sound');
+  await until('runningAudio()');
+  await tap('KeyN');
+  await tap('KeyN');
+  await until("document.querySelector('.harbor-ink strong')?.textContent === 'Đèn Lồng Ký Ức'");
+
+  for (let cycle = 0; cycle < 4; cycle++) {
+    await click('.harbor-home[href="/"]');
+    await until("!document.querySelector('.harbor-game') && liveGL() === 0 && activeAudio() === 0");
+    await evaluate('history.back()');
+    await until(`${query(heading)}?.textContent === 'Làng Bến' && liveGL() === 1`);
+    await clickControl('.harbor-mood-btn');
+    await until('runningAudio()');
+  }
+  await clickControl('.harbor-sound');
+  await until('activeAudio() === 0');
+  console.log('Route, assets, emotes, journal, night lighting and four WebGL/Audio exit cycles verified.');
+
+  await start('?debug');
+  await at(SPAWN_V2, 0.15);
+  for (const spot of TELEPORT_SPOTS_V2) {
+    await start(`?debug&tp=${spot.id}`);
+    await at(spot, 0.15);
+    const { calls } = await stats();
+    assert.ok(calls < 90, `Direct debug link · ${spot.id} · ${calls}/90 draw calls`);
+  }
+  console.log('Direct debug links verified for all five regions.');
+
+  await start('?debug&tp=lang');
+  await screenshot(dayScreenshot);
+  await measure('Locked state · day');
+  await click('.harbor-mood-btn');
+  await click('.harbor-mood-btn');
+  await until("document.querySelector('.harbor-ink')");
+  await measure('Locked state · night');
+  await verifyRubbings();
+  await teleport('lang');
+  await tap('KeyF');
+  await until(`JSON.parse(localStorage.getItem(${JSON.stringify(progressKey)}))?.treasuresFound?.['village-sand']`);
+  await verifySkiff();
+  console.log('Three night rubbings, treasure dig, boarding, casting, rowing and docking verified.');
+
+  await stageFixture(false, 4);
+  assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.mistUnlocked"), 'false', 'Four placed seals still need the lighthouse');
+  await stageFixture(true, 3);
+  assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.mistUnlocked"), 'false', 'Lighthouse still needs the fourth placed seal');
+
+  await clickGround(SPAWN_V2, plaza);
+  await at(plaza);
+  await until("document.querySelector('.harbor-interact')?.textContent.includes('Hốc Mảnh Ấn')");
+  await tap('KeyE');
+  await until("document.querySelector('.vv-heritage-status')?.textContent.includes('3/4 Mảnh Ấn')");
+  await click('[data-seal="the4"] button');
+  await until("document.querySelector('.harbor-game').dataset.mistUnlocked === 'true'");
+  assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify('.vv-heritage-list [data-placed="true"]')}).length`), 4);
+  await closeWithEscape();
+
+  await teleport('dao-suong-mu');
+  await clickGround(TELEPORT_SPOTS_V2.find(({ id }) => id === 'dao-suong-mu'), shrine);
+  await at(shrine);
+  await until("document.querySelector('.harbor-interact')?.textContent.includes('Thỉnh Mảnh Ấn Hội An')");
+  await tap('KeyE');
+  await until(`JSON.parse(localStorage.getItem(${JSON.stringify(progressKey)}))?.heritageSeals?.the7`);
+  assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.festivalActive"), 'false', 'Finding the seal does not start the festival');
+
+  await teleport('lang');
+  await clickGround(SPAWN_V2, plaza);
+  await at(plaza);
+  await tap('KeyE');
+  await click('[data-seal="the7"] button');
+  await until("document.querySelector('.harbor-game').dataset.festivalActive === 'true' && document.querySelector('.harbor-ink')");
+  await pause(1200);
+  assert.ok((await stats()).calls < 90, 'Festival burst at the plaza stays below 90 draw calls');
+  await screenshot(festivalScreenshot);
+  await measure('Festival active · night');
+  await pngDownload();
+
+  await start('?debug&tp=lang');
+  assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.festivalActive"), 'true');
+  await click('.harbor-quest-btn');
+  assert.equal(await evaluate("document.querySelectorAll('.vv-heritage-list li').length"), 7);
+  assert.equal(await evaluate(`${query('[data-seal="the7"]')}.dataset.placed`), 'true');
+  await closeWithEscape();
+
+  await key('keyDown', 'KeyD');
+  await until(`Number(${query(overlay)}.dataset.x) > 0.9`);
+  await key('keyUp', 'KeyD');
+  await teleport('lang');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  const stick = await evaluate(`(() => {
+    const rect = document.querySelector('.harbor-stick').getBoundingClientRect();
+    return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+  })()`);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [stick] });
+  await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: stick.x + 20, y: stick.y + 20 }] });
+  await until(`Math.hypot(Number(${query(overlay)}.dataset.x), Number(${query(overlay)}.dataset.z) - 3.5) > 0.8`);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  assert.equal(await evaluate("document.querySelector('.harbor-stick span').style.transform"), 'none');
+  await click('.harbor-passport-trigger');
+  await until("document.querySelector('.vv-passport-dialog[open]')");
+  assert.ok(await evaluate("document.querySelector('.vv-passport-dialog').getBoundingClientRect().width <= innerWidth"));
+  await closeWithEscape();
+  console.log('Seal persistence, festival, 1080 × 1350 PNG, keyboard and mobile controls verified.');
+
+  await navigate('/minigame');
+  await until("document.querySelector('.exp-action') && liveGL() === 1");
+  assert.deepEqual(errors, []);
+  console.log('Legacy Three.js adventure rendered. No WebGL/Audio errors or uncaught exceptions.');
+} finally {
+  try {
+    if (browserContextId) await send('Target.disposeBrowserContext', { browserContextId }, false);
+  } finally {
+    socket.close();
+    if (downloadDir) {
+      if (downloadPath) await unlink(downloadPath).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      await rmdir(downloadDir).catch(() => {});
+    }
+  }
+}

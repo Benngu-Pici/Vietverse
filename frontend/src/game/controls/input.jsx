@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 export function useHelm(callbacksRef) {
-  const ref = useRef({ keys: new Set(), stick: { x: 0, y: 0 }, path: [], jumpQueued: false });
+  const ref = useRef({ keys: new Set(), stick: { x: 0, y: 0 }, path: [], jumpQueued: false, fieldQueued: null });
 
   useEffect(() => {
     const helm = ref.current;
@@ -10,7 +10,7 @@ export function useHelm(callbacksRef) {
     function press(e) {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
 
       if (movement.includes(e.code) || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
         if (movement.includes(e.code)) {
@@ -22,7 +22,7 @@ export function useHelm(callbacksRef) {
       }
 
       if (e.code === 'Space') {
-        if (tag === 'BUTTON' || tag === 'A') return;
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
         e.preventDefault();
         if (!e.repeat) helm.jumpQueued = true;
         return;
@@ -30,6 +30,10 @@ export function useHelm(callbacksRef) {
 
       if (!e.repeat && callbacksRef?.current) {
         if (e.code === 'KeyE') helm.useQueued = true;
+        else if (e.code === 'KeyF') {
+          e.preventDefault();
+          helm.fieldQueued = performance.now() / 1000;
+        }
         else if (e.code === 'Digit1') callbacksRef.current.onEmote?.('wave');
         else if (e.code === 'Digit2') callbacksRef.current.onEmote?.('pet');
         else if (e.code === 'Digit3') callbacksRef.current.onEmote?.('cheer');
@@ -48,6 +52,7 @@ export function useHelm(callbacksRef) {
       helm.stick = { x: 0, y: 0 };
       helm.jumpQueued = false;
       helm.useQueued = false;
+      helm.fieldQueued = null;
     }
 
     window.addEventListener('keydown', press);

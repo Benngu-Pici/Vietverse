@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ATLAS_ENTRIES, CHAPTERS } from '../content/chapters';
+import { ATLAS_ENTRIES, CHAPTERS, countHeritageSeals, HERITAGE_SEALS } from '../content/chapters';
+import { HeritageSealBoard } from './StampRitualModal';
 
 export default function AtlasDeckModal({
   initialTab = 'deck',
@@ -49,13 +50,16 @@ export default function AtlasDeckModal({
           <button type="button" className={tab === 'deck' ? 'is-active' : ''} onClick={() => setTab('deck')}>
             Bộ Bài Bản Sắc ({printedCount}/{CHAPTERS.length})
           </button>
+          <button type="button" className={tab === 'seals' ? 'is-active' : ''} onClick={() => setTab('seals')}>
+            Mảnh Ấn ({countHeritageSeals(progress.heritageSeals)}/{HERITAGE_SEALS.length})
+          </button>
           <button type="button" className={tab === 'atlas' ? 'is-active' : ''} onClick={() => setTab('atlas')}>
             Địa Đồ 36 Tỉnh Thành & Hải Đảo
           </button>
         </div>
 
         <div className="vv-modal-body">
-          {tab === 'deck' ? (
+          {tab === 'seals' ? <HeritageSealBoard progress={progress} /> : tab === 'deck' ? (
             <div className="vv-deck-grid">
               {CHAPTERS.map((ch) => {
                 const printed = Boolean(progress.printed[ch.id]);

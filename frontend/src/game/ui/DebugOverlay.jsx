@@ -171,6 +171,11 @@ export default function DebugOverlay({ stats, region, activeTp, onTeleport }) {
       data-debug-overlay="true"
       data-calls={calls}
       data-fps={stats?.fps ?? 0}
+      data-avg-fps={stats?.avgFps ?? 0}
+      data-triangles={stats?.triangles ?? 0}
+      data-x={stats?.x}
+      data-y={stats?.y}
+      data-z={stats?.z}
       data-over-budget={overBudget ? 'true' : 'false'}
       style={{ ...styles.root, ...(overBudget ? styles.rootAlert : null) }}
       onPointerDown={(e) => e.stopPropagation()}

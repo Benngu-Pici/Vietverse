@@ -1,8 +1,10 @@
 import React, { Component, Suspense, useEffect, useLayoutEffect, useMemo } from 'react';
-import { useThree } from '@react-three/fiber';
+import { createPortal, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import { PointLight } from 'three';
 import { Explorer as PrototypeHero, LittleDragon as PrototypeDragon } from './Travelers';
+import { DragonNeckwear, DragonScarfTail, ShopHat, ShopLantern } from './ShopAccessories';
+import { SHOP_ITEM_BY_ID } from '../content/shopItems';
 
 import { defaultLook } from './appearance';
 
@@ -12,7 +14,7 @@ class ModelBoundary extends Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function ImportedActor({ name, rig, look = defaultLook, light = true }) {
+function ImportedActor({ name, rig, look = defaultLook, equipment, light = true }) {
   const invalidate = useThree(state => state.invalidate);
   const { scene } = useGLTF('/game/models/' + name + '.glb');
   const actor = useMemo(() => {
@@ -39,7 +41,9 @@ function ImportedActor({ name, rig, look = defaultLook, light = true }) {
         joints.lanternPivot.add(joints.lanternLight);
       }
     }
-    return { root, joints, owned };
+    const originalLantern = joints.lanternPivot?.children.filter((node) => node.isMesh) ?? [];
+    const originalScarfTail = joints.scarfEnd?.children.filter((node) => node.isMesh) ?? [];
+    return { root, joints, owned, originalLantern, originalScarfTail };
   }, [scene, light]);
 
   useLayoutEffect(() => {
@@ -48,34 +52,53 @@ function ImportedActor({ name, rig, look = defaultLook, light = true }) {
     return () => { if (rig.current === actor.joints) rig.current = {}; };
   }, [actor, rig]);
   useLayoutEffect(() => {
-    const { joints, owned } = actor;
-    if (!joints.hips) return;
-    if (joints.braid) joints.braid.visible = false;
-    joints.hat.visible = look.hat === 'non';
-    joints.khan.visible = look.hat === 'khan';
-    owned.get('VV_silk').color.set(look.coat || defaultLook.coat);
+    const { joints, owned, originalLantern, originalScarfTail } = actor;
+    if (joints.hips) {
+      if (joints.braid) joints.braid.visible = false;
+      joints.hat.visible = !equipment?.hat && look.hat === 'non';
+      joints.khan.visible = !equipment?.hat && look.hat === 'khan';
+      const coat = SHOP_ITEM_BY_ID[equipment?.coat]?.color;
+      owned.get('VV_silk').color.set(coat || look.coat || defaultLook.coat);
+    }
+    for (const node of originalLantern) node.visible = !equipment?.lantern;
+    for (const node of originalScarfTail) node.visible = !equipment?.dragonScarf;
     invalidate();
-  }, [actor, look, invalidate]);
+  }, [actor, look, equipment, invalidate]);
   useEffect(() => () => { actor.owned.forEach(m => m.dispose()); }, [actor]);
-  return <primitive object={actor.root} dispose={null} />;
+  const { joints } = actor;
+  return (
+    <>
+      <primitive object={actor.root} dispose={null} />
+      {joints.hips && equipment?.hat && createPortal(<ShopHat />, joints.head)}
+      {joints.lanternPivot && equipment?.lantern && createPortal(
+        <ShopLantern id={equipment.lantern} matRef={(material) => { joints.shopLanternMat = material; }} />,
+        joints.lanternPivot,
+      )}
+      {joints.body && equipment?.dragonHat && createPortal(<ShopHat mini />, joints.head)}
+      {joints.body && (equipment?.dragonScarf || equipment?.dragonNecklace) && createPortal(
+        <DragonNeckwear scarf={equipment.dragonScarf} necklace={equipment.dragonNecklace} />, joints.body,
+      )}
+      {joints.scarfEnd && equipment?.dragonScarf && createPortal(<DragonScarfTail />, joints.scarfEnd)}
+    </>
+  );
 }
 
-export function Explorer({ rig, look, bubble, preview = false }) {
-  const fallback = <PrototypeHero rig={rig}/>;
+export function Explorer({ rig, look, equipment, bubble, preview = false }) {
+  const fallback = <PrototypeHero rig={rig} equipment={equipment} />;
   return <><ModelBoundary fallback={fallback}><Suspense fallback={preview ? fallback : null}>
-    <ImportedActor name={look?.form === 'nu' ? 'traveler-female' : 'traveler'} rig={rig} look={look} light={!preview}/>
+    <ImportedActor name={look?.form === 'nu' ? 'traveler-female' : 'traveler'} rig={rig} look={look} equipment={equipment} light={!preview}/>
   </Suspense></ModelBoundary>
     {bubble && <Html position={[0,2.38,0]} center distanceFactor={14} zIndexRange={[10,0]}><div className="harbor-bubble">{bubble}</div></Html>}
   </>;
 }
 
-export function LittleDragon({ rig, bubble, onBoop }) {
-  const fallback = <PrototypeDragon rig={rig} bubble={bubble} onBoop={onBoop}/>;
+export function LittleDragon({ rig, equipment, bubble, onBoop }) {
+  const fallback = <PrototypeDragon rig={rig} equipment={equipment} bubble={bubble} onBoop={onBoop}/>;
   return <ModelBoundary fallback={fallback}><Suspense fallback={null}>
     <group onClick={event => { event.stopPropagation(); onBoop?.(); }}
       onPointerOver={event => { event.nativeEvent.target.style.cursor = 'pointer'; }}
       onPointerOut={event => { event.nativeEvent.target.style.cursor = ''; }}>
-      <ImportedActor name="vietverse" rig={rig}/>
+      <ImportedActor name="vietverse" rig={rig} equipment={equipment}/>
       {bubble && <Html position={[0,1.36,0]} center distanceFactor={14} zIndexRange={[10,0]}><div className="harbor-bubble harbor-bubble--dragon">{bubble}</div></Html>}
     </group>
   </Suspense></ModelBoundary>;

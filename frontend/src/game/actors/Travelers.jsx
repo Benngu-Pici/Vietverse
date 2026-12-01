@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import { Html } from '@react-three/drei';
 import * as T from 'three';
+import { SHOP_ITEM_BY_ID } from '../content/shopItems';
+import { DragonNeckwear, DragonScarfTail, ShopHat, ShopLantern } from './ShopAccessories';
 
 function Part({ kind = 'orb', color, at = [0, 0, 0], size = [1, 1, 1], tilt = [0, 0, 0], rough = 0.78, metal = 0.04, flat = false, emissive, emissiveIntensity = 0 }) {
   return (
@@ -21,7 +23,8 @@ function Part({ kind = 'orb', color, at = [0, 0, 0], size = [1, 1, 1], tilt = [0
   );
 }
 
-export function Explorer({ rig, bubble }) {
+export function Explorer({ rig, equipment, bubble }) {
+  const coat = SHOP_ITEM_BY_ID[equipment?.coat]?.color;
   const bind = (key) => (el) => {
     if (rig?.current) rig.current[key] = el;
   };
@@ -46,9 +49,9 @@ export function Explorer({ rig, bubble }) {
       {/* Upper Body & Articulated Torso */}
       <group ref={bind('torso')} position={[0, 0.58, 0]}>
         {/* Lacquer-red traditional tunic (Áo Ngũ Thân stylized) */}
-        <Part kind="tube" color="#963432" at={[0, 0.34, 0]} size={[0.66, 0.74, 0.52]} rough={0.8} />
+        <Part kind="tube" color={coat || '#963432'} at={[0, 0.34, 0]} size={[0.66, 0.74, 0.52]} rough={0.8} />
         {/* Lower flared tunic hem */}
-        <Part kind="tube" color="#842a28" at={[0, 0.04, 0]} size={[0.74, 0.22, 0.58]} rough={0.82} />
+        <Part kind="tube" color={coat || '#842a28'} at={[0, 0.04, 0]} size={[0.74, 0.22, 0.58]} rough={0.82} />
         {/* Matte bronze-gold waist sash + tiny lacquer pouch */}
         <Part kind="tube" color="#b79659" at={[0, 0.24, 0]} size={[0.69, 0.1, 0.55]} rough={0.62} metal={0.14} />
         <Part kind="box" color="#6c4934" at={[0.31, 0.18, 0.11]} size={[0.14, 0.18, 0.14]} tilt={[0, 0.2, -0.1]} rough={0.8} />
@@ -64,28 +67,34 @@ export function Explorer({ rig, bubble }) {
 
         {/* Handheld / Hip Brass Paper Lantern (swings with stride & glows warmly at dusk/night) */}
         <group ref={bind('lanternPivot')} position={[-0.38, 0.28, 0.12]}>
-          <mesh position={[0, -0.07, 0]}>
-            <cylinderGeometry args={[0.012, 0.012, 0.14, 5]} />
-            <meshStandardMaterial color="#4b3525" roughness={0.8} />
-          </mesh>
-          <mesh position={[0, -0.21, 0]} scale={[1, 1.15, 1]} castShadow>
-            <sphereGeometry args={[0.115, 10, 8]} />
-            <meshStandardMaterial
-              ref={bind('lanternMat')}
-              color="#f3d49b"
-              emissive="#f2a24a"
-              emissiveIntensity={0.22}
-              roughness={0.42}
-            />
-          </mesh>
-          <mesh position={[0, -0.11, 0]}>
-            <cylinderGeometry args={[0.055, 0.068, 0.04, 8]} />
-            <meshStandardMaterial color="#8c6d36" roughness={0.5} metalness={0.35} />
-          </mesh>
-          <mesh position={[0, -0.32, 0]}>
-            <cylinderGeometry args={[0.065, 0.045, 0.04, 8]} />
-            <meshStandardMaterial color="#8c6d36" roughness={0.5} metalness={0.35} />
-          </mesh>
+          {equipment?.lantern ? (
+            <ShopLantern id={equipment.lantern} matRef={bind('shopLanternMat')} />
+          ) : (
+            <>
+              <mesh position={[0, -0.07, 0]}>
+                <cylinderGeometry args={[0.012, 0.012, 0.14, 5]} />
+                <meshStandardMaterial color="#4b3525" roughness={0.8} />
+              </mesh>
+              <mesh position={[0, -0.21, 0]} scale={[1, 1.15, 1]} castShadow>
+                <sphereGeometry args={[0.115, 10, 8]} />
+                <meshStandardMaterial
+                  ref={bind('lanternMat')}
+                  color="#f3d49b"
+                  emissive="#f2a24a"
+                  emissiveIntensity={0.22}
+                  roughness={0.42}
+                />
+              </mesh>
+              <mesh position={[0, -0.11, 0]}>
+                <cylinderGeometry args={[0.055, 0.068, 0.04, 8]} />
+                <meshStandardMaterial color="#8c6d36" roughness={0.5} metalness={0.35} />
+              </mesh>
+              <mesh position={[0, -0.32, 0]}>
+                <cylinderGeometry args={[0.065, 0.045, 0.04, 8]} />
+                <meshStandardMaterial color="#8c6d36" roughness={0.5} metalness={0.35} />
+              </mesh>
+            </>
+          )}
           <pointLight ref={bind('lanternLight')} position={[0, -0.18, 0.1]} color="#f6b365" distance={9.5} decay={2} intensity={0} />
         </group>
 
@@ -97,7 +106,7 @@ export function Explorer({ rig, bubble }) {
             position={[side * 0.35, 0.56, 0]}
           >
             {/* Sleeved upper arm */}
-            <Part kind="tube" color="#913633" at={[side * 0.03, -0.17, 0]} size={[0.19, 0.38, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
+            <Part kind="tube" color={coat || '#913633'} at={[side * 0.03, -0.17, 0]} size={[0.19, 0.38, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
             {/* Cuff trim */}
             <Part kind="tube" color="#e4ca94" at={[side * 0.05, -0.34, 0.01]} size={[0.195, 0.06, 0.21]} tilt={[0, 0, side * 0.14]} rough={0.82} />
             {/* Expressive little hand */}
@@ -137,7 +146,8 @@ export function Explorer({ rig, bubble }) {
           </group>
 
           {/* Woven Vietnamese Conical Hat (Nón Lá) with secondary bounce */}
-          <group ref={bind('hat')} position={[0, 0.44, -0.03]} rotation={[0.08, 0, -0.04]}>
+          {equipment?.hat && <ShopHat />}
+          <group ref={bind('hat')} position={[0, 0.44, -0.03]} rotation={[0.08, 0, -0.04]} visible={!equipment?.hat}>
             {/* Under-brim shadow weave */}
             <Part kind="cone" color="#c29e63" at={[0, 0.1, 0]} size={[1.48, 0.48, 1.48]} rough={0.88} flat />
             {/* Main sunlit palm-leaf cone */}
@@ -170,7 +180,7 @@ export function Explorer({ rig, bubble }) {
 }
 
 // Sculpted, articulated, living Pink Vietverse Dragon ("Rồng Hồng")
-export function LittleDragon({ rig, bubble, onBoop }) {
+export function LittleDragon({ rig, equipment, bubble, onBoop }) {
   const bind = (key) => (el) => {
     if (rig?.current) rig.current[key] = el;
   };
@@ -225,9 +235,14 @@ export function LittleDragon({ rig, bubble, onBoop }) {
         ))}
 
         {/* Slate-blue Vietverse neckerchief + fluttering tail */}
-        <Part kind="tube" color="#5f7896" at={[0, 0.25, 0.02]} size={[0.68, 0.13, 0.64]} rough={0.82} />
+        {!equipment?.dragonScarf && <Part kind="tube" color="#5f7896" at={[0, 0.25, 0.02]} size={[0.68, 0.13, 0.64]} rough={0.82} />}
+        {(equipment?.dragonScarf || equipment?.dragonNecklace) && (
+          <DragonNeckwear scarf={equipment.dragonScarf} necklace={equipment.dragonNecklace} />
+        )}
         <group ref={bind('scarfEnd')} position={[0.14, 0.22, -0.29]}>
-          <Part kind="box" color="#5f7896" at={[0, -0.12, -0.06]} size={[0.15, 0.26, 0.045]} tilt={[0.4, 0.1, -0.12]} rough={0.82} />
+          {equipment?.dragonScarf ? <DragonScarfTail /> : (
+            <Part kind="box" color="#5f7896" at={[0, -0.12, -0.06]} size={[0.15, 0.26, 0.045]} tilt={[0.4, 0.1, -0.12]} rough={0.82} />
+          )}
         </group>
 
         {/* Tiny parchment heritage scroll charm on chest */}
@@ -287,6 +302,7 @@ export function LittleDragon({ rig, bubble, onBoop }) {
 
         {/* Articulated Expressive Head */}
         <group ref={bind('head')} position={[0, 0.54, 0.08]}>
+          {equipment?.dragonHat && <ShopHat mini prototype />}
           {/* Rounded cheeks & skull */}
           <Part color="#f1a7ac" at={[0, 0, 0]} size={[0.92, 0.78, 0.82]} rough={0.65} />
           {/* Cute peach snout */}

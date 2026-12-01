@@ -16,6 +16,16 @@ export function useHarborQuality(compact, sunRef, onDpr) {
   const shadowSize = compact ? profile.shadow : 2048;
 
   useLayoutEffect(() => {
+    const shadow = sunRef.current?.shadow;
+    return () => {
+      if (!shadow) return;
+      shadow.dispose();
+      shadow.map = null;
+      shadow.mapPass = null;
+    };
+  }, [sunRef]);
+
+  useLayoutEffect(() => {
     const maxDpr = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 1.75);
     onDpr(maxDpr * profile.scale);
     gl.shadowMap.autoUpdate = !compact;

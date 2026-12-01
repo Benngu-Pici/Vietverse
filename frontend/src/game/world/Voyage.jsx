@@ -1,28 +1,58 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
-import Archipelago, { DRUM_PLAZA } from './Archipelago';
-import Harbor from './Harbor';
+import Archipelago, { DRUM_PLAZA, MIST_SHRINE } from './Archipelago';
+import Harbor, { SHOP_ENTRANCE } from './Harbor';
 import { PRESS_POSITION_V2, STORY_SITES_V2 } from './storySites';
 import Water from './Water';
 import MemoryInk from './MemoryInk';
 import { useHarborQuality } from './useHarborQuality';
 import LivingWorld from './LivingWorld';
+import Treasures, { DIG_DURATION, DIG_IMPACT, MAP_PICKUP_SITES, TREASURE_SITES, isTreasureLockLit } from './Treasures';
+import Puzzles from './Puzzles';
+import BoatRace from './BoatRace';
+import { activatePuzzle, advancePuzzles, createPuzzleActivity, expeditionSurface as surface, findPuzzleAction, lighthouseWalkOverride } from './puzzleActivity';
+import { treasureIsUnlocked, treasureIsVisible } from '../content/treasures';
+import { FISHING_DURATION, fishingCatch, fishingNeedle } from '../content/fishing';
+import { RACE_BOOST, RACE_GATES, RACE_MOORING, RACE_SECONDS, crossesRaceGate, raceBoostAt } from '../content/boatRace';
+import { SHOP_ITEM_BY_ID, SHOP_NAME } from '../content/shopItems';
 import StoryKeepers from '../actors/StoryKeepers';
 import NpcManager from '../actors/NpcManager';
 import { getNpcAnchor } from '../content/npcAnchors';
+import { MIST_SHRINE_SEAL } from '../content/chapters';
 import { getDefaultNpcs } from '../content/npcRegistry';
 import { Explorer, LittleDragon } from '../actors/GlbTravelers';
 import { usePlayerLook } from '../actors/usePlayerLook';
 import {
   CAMERA_ANGLE, PLAYER_RADIUS, SPAWN_V2 as SPAWN, SKIFF_START_V2 as SKIFF_START,
-  TELEPORT_SPOTS_V2, canRow, landingFor, regionMetaAt, routeTo, surface, walkable,
+  TELEPORT_SPOTS_V2, MIST_BARRIER, canRow, landingFor, regionMetaAt, routeTo, walkable,
   isWading, isOnBridge, terrainHeight, waveHeight,
 } from './terrain';
 
 const PITCH = (49 * Math.PI) / 180;
 const COS = Math.cos(CAMERA_ANGLE);
 const SIN = Math.sin(CAMERA_ANGLE);
+const DRUM_SITE = { ...DRUM_PLAZA, id: 'drum', y: surface(DRUM_PLAZA.x, DRUM_PLAZA.z) };
+const FISHING_HUT = getNpcAnchor('south_fishing', 'v2');
+const RACE_START = RACE_GATES[0];
+const RACE_GATE_COUNT = RACE_GATES.length - 1;
+const CAST_OFFSETS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, Math.PI, 3 * Math.PI / 4, -3 * Math.PI / 4];
+const CAST_DISTANCES = { boat: [2.1, 1.25], hut: [3.4, 5.2, 6.3], bridge: [3.4] };
+
+function findFishingWater(player, facing, aboard) {
+  const byHut = Math.hypot(player.x - FISHING_HUT.x, player.z - FISHING_HUT.z) <= 3.5;
+  if (!aboard && !byHut && !isOnBridge(player.x, player.z)) return null;
+
+  const distances = aboard ? CAST_DISTANCES.boat : byHut ? CAST_DISTANCES.hut : CAST_DISTANCES.bridge;
+  for (const distance of distances) {
+    for (const offset of CAST_OFFSETS) {
+      const x = player.x + Math.sin(facing + offset) * distance;
+      const z = player.z + Math.cos(facing + offset) * distance;
+      if (terrainHeight(x, z) < -0.16 && !isOnBridge(x, z)) return { x, z };
+    }
+  }
+  return null;
+}
 
 const MOOD_PRESETS = {
   day: {
@@ -105,21 +135,42 @@ export default function Voyage({
   onSelectChapter,
   onSelectNpc,
   onOpenPress,
+  onOpenSealStation,
+  onMistShrine,
   onNearAction,
+  onFieldAction,
+  onTreasure,
+  onMapFragment,
+  onExpeditionProgress,
+  onPuzzleNotice,
+  onFishingChange,
+  onFishingCatch,
+  onRaceChange,
+  onRaceFinish,
+  onOpenShop,
+  shop,
   modalOpen = false,
   celebrateSeq = 0,
   debugEnabled = false,
+  mistUnlocked = false,
+  festivalActive = false,
+  festivalStartedAt = null,
   onDebugStats,
   teleportCommand = null,
   mapStateRef = null,
 }) {
   const look = usePlayerLook();
+  const shrineReady = mistUnlocked && !progress.heritageSeals[MIST_SHRINE_SEAL];
+  const equipment = shop?.equipped;
+  const boatSpeed = shop?.owned['fast-oar'] ? SHOP_ITEM_BY_ID['fast-oar'].speed : 2.8;
+  const radarRange = shop?.owned['wide-dragon-radar'] ? SHOP_ITEM_BY_ID['wide-dragon-radar'].range : 12;
   const heroGroup = useRef();
   const dragonGroup = useRef();
   const markerOuter = useRef();
   const markerInner = useRef();
   const terrainRef = useRef();
   const bridgeRef = useRef();
+  const stairsRef = useRef();
   const sunRef = useRef();
   const hemiRef = useRef();
   const rimRef = useRef();
@@ -153,6 +204,15 @@ export default function Voyage({
   const boatPosRef = useRef(new T.Vector3(SKIFF_START.x, 0, SKIFF_START.z));
   const heroPosRef = useRef(new T.Vector3(SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z));
   const nearActionRef = useRef('');
+  const fieldActionRef = useRef('');
+  const digRef = useRef(null);
+  const fishingRef = useRef(null);
+  const floatRef = useRef();
+  const raceRef = useRef(null);
+  const raceReadyRef = useRef(false);
+  const radarRingRef = useRef();
+  const radar = useRef({ site: null, lastPing: -Infinity });
+  const puzzleActivity = useRef(createPuzzleActivity());
   const activeNpcs = useMemo(
     () => (Array.isArray(npcs) ? npcs : getDefaultNpcs({ includeDebug: debugEnabled })),
     [npcs, debugEnabled]
@@ -162,17 +222,16 @@ export default function Voyage({
     npcsRef.current = activeNpcs;
   }, [activeNpcs]);
   const navigation = useMemo(() => {
-    // Debug mode can inspect the island behind the mist barrier.
-    const options = { mistUnlocked: debugEnabled };
+    const options = { mistUnlocked };
     return {
-      walk: (x, z) => walkable(x, z, options)
+      walk: (x, z) => lighthouseWalkOverride(x, z) ?? (walkable(x, z, options)
         && Math.hypot(x - DRUM_PLAZA.x, z - DRUM_PLAZA.z) >= DRUM_PLAZA.drumRadius + PLAYER_RADIUS
         && !STORY_SITES_V2.some((site) => Math.abs(x - site.x) < 1.18 + PLAYER_RADIUS
-          && Math.abs(z - site.z) < 0.53 + PLAYER_RADIUS),
+          && Math.abs(z - site.z) < 0.53 + PLAYER_RADIUS)),
       row: (x, z) => canRow(x, z, options),
       land: (x, z) => landingFor(x, z, options),
     };
-  }, [debugEnabled]);
+  }, [mistUnlocked]);
   const landingSample = useRef({});
   const modalOpenRef = useRef(modalOpen);
   useEffect(() => {
@@ -181,6 +240,7 @@ export default function Voyage({
       helm.current.path = [];
       helm.current.jumpQueued = false;
       helm.current.useQueued = false;
+      helm.current.fieldQueued = null;
     }
   }, [modalOpen, helm]);
   const skiff = useRef({ aboard: false, action: '', stroke: 0, rowing: false });
@@ -301,6 +361,10 @@ export default function Voyage({
   // Handle emote trigger from keyboard or HUD buttons
   useEffect(() => {
     if (!emoteCommand || !emoteCommand.type) return;
+    if (digRef.current) {
+      onEmoteEnd?.();
+      return;
+    }
     const type = emoteCommand.type;
     const es = emoteState.current;
     if (type === 'sit' && es.active === 'sit') {
@@ -399,6 +463,21 @@ export default function Voyage({
     helm.current.path = [];
     helm.current.jumpQueued = false;
     helm.current.useQueued = false;
+    helm.current.fieldQueued = null;
+    if (fishingRef.current) {
+      fishingRef.current = null;
+      onFishingChange?.(null);
+    }
+    raceRef.current = null;
+    raceReadyRef.current = false;
+    onRaceChange?.(null);
+    if (spot.id === 'cho-noi' || spot.id === 'lang') {
+      const mooring = spot.id === 'cho-noi' ? RACE_MOORING : SKIFF_START;
+      boatPosRef.current.set(mooring.x, 0, mooring.z);
+    }
+    digRef.current = null;
+    puzzleActivity.current.drum = null;
+    puzzleActivity.current.fireflies = null;
 
     ps.vx = 0;
     ps.vz = 0;
@@ -431,7 +510,7 @@ export default function Voyage({
     targetFocus.copy(focus);
     frameCamera();
     debugPerfRef.current.forceReport = true;
-  }, [debugEnabled, teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd]);
+  }, [debugEnabled, teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd, onFishingChange, onRaceChange]);
 
   useLayoutEffect(() => {
     gl.toneMapping = T.ACESFilmicToneMapping;
@@ -456,7 +535,7 @@ export default function Voyage({
     const pointer = new T.Vector2();
 
     function pick(e) {
-      if (modalOpenRef.current) return;
+      if (modalOpenRef.current || digRef.current || fishingRef.current) return;
       if (!e.isPrimary || e.button !== 0) return;
       const r = canvas.getBoundingClientRect();
       pointer.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
@@ -468,7 +547,9 @@ export default function Voyage({
         return;
       }
       if (!terrainRef.current || !bridgeRef.current || !heroGroup.current) return;
-      const [hit] = ray.intersectObjects([terrainRef.current, bridgeRef.current], true);
+      const targets = [terrainRef.current, bridgeRef.current];
+      if (stairsRef.current) targets.push(stairsRef.current);
+      const [hit] = ray.intersectObjects(targets, true);
       if (!hit) return;
       const route = routeTo(heroGroup.current.position, hit.point, navigation.walk);
       helm.current.path = route;
@@ -504,6 +585,130 @@ export default function Voyage({
     const dai = dragonAI.current;
     const craft = skiff.current;
     const boat = boatPosRef.current;
+    const night = mood === 'night';
+    const pressTime = h.fieldQueued;
+    const nowMs = performance.now();
+    let dig = digRef.current;
+    let cast = fishingRef.current;
+    let race = raceRef.current;
+    const startRace = () => {
+      raceRef.current = race = { startedAt: nowMs, nextGate: 1, remaining: RACE_SECONDS };
+      raceReadyRef.current = false;
+      playSound('chime');
+      onRaceChange?.({ stage: 'racing', passed: 0, remaining: RACE_SECONDS });
+    };
+    const fishingWasActive = Boolean(cast);
+    if (cast) {
+      const elapsed = ((pressTime === null ? nowMs : pressTime * 1000) - cast.startedAt) / 1000;
+      if (modalOpenRef.current || h.cancelFishing || pressTime !== null || elapsed >= FISHING_DURATION) {
+        if (!modalOpenRef.current && !h.cancelFishing) {
+          const needle = fishingNeedle(elapsed);
+          const caught = pressTime !== null && elapsed >= 0 && elapsed < FISHING_DURATION
+            && needle >= cast.min && needle <= cast.max;
+          playSound(caught ? 'fish-catch' : 'fish-miss');
+          triggerRipple(cast.x, cast.z, t);
+          if (caught) onFishingCatch?.(fishingCatch());
+          else onPuzzleNotice?.('Cá đã thoát', 'Thả phao để thử lại.');
+        }
+        fishingRef.current = cast = null;
+        onFishingChange?.(null);
+      }
+      h.fieldQueued = null;
+    }
+    h.cancelFishing = false;
+    let fieldTarget = null;
+    if (dig) {
+      const age = t - dig.start;
+      if (age >= DIG_IMPACT && !dig.impact) {
+        dig.impact = true;
+        const { site } = dig;
+        if (site.type !== 'lock' && site.type !== 'hidden') {
+          emitParticles('dust', site.x, site.y + 0.14, site.z, 13, 1.55, 1.3);
+        }
+        emitParticles('spark', site.x, site.y + 0.40, site.z, 11, 1.35, 1.6);
+        playSound(site.type === 'lock' || site.type === 'hidden' ? 'latch' : 'dig');
+      }
+      if (age >= DIG_DURATION) {
+        onTreasure?.(dig.site.id);
+        digRef.current = dig = null;
+      }
+    }
+    const fieldAvailable = !dig && !fishingWasActive && !craft.aboard && !modalOpenRef.current && ps.grounded;
+    const puzzles = puzzleActivity.current;
+    const fieldTime = h.fieldQueued === null ? t : t - Math.max(0, performance.now() / 1000 - h.fieldQueued);
+    const puzzleContext = {
+      player: p, dt, time: fieldTime, night, progress, available: fieldAvailable, drumSite: DRUM_SITE,
+      playSound, record: onExpeditionProgress, notify: onPuzzleNotice,
+    };
+    advancePuzzles(puzzles, puzzleContext);
+    if (fieldAvailable) {
+      let bestDistance = 2.25;
+      for (const site of TREASURE_SITES) {
+        if (progress.treasuresFound[site.id] || (!mistUnlocked && site.region === 'dao-suong-mu')
+          || !treasureIsVisible(site, progress) || Math.abs(p.y - site.y) > 1.4) continue;
+        const distance = Math.hypot(p.x - site.x, p.z - site.z);
+        if (distance >= bestDistance) continue;
+        bestDistance = distance;
+        const unlocked = treasureIsUnlocked(site, progress);
+        const lit = site.type !== 'lock' || isTreasureLockLit(site, lanternPosRef.current, night);
+        const label = !unlocked ? 'Cần Mảnh Bản Đồ Cổ'
+          : !lit ? (night ? 'Đưa Đèn Lồng lại gần ổ khóa' : 'Soi bằng Đèn Lồng ban đêm')
+            : site.type === 'lock' || site.type === 'hidden' ? 'Mở rương' : 'Đào';
+        fieldTarget = { kind: 'treasure', site, label, disabled: !unlocked || !lit };
+      }
+      for (const site of MAP_PICKUP_SITES) {
+        const distance = Math.hypot(p.x - site.x, p.z - site.z);
+        if (progress.mapFragments[site.id] || distance >= bestDistance || Math.abs(p.y - site.y) > 1.2) continue;
+        bestDistance = distance;
+        fieldTarget = { kind: 'fragment', site, label: site.label };
+      }
+      const puzzleTarget = findPuzzleAction(puzzles, { ...puzzleContext, lantern: lanternPosRef.current, bestDistance });
+      if (puzzleTarget) fieldTarget = puzzleTarget;
+    }
+    if ((!fieldTarget || fieldTarget.disabled) && !dig && !race && !fishingWasActive && !modalOpenRef.current
+        && (craft.aboard || ps.grounded)) {
+      const water = findFishingWater(p, ps.facing, craft.aboard);
+      if (water) fieldTarget = { kind: 'fish', site: { id: 'fishing', ...water }, label: 'Thả phao câu cá' };
+    }
+    if (h.fieldQueued !== null) {
+      h.fieldQueued = null;
+      if (fieldTarget?.kind === 'fish') {
+        const middle = 0.31 + Math.random() * 0.38;
+        fishingRef.current = cast = { ...fieldTarget.site, startedAt: nowMs, min: middle - 0.11, max: middle + 0.11 };
+        h.path = [];
+        h.jumpQueued = false;
+        h.useQueued = false;
+        ps.vx = ps.vz = 0;
+        playSound('fish-cast');
+        triggerRipple(cast.x, cast.z, t);
+        onFishingChange?.(cast);
+        fieldTarget = null;
+      } else if (fieldTarget?.kind === 'fragment') {
+        onMapFragment?.(fieldTarget.site.id);
+        playSound('ink');
+        fieldTarget = null;
+      } else if (fieldTarget?.kind === 'treasure' && !fieldTarget.disabled) {
+        digRef.current = dig = { site: fieldTarget.site, start: t, impact: false };
+        h.path = [];
+        h.jumpQueued = false;
+        ps.vx = ps.vz = 0;
+        es.active = null;
+        onEmoteEnd?.();
+        fieldTarget = null;
+      } else if (fieldTarget) {
+        activatePuzzle(puzzles, fieldTarget, puzzleContext);
+      }
+    }
+    const fieldKey = fieldTarget ? `${fieldTarget.kind}:${fieldTarget.site.id}:${fieldTarget.label}` : '';
+    if (fieldKey !== fieldActionRef.current) {
+      fieldActionRef.current = fieldKey;
+      onFieldAction?.(fieldTarget);
+    }
+    const fishingFloat = floatRef.current;
+    if (fishingFloat) {
+      fishingFloat.visible = Boolean(cast);
+      if (cast) fishingFloat.position.set(cast.x, waveHeight(cast.x, cast.z, t) + 0.09 + Math.sin(t * 7) * 0.03, cast.z);
+    }
     const cachedLanding = landingSample.current;
     let landing = null;
     if (craft.aboard) {
@@ -514,7 +719,15 @@ export default function Voyage({
     }
     const canBoard = !craft.aboard && ps.grounded && !isOnBridge(p.x, p.z) &&
       p.y < 1.35 && Math.hypot(p.x - boat.x, p.z - boat.z) <= 3.2;
-    const action = craft.aboard ? (landing ? 'land' : 'rowing') : canBoard ? 'board' : '';
+    const raceReady = !race && !cast && craft.aboard && !modalOpenRef.current
+      && Math.hypot(p.x - RACE_START.x, p.z - RACE_START.z) < 3.1;
+    if (raceReady !== raceReadyRef.current) {
+      raceReadyRef.current = raceReady;
+      onRaceChange?.(raceReady ? { stage: 'ready' } : null);
+    }
+    const nearMist = craft.aboard && !mistUnlocked
+      && Math.hypot((boat.x - MIST_BARRIER.cx) / MIST_BARRIER.rx, (boat.z - MIST_BARRIER.cz) / MIST_BARRIER.rz) < 1.29;
+    const action = craft.aboard ? (landing ? 'land' : nearMist ? 'mist' : 'rowing') : canBoard ? 'board' : '';
     if (action !== craft.action) {
       craft.action = action;
       onSkiffAction(action);
@@ -522,10 +735,16 @@ export default function Voyage({
 
     // Proximity check for Story Keepers & Vietverse Printing Press Station
     let nextNear = null;
-    if (!craft.aboard && !modalOpenRef.current) {
+    if (!craft.aboard && !modalOpenRef.current && !dig && !cast) {
       const dPress = Math.hypot(p.x - PRESS_POSITION_V2.x, p.z - PRESS_POSITION_V2.z);
       if (dPress < 2.55) {
         nextNear = { kind: 'press', id: 'press', label: 'Bàn Triện Vietverse' };
+      } else if (Math.hypot(p.x - DRUM_PLAZA.x, p.z - DRUM_PLAZA.z) < 4.25) {
+        nextNear = { kind: 'plaza', id: 'plaza', label: 'Hốc Mảnh Ấn Trống Đồng' };
+      } else if (shrineReady && Math.hypot(p.x - MIST_SHRINE.x, p.z - MIST_SHRINE.z) < 3.65) {
+        nextNear = { kind: 'shrine', id: 'shrine', label: 'Thỉnh Mảnh Ấn Hội An' };
+      } else if (Math.hypot(p.x - SHOP_ENTRANCE.x, p.z - SHOP_ENTRANCE.z) < 2.3) {
+        nextNear = { kind: 'shop', id: 'shop', label: SHOP_NAME };
       } else {
         let bestDist = 2.85;
         for (const npc of npcsRef.current) {
@@ -539,7 +758,7 @@ export default function Voyage({
         }
       }
     }
-    const nearKey = nextNear ? `${nextNear.kind}:${nextNear.id}` : '';
+    const nearKey = nextNear ? `${nextNear.kind}:${nextNear.id}:${nextNear.label}` : '';
     if (nearKey !== nearActionRef.current) {
       nearActionRef.current = nearKey;
       onNearAction?.(nextNear);
@@ -547,8 +766,10 @@ export default function Voyage({
 
     if (h.useQueued) {
       h.useQueued = false;
-      if (!modalOpenRef.current) {
-        if (canBoard || landing) {
+      if (!modalOpenRef.current && !dig && !cast) {
+        if (raceReady) {
+          startRace();
+        } else if (canBoard || landing) {
           craft.aboard = canBoard;
           h.path = [];
           h.jumpQueued = false;
@@ -558,14 +779,23 @@ export default function Voyage({
           triggerRipple(boat.x, boat.z, t);
           playSound('splash');
         } else if (nextNear) {
-          if (nextNear.kind === 'press') onOpenPress?.();
+          if (nextNear.kind === 'press' || nextNear.kind === 'plaza') onOpenSealStation?.(nextNear.kind);
+          else if (nextNear.kind === 'shrine') onMistShrine?.();
+          else if (nextNear.kind === 'shop') onOpenShop?.();
           else (onSelectNpc || onSelectChapter)?.(nextNear.id);
         }
       }
     }
 
+    const raceCancelled = h.cancelRace;
+    h.cancelRace = false;
+    if (race && (raceCancelled || !craft.aboard)) {
+      raceRef.current = race = null;
+      onRaceChange?.({ stage: 'cancelled' });
+    }
+
     // 0. Clear expired speech bubbles cleanly
-    const nowSec = performance.now() / 1000;
+    const nowSec = nowMs / 1000;
     if (bubbleTimers.current.hero > 0 && nowSec > bubbleTimers.current.hero) {
       bubbleTimers.current.hero = 0;
       setHeroBubble('');
@@ -611,16 +841,18 @@ export default function Voyage({
     }
 
     // 2. Player Input & Smooth Inertia Physics
-    const held = (a, b) => (modalOpenRef.current ? 0 : Number(keys.has(a) || keys.has(b)));
-    let sx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (modalOpenRef.current ? 0 : h.stick.x);
-    let sy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') + (modalOpenRef.current ? 0 : h.stick.y);
+    const movementBlocked = modalOpenRef.current || dig || cast;
+    const held = (a, b) => (movementBlocked ? 0 : Number(keys.has(a) || keys.has(b)));
+    let sx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (movementBlocked ? 0 : h.stick.x);
+    let sy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') + (movementBlocked ? 0 : h.stick.y);
     const rawMag = Math.hypot(sx, sy);
     if (rawMag > 1) {
       sx /= rawMag;
       sy /= rawMag;
     }
     const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const maxSpeed = craft.aboard ? 2.8 : isWading(p.x, p.z) ? 2.15 : sprinting ? 5.15 : 3.75;
+    const boosted = race && raceBoostAt(RACE_GATES[race.nextGate - 1], p.x, p.z);
+    const maxSpeed = craft.aboard ? boatSpeed * (boosted ? RACE_BOOST : 1) : isWading(p.x, p.z) ? 2.15 : sprinting ? 5.15 : 3.75;
 
     let wantDx = COS * sx + SIN * sy;
     let wantDz = -SIN * sx + COS * sy;
@@ -655,7 +887,7 @@ export default function Voyage({
     // Handle Jump (Space)
     if (h.jumpQueued) {
       h.jumpQueued = false;
-      if (ps.grounded && !craft.aboard) {
+      if (ps.grounded && !craft.aboard && !movementBlocked) {
         ps.vy = 5.5;
         ps.grounded = false;
         ps.squash = -0.22; // Stretch upward on takeoff
@@ -667,37 +899,68 @@ export default function Voyage({
 
     // Smooth acceleration & deceleration
     const accel = movingIntent ? 13 : 11;
-    const vAlpha = 1 - Math.exp(-dt * accel);
+    const movementDt = race ? Math.min(elapsed, 0.25) : dt;
+    const vAlpha = 1 - Math.exp(-movementDt * accel);
     ps.vx = T.MathUtils.lerp(ps.vx, wantDx * wantSpeed, vAlpha);
     ps.vz = T.MathUtils.lerp(ps.vz, wantDz * wantSpeed, vAlpha);
 
     // Move with clean continuous sliding collision
     const oldX = p.x;
     const oldZ = p.z;
-    const stepX = ps.vx * dt;
-    const stepZ = ps.vz * dt;
     const navigable = craft.aboard ? navigation.row : navigation.walk;
-    if (navigable(p.x + stepX, p.z + stepZ)) {
-      p.x += stepX;
-      p.z += stepZ;
-    } else if (stepX !== 0 && navigable(p.x + stepX, p.z)) {
-      p.x += stepX;
-      ps.vz *= 0.25;
-    } else if (stepZ !== 0 && navigable(p.x, p.z + stepZ)) {
-      p.z += stepZ;
-      ps.vx *= 0.25;
-    } else {
-      ps.vx *= 0.2;
-      ps.vz *= 0.2;
-      if (h.path.length) h.path = [];
+    const steps = Math.max(1, Math.ceil(movementDt / 0.05));
+    for (let i = 0; i < steps; i++) {
+      const stepX = ps.vx * movementDt / steps;
+      const stepZ = ps.vz * movementDt / steps;
+      if (navigable(p.x + stepX, p.z + stepZ)) {
+        p.x += stepX;
+        p.z += stepZ;
+      } else if (stepX !== 0 && navigable(p.x + stepX, p.z)) {
+        p.x += stepX;
+        ps.vz *= 0.25;
+      } else if (stepZ !== 0 && navigable(p.x, p.z + stepZ)) {
+        p.z += stepZ;
+        ps.vx *= 0.25;
+      } else {
+        ps.vx *= 0.2;
+        ps.vz *= 0.2;
+        if (h.path.length) h.path = [];
+        break;
+      }
     }
 
     const moved = Math.hypot(p.x - oldX, p.z - oldZ);
-    const speed = moved / Math.max(dt, 0.0001);
+    const speed = moved / Math.max(movementDt, 0.0001);
     const speedNorm = craft.aboard ? 0 : Math.min(1.25, speed / 3.75);
     craft.rowing = craft.aboard && speed > 0.1;
     if (craft.aboard) {
       boat.set(p.x, waveHeight(p.x, p.z, t), p.z);
+      if (!race && !raceCancelled && !cast && !modalOpenRef.current && crossesRaceGate(RACE_START, oldX, oldZ, p.x, p.z)) startRace();
+      if (race) {
+        const seconds = (nowMs - race.startedAt) / 1000;
+        const remaining = Math.max(0, Math.ceil(RACE_SECONDS - seconds));
+        const gate = RACE_GATES[race.nextGate];
+        if (remaining === 0) {
+          raceRef.current = null;
+          onRaceChange?.({ stage: 'expired', passed: race.nextGate - 1 });
+        } else {
+          const crossed = crossesRaceGate(gate, oldX, oldZ, p.x, p.z);
+          if (crossed) {
+            playSound('chime');
+            triggerRipple(gate.x, gate.z, t);
+            race.nextGate++;
+          }
+          if (race.nextGate > RACE_GATE_COUNT) {
+            raceRef.current = null;
+            const result = onRaceFinish?.(seconds);
+            if (result?.newSeal) playSound('seal');
+            onRaceChange?.({ stage: 'finished', seconds, ...result });
+          } else if (crossed || remaining !== race.remaining) {
+            race.remaining = remaining;
+            onRaceChange?.({ stage: 'racing', passed: race.nextGate - 1, remaining });
+          }
+        }
+      }
       if (craft.rowing) {
         const before = Math.floor(craft.stroke / (Math.PI * 2));
         craft.stroke += moved * 3.1;
@@ -727,7 +990,10 @@ export default function Voyage({
 
     // Smooth facing rotation + compute banking turnRate
     const prevFacing = ps.facing;
-    if (craft.aboard) {
+    if (dig && Math.hypot(dig.site.x - p.x, dig.site.z - p.z) > 0.05) {
+      const targetYaw = Math.atan2(dig.site.x - p.x, dig.site.z - p.z);
+      ps.facing = lerpAngle(ps.facing, targetYaw, 1 - Math.exp(-dt * 14));
+    } else if (craft.aboard) {
       ps.facing = lerpAngle(ps.facing, Math.PI / 2, 1 - Math.exp(-dt * 10));
     } else if (speed > 0.14) {
       ps.idleTime = 0;
@@ -777,7 +1043,8 @@ export default function Voyage({
     heroGroup.current.rotation.y = displayYaw;
 
     // 3. Expressive Procedural Animation for Explorer Rig
-    const sitTarget = craft.aboard || es.active === 'sit' ? 1 : 0;
+    const digBend = dig ? Math.sin(Math.PI * T.MathUtils.clamp((t - dig.start) / 0.88, 0, 1)) : 0;
+    const sitTarget = craft.aboard || es.active === 'sit' ? 1 : digBend * 0.30;
     ps.sitBlend = T.MathUtils.lerp(ps.sitBlend, sitTarget, 1 - Math.exp(-dt * 8));
 
     const strideSin = Math.sin(ps.stride) * Math.min(1, speedNorm);
@@ -810,16 +1077,17 @@ export default function Voyage({
     if (hr.torso) {
       const runLean = speedNorm * 0.14;
       const petLean = es.active === 'pet' ? 0.16 * Math.sin(Math.min(1, es.time * 2.5) * Math.PI * 0.5) : 0;
-      hr.torso.rotation.x = T.MathUtils.lerp(hr.torso.rotation.x, runLean + petLean - ps.sitBlend * 0.08, 1 - Math.exp(-dt * 10));
+      hr.torso.rotation.x = T.MathUtils.lerp(hr.torso.rotation.x, runLean + petLean + digBend * 0.71 - ps.sitBlend * 0.08, 1 - Math.exp(-dt * 10));
       hr.torso.rotation.y = strideCos * 0.12;
       hr.torso.scale.y = 1 + breath * 0.018;
     }
 
     if (hr.legL && hr.legR) {
       if (ps.sitBlend > 0.05) {
-        const kick = Math.sin(t * 2.4) * 0.12 * ps.sitBlend;
-        hr.legL.rotation.x = T.MathUtils.lerp(hr.legL.rotation.x, -1.25 + kick, 1 - Math.exp(-dt * 10));
-        hr.legR.rotation.x = T.MathUtils.lerp(hr.legR.rotation.x, -1.25 - kick, 1 - Math.exp(-dt * 10));
+        const kick = dig ? 0 : Math.sin(t * 2.4) * 0.12 * ps.sitBlend;
+        const bend = -1.25 * ps.sitBlend;
+        hr.legL.rotation.x = T.MathUtils.lerp(hr.legL.rotation.x, bend + kick, 1 - Math.exp(-dt * 10));
+        hr.legR.rotation.x = T.MathUtils.lerp(hr.legR.rotation.x, bend - kick, 1 - Math.exp(-dt * 10));
       } else if (!ps.grounded) {
         hr.legL.rotation.x = T.MathUtils.lerp(hr.legL.rotation.x, 0.38, 1 - Math.exp(-dt * 12));
         hr.legR.rotation.x = T.MathUtils.lerp(hr.legR.rotation.x, -0.42, 1 - Math.exp(-dt * 12));
@@ -841,7 +1109,12 @@ export default function Voyage({
         lz = -0.55;
         rz = 0.55;
       }
-      if (es.active === 'wave') {
+      if (digBend > 0) {
+        lx = -0.75 * digBend;
+        rx = -1.25 * digBend;
+        lz = -0.16;
+        rz = 0.19;
+      } else if (es.active === 'wave') {
         rx = -2.45;
         rz = 0.48 + Math.sin(es.time * 12.5) * 0.38;
         lx = 0.12;
@@ -914,8 +1187,9 @@ export default function Voyage({
       hr.lanternPivot.rotation.z = ps.turnRate * 0.06 + 0.06 * Math.cos(t * 1.8);
       hr.lanternPivot.getWorldPosition(lanternPosRef.current);
     }
-    if (hr.lanternMat) {
-      hr.lanternMat.emissiveIntensity = 0.2 + m.nightFactor * 1.9;
+    const lanternMat = hr.shopLanternMat || hr.lanternMat;
+    if (lanternMat) {
+      lanternMat.emissiveIntensity = 0.2 + m.nightFactor * 1.9;
     }
     if (hr.lanternLight) {
       hr.lanternLight.intensity = m.nightFactor * 4.8;
@@ -929,8 +1203,35 @@ export default function Voyage({
 
     let excited = 0;
     let lookAtHero = false;
+    let radarSite = null;
+    let radarDistance = radarRange;
+    if (!modalOpenRef.current && !dig && !es.active) {
+      for (const site of TREASURE_SITES) {
+        if ((!mistUnlocked && site.region === 'dao-suong-mu') || progress.treasuresFound[site.id]
+          || !treasureIsUnlocked(site, progress)) continue;
+        const distance = Math.hypot(site.x - p.x, site.y - p.y, site.z - p.z);
+        if (distance >= radarDistance) continue;
+        radarSite = site;
+        radarDistance = distance;
+      }
+    }
+    const warmth = 1 - radarDistance / radarRange;
+    const signal = radar.current;
+    if (radarSite && (!signal.site || t - signal.lastPing >= T.MathUtils.lerp(1.42, 0.25, warmth))) {
+      signal.lastPing = t;
+      playSound('radar', warmth);
+    }
+    signal.site = radarSite;
 
-    if (es.active === 'pet') {
+    if (radarSite) {
+      excited = 0.33 + warmth * 0.49;
+      const lead = Math.min(0.86, 3.4 / Math.max(0.1, radarDistance));
+      dai.target.set(
+        p.x + (radarSite.x - p.x) * lead,
+        Math.max(p.y, radarSite.y) + 1.25 + Math.sin(t * 4.5) * 0.18,
+        p.z + (radarSite.z - p.z) * lead
+      );
+    } else if (es.active === 'pet') {
       // Swoop right in front of the player at chest height & do a happy barrel-roll / nuzzle!
       excited = 1;
       lookAtHero = true;
@@ -1023,7 +1324,9 @@ export default function Voyage({
     const dSpeedXZ = Math.hypot(dai.vel.x, dai.vel.z);
     const prevDragonYaw = dai.yaw;
     let targetDragonYaw = dai.yaw;
-    if (lookAtHero && dSpeedXZ < 1.2) {
+    if (radarSite && Math.hypot(radarSite.x - dai.pos.x, radarSite.z - dai.pos.z) > 0.14) {
+      targetDragonYaw = Math.atan2(radarSite.x - dai.pos.x, radarSite.z - dai.pos.z);
+    } else if (lookAtHero && dSpeedXZ < 1.2) {
       targetDragonYaw = Math.atan2(p.x - dai.pos.x, p.z - dai.pos.z);
     } else if (dSpeedXZ > 0.22) {
       targetDragonYaw = Math.atan2(dai.vel.x, dai.vel.z);
@@ -1055,6 +1358,16 @@ export default function Voyage({
     if (dragonGroup.current) {
       dragonGroup.current.position.copy(dai.pos);
       dragonGroup.current.rotation.y = dai.yaw;
+    }
+    const ring = radarRingRef.current;
+    if (ring) {
+      ring.visible = Boolean(radarSite);
+      if (radarSite) {
+        const phase = Math.min(1, (t - signal.lastPing) / 0.55);
+        ring.position.set(dai.pos.x, dai.pos.y + 0.18, dai.pos.z);
+        ring.scale.setScalar(0.70 + phase * 0.62);
+        ring.material.opacity = (0.49 + warmth * 0.29) * (1 - 0.64 * phase);
+      }
     }
 
     // Flap-then-glide natural wing rhythm
@@ -1092,7 +1405,7 @@ export default function Voyage({
     if (dr.head) {
       const toHeroYaw = Math.atan2(p.x - dai.pos.x, p.z - dai.pos.z) - dai.yaw;
       const clampedYaw = T.MathUtils.clamp(Math.atan2(Math.sin(toHeroYaw), Math.cos(toHeroYaw)), -0.7, 0.7);
-      const wantHeadYaw = lookAtHero || ps.idleTime > 1.5 ? clampedYaw : -dai.turnLag * 0.06;
+      const wantHeadYaw = !radarSite && (lookAtHero || ps.idleTime > 1.5) ? clampedYaw : -dai.turnLag * 0.06;
       const curiousTilt = es.active === 'pet' ? 0.22 * Math.sin(es.time * 6) : ps.idleTime > 2.4 ? 0.14 * Math.sin(t * 1.4) : 0;
       const nod = es.active === 'wave' ? 0.18 * Math.sin(es.time * 10) : -dai.pitch * 0.4;
       dr.head.rotation.y = T.MathUtils.lerp(dr.head.rotation.y, wantHeadYaw, 1 - Math.exp(-dt * 8));
@@ -1153,11 +1466,11 @@ export default function Voyage({
     }
 
     // 7. Region Name Callback
-    const regionName = regionMetaAt(p.x, p.z).shortName;
-    const region = craft.aboard ? `Trên thuyền · ${regionName}` : regionName;
+    const { id: regionId, shortName } = regionMetaAt(p.x, p.z);
+    const region = craft.aboard ? `Trên thuyền · ${shortName}` : shortName;
     if (region !== ps.previousRegion) {
       ps.previousRegion = region;
-      onRegion(region);
+      onRegion({ id: regionId, label: region });
     }
 
     if (mapStateRef?.current) {
@@ -1224,10 +1537,13 @@ export default function Voyage({
       {/* Soft opposite sky rim light to sculpt low-poly silhouettes */}
       <directionalLight ref={rimRef} position={[16, 10, -14]} intensity={0.45} color="#cfe4df" />
 
-      <Archipelago terrainRef={terrainRef} bridgeRef={bridgeRef} />
+      <Archipelago terrainRef={terrainRef} bridgeRef={bridgeRef} placedSeals={progress.placedSeals} shrineReady={shrineReady} />
       <Harbor moodRef={moodRef} />
       <Water moodRef={moodRef} lanternPosRef={lanternPosRef} boatPosRef={boatPosRef} ripplesRef={ripplesRef} />
-      <LivingWorld moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef} />
+      <LivingWorld
+        moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef}
+        mistUnlocked={mistUnlocked} festivalActive={festivalActive} festivalStartedAt={festivalStartedAt}
+      />
       <StoryKeepers
         progress={progress}
         moodRef={moodRef}
@@ -1240,14 +1556,25 @@ export default function Voyage({
         onSelectNpc={onSelectNpc || onSelectChapter}
       />
       <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
+      <Treasures progress={progress} night={mood === 'night'} lanternPosRef={lanternPosRef} digRef={digRef} mistUnlocked={mistUnlocked} />
+      <Puzzles progress={progress} activityRef={puzzleActivity} night={mood === 'night'} stairsRef={stairsRef} />
+      <BoatRace raceRef={raceRef} />
+      <mesh ref={floatRef} visible={false} name="Phao câu">
+        <capsuleGeometry args={[0.09, 0.11, 4, 10]} />
+        <meshStandardMaterial color="#8e191b" emissive="#8e191b" emissiveIntensity={0.38} roughness={0.56} />
+      </mesh>
 
       <group ref={heroGroup} name="Nhà khám phá" position={initialHeroPos} rotation-y={SPAWN.facing}>
-        <Explorer look={look} rig={heroRig} bubble={heroBubble} />
+        <Explorer look={look} rig={heroRig} equipment={equipment} bubble={heroBubble} />
       </group>
 
       <group ref={dragonGroup} name="Rồng Hồng" position={initialDragonPos}>
-        <LittleDragon rig={dragonRig} bubble={dragonBubble} onBoop={handleDragonBoop} />
+        <LittleDragon rig={dragonRig} equipment={equipment} bubble={dragonBubble} onBoop={handleDragonBoop} />
       </group>
+      <mesh ref={radarRingRef} rotation-x={-Math.PI / 2} visible={false}>
+        <ringGeometry args={[0.71, 0.81, 36]} />
+        <meshBasicMaterial color="#e9a4a6" transparent depthWrite={false} side={T.DoubleSide} forceSinglePass />
+      </mesh>
 
       {/* Animated pulsing click-to-move destination marker */}
       <mesh ref={markerOuter} rotation-x={-Math.PI / 2} visible={false}>

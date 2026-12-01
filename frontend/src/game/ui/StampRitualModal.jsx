@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { canAccessMistIsland, countHeritageSeals, HERITAGE_SEALS, mistProgressText } from '../content/chapters';
 import { Link } from 'react-router-dom';
 import { REWARD_PER_CARD } from '../progress/useHarborProgress';
 
@@ -123,6 +124,78 @@ async function downloadKeepsakeCard(chapter, playerName) {
   link.download = `vietverse-ban-sac-${chapter.id}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
+}
+
+export function HeritageSealBoard({ progress, onPlace }) {
+  const found = countHeritageSeals(progress.heritageSeals);
+  const placed = countHeritageSeals(progress.placedSeals);
+  return (
+    <section className="vv-heritage-seals" aria-label="Bảy Mảnh Ấn Bản Sắc">
+      <div className="vv-heritage-status" role="status">
+        <strong>{found}/{HERITAGE_SEALS.length} đã thu thập · {placed}/{HERITAGE_SEALS.length} đã đặt</strong>
+        <span>{canAccessMistIsland(progress) ? 'Đảo Sương Mù đã mở lối cập bến.' : `Mở Đảo Sương Mù · ${mistProgressText(progress)}`}</span>
+      </div>
+      <ol className="vv-heritage-list">
+        {HERITAGE_SEALS.map(({ id, seal, name, image, source }) => {
+          const collected = progress.heritageSeals[id];
+          const installed = progress.placedSeals[id];
+          return (
+            <li key={id} data-seal={id} data-placed={Boolean(installed)}>
+              {collected
+                ? <img src={image} alt="" loading="lazy" />
+                : <span className="vv-heritage-placeholder" aria-hidden="true">{seal}</span>}
+              <div>
+                <strong>{seal}. {name}</strong>
+                <span>{installed ? 'Đã đặt vào Trống Đồng' : collected ? 'Sẵn sàng đặt' : source}</span>
+              </div>
+              {onPlace && collected && !installed && (
+                <button type="button" className="vv-btn-secondary" aria-label={`Đặt Mảnh Ấn ${seal} · ${name}`} onClick={() => onPlace(id)}>
+                  Đặt ấn
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+export function SealStationModal({ source, progress, onPlace, onPrint, onClose }) {
+  const dialog = useRef(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    const previous = document.activeElement;
+    const main = element.closest('main');
+    if (!element.open) element.showModal();
+    return () => {
+      if (element.open) element.close();
+      const target = previous?.isConnected && previous !== document.body ? previous : main;
+      target?.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="vv-modal-card vv-seal-station" aria-labelledby="harbor-seal-title"
+      onClick={(event) => { if (event.target === dialog.current) onClose(); }}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <header className="vv-modal-head">
+        <div className="vv-modal-kicker">
+          <h2 id="harbor-seal-title">{source === 'press' ? 'Bàn Triện Vietverse' : 'Quảng Trường Trống Đồng'}</h2>
+          <p>Đặt Mảnh Ấn đã thu thập vào từng hốc trên mặt Trống Đồng.</p>
+        </div>
+        <button type="button" className="vv-modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+      </header>
+      <div className="vv-modal-body">
+        <HeritageSealBoard progress={progress} onPlace={onPlace} />
+      </div>
+      {onPrint && (
+        <footer className="vv-modal-foot vv-seal-station-footer">
+          <button type="button" className="vv-btn-primary" onClick={onPrint}>Mở Nghi thức Dập Triện In Bài</button>
+        </footer>
+      )}
+    </dialog>
+  );
 }
 
 export default function StampRitualModal({

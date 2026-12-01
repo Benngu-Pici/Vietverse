@@ -2,8 +2,9 @@ import React, { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { colorPart, finishParts } from './Archipelago';
 import { PRINT_SHOP } from './Harbor';
-import { bridgeDeckHeight, isOnBridge, SKIFF_START_V2, surface, terrainHeight, waveHeight } from './terrain';
+import { bridgeDeckHeight, canRow, isOnBridge, MIST_BARRIER, REGIONS, SKIFF_START_V2, surface, terrainHeight, waveHeight } from './terrain';
 
 const DUMMY = new T.Object3D();
 const COLOR = new T.Color();
@@ -154,6 +155,358 @@ function SwayingReeds() {
       <coneGeometry args={[0.5, 1, 5]} />
       <meshStandardMaterial roughness={0.88} flatShading />
     </instancedMesh>
+  );
+}
+
+function groveSites(centers, count, spread) {
+  return centers.flatMap(([cx, cz], grove) =>
+    Array.from({ length: count }, (_, i) => {
+      const angle = 2.399963 * i + grove * 1.7;
+      const radius = spread * Math.sqrt((i + 0.3) / count);
+      const x = cx + Math.cos(angle) * radius;
+      const z = cz + Math.sin(angle) * radius;
+      return {
+        x, z, y: terrainHeight(x, z), angle,
+        scale: 0.76 + ((i * 3 + grove) % 7) * 0.073,
+      };
+    }).filter(({ x, y, z }) => y > 0.35 && !isOnBridge(x, z)));
+}
+
+function makeBamboo() {
+  const parts = [];
+  const nodeHeight = 0.48;
+  for (let i = 0; i < 9; i++) {
+    const radius = 0.078 - i * 0.006;
+    colorPart(parts, new T.CylinderGeometry(radius - 0.005, radius, nodeHeight, 6, 1, true)
+      .translate(0, (i + 0.5) * nodeHeight, 0), i % 3 ? '#718746' : '#899958');
+    colorPart(parts, new T.CylinderGeometry(radius + 0.009, radius + 0.012, 0.047, 6)
+      .translate(0, (i + 1) * nodeHeight, 0), '#4b6238');
+  }
+  for (let i = 0; i < 6; i++) {
+    const angle = i * 2.399963;
+    const y = 2.22 + i * 0.36;
+    const reach = 0.94 - i * 0.076;
+    colorPart(parts, new T.CylinderGeometry(0.009, 0.017, reach, 5)
+      .rotateZ(-1.16).translate(reach * 0.415, y + reach * 0.19, 0).rotateY(angle), '#567140');
+    for (let leaf = 0; leaf < 5; leaf++) {
+      const side = leaf % 2 === 0 ? 1 : -1;
+      const offset = reach * (0.29 + 0.13 * leaf);
+      colorPart(parts, new T.OctahedronGeometry(1, 0)
+        .scale(0.22 + (leaf % 3) * 0.04, 0.014, 0.067)
+        .rotateY(side * 0.64).rotateZ(0.30 - leaf * 0.12)
+        .translate(offset, y + offset * 0.40, side * 0.125).rotateY(angle),
+      ['#40633f', '#587847', '#77914f'][leaf % 3]);
+    }
+  }
+  return finishParts(parts);
+}
+
+function BambooGrove() {
+  const grove = useRef();
+  const geometry = useMemo(makeBamboo, []);
+  const shoots = useMemo(() => groveSites([
+    [-6.5, -31.8], [6.2, -32.7], [-10.2, -38.0], [6.6, -39.8], [-6.3, -45.5],
+    [10.0, -45.8], [-10.9, -47.7], [5.2, -49.6],
+  ], 8, 2.1), []);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  React.useLayoutEffect(() => {
+    const mesh = grove.current;
+    if (!mesh || !shoots.length) return;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    for (let i = 0; i < shoots.length; i++) {
+      const { x, y, z, angle, scale } = shoots[i];
+      DUMMY.position.set(x, y - 0.06, z);
+      DUMMY.rotation.set(0.036, angle, 0.019, 'YXZ');
+      DUMMY.scale.set(scale, scale, scale);
+      DUMMY.updateMatrix();
+      mesh.setMatrixAt(i, DUMMY.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    // Includes the full canopy and its maximum wind displacement.
+    mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 3.3, -40.5), 19);
+  }, [shoots]);
+
+  useFrame(({ clock, camera }) => {
+    const mesh = grove.current;
+    if (!mesh || camera.position.distanceToSquared(mesh.boundingSphere.center) > 95 ** 2) return;
+    const t = clock.elapsedTime;
+    for (let i = 0; i < shoots.length; i++) {
+      const { x, y, z, angle, scale } = shoots[i];
+      const phase = x * 0.19 + z * 0.13;
+      const gust = Math.sin(t * 1.45 + phase) * 0.061 + Math.sin(t * 2.8 + angle) * 0.022;
+      DUMMY.position.set(x, y - 0.06, z);
+      DUMMY.rotation.set(0.036 * Math.cos(t * 0.98 + phase), angle, 0.019 + gust, 'YXZ');
+      DUMMY.scale.set(scale, scale, scale);
+      DUMMY.updateMatrix();
+      mesh.setMatrixAt(i, DUMMY.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={grove} name="Rừng Trúc Bắc" args={[geometry, null, shoots.length]} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.88} />
+    </instancedMesh>
+  );
+}
+
+function makeMelaleuca() {
+  const parts = [];
+  colorPart(parts, new T.CylinderGeometry(0.105, 0.18, 2.35, 7).translate(0, 1.08, 0), '#bbad91');
+  colorPart(parts, new T.CylinderGeometry(0.13, 0.19, 0.43, 7).translate(0, 0.13, 0), '#756958');
+  for (let i = 0; i < 6; i++) {
+    const angle = i * 2.399963;
+    const y = 1.54 + i * 0.27;
+    const reach = 0.78 - i * 0.075;
+    colorPart(parts, new T.CylinderGeometry(0.034, 0.073, 1.02, 6)
+      .rotateZ(-0.83).translate(reach * 0.46, y + 0.29, 0).rotateY(angle), '#b6a689');
+    colorPart(parts, new T.IcosahedronGeometry(1, 0).scale(0.47, 0.61 + i * 0.035, 0.36)
+      .rotateZ(-0.25).translate(reach, y + 0.72, 0).rotateY(angle),
+    ['#4c7359', '#5e8261', '#63896f'][i % 3]);
+  }
+  return finishParts(parts);
+}
+
+function makeCoral() {
+  const parts = [];
+  colorPart(parts, new T.DodecahedronGeometry(1, 0).scale(0.29, 0.12, 0.24)
+    .translate(0, 0.065, 0), '#708d78');
+  for (let i = 0; i < 5; i++) {
+    const angle = i * 2.399963;
+    const height = 0.23 + (i % 3) * 0.047;
+    const tilt = 0.4 + (i % 3) * 0.19;
+    const color = ['#c68476', '#c5a679', '#ad766a'][i % 3];
+    colorPart(parts, new T.CylinderGeometry(0.034, 0.061, height, 5)
+      .rotateZ(-tilt).translate(0.09, height * 0.5 + 0.06, 0).rotateY(angle), color);
+    colorPart(parts, new T.CylinderGeometry(0.018, 0.037, height * 0.64, 5)
+      .rotateZ(-1.05).translate(0.17, height * 0.58 + 0.10, 0).rotateY(angle), color);
+  }
+  return finishParts(parts);
+}
+
+function StaticScenery({ name, makeGeometry, sites, castShadow = false }) {
+  const batch = useRef();
+  const geometry = useMemo(makeGeometry, [makeGeometry]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  React.useLayoutEffect(() => {
+    const mesh = batch.current;
+    if (!mesh || !sites.length) return;
+    sites.forEach(({ x, y, z, angle, scale }, i) => {
+      DUMMY.position.set(x, y - 0.07, z);
+      DUMMY.rotation.set(0, angle, 0);
+      DUMMY.scale.setScalar(scale);
+      DUMMY.updateMatrix();
+      mesh.setMatrixAt(i, DUMMY.matrix);
+      mesh.setColorAt(i, COLOR.setScalar(0.82 + (i % 5) * 0.044));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [sites]);
+
+  return (
+    <instancedMesh ref={batch} name={name} args={[geometry, null, sites.length]} castShadow={castShadow} receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.91} />
+    </instancedMesh>
+  );
+}
+
+function RegionalVegetation() {
+  const melaleuca = useMemo(() => groveSites([
+    [-15.2, 41.7], [-15.4, 45.6], [-11.8, 46.9], [13.9, 40.2], [12.7, 43.5], [4.0, 33.4],
+  ], 6, 1.95), []);
+  const coral = useMemo(() => [[34, -10.4], [36.3, 15.8]].flatMap(([cx, cz], shelf) =>
+    Array.from({ length: 31 }, (_, i) => {
+      const angle = i * 2.399963 + shelf;
+      const radius = Math.sqrt((i + 0.4) / 31);
+      const x = cx + Math.cos(angle) * radius * 5.5;
+      const z = cz + Math.sin(angle) * radius * 2.65;
+      const y = terrainHeight(x, z);
+      return { x, y: y + 0.06, z, angle, scale: Math.min(0.62 + (i % 7) * 0.10, (-y - 0.09) / 0.41) };
+    }).filter(({ y, scale }) => y > -1.07 && scale > 0.35)), []);
+
+  return (
+    <>
+      <BambooGrove />
+      <StaticScenery name="Rạn san hô" makeGeometry={makeCoral} sites={coral} />
+      <StaticScenery name="Rừng tràm Nam" makeGeometry={makeMelaleuca} sites={melaleuca} castShadow />
+    </>
+  );
+}
+
+function makeCargoSkiff() {
+  const parts = [];
+  const hull = new T.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52)
+    .scale(1.66, 0.28, 0.63).translate(0, 0.10, 0);
+  colorPart(parts, hull, '#8b6047');
+  colorPart(parts, new T.TorusGeometry(1, 0.034, 5, 22).rotateX(Math.PI / 2)
+    .scale(1.67, 1, 0.63).translate(0, 0.12, 0), '#644834');
+  colorPart(parts, new T.CircleGeometry(1, 22).rotateX(-Math.PI / 2)
+    .scale(1.56, 1, 0.56).translate(0, 0.108, 0), '#b68b5a');
+  for (const side of [-1, 1]) {
+    for (const x of [0.45, 1.14]) {
+      colorPart(parts, new T.CylinderGeometry(0.022, 0.033, 0.77, 6)
+        .translate(x, 0.49, side * 0.36), '#664834');
+    }
+    colorPart(parts, new T.BoxGeometry(0.94, 0.06, 0.54)
+      .rotateX(side * 0.32).translate(0.79, 0.89, side * 0.25), side > 0 ? '#9d4139' : '#b66c51');
+    colorPart(parts, new T.BoxGeometry(0.96, 0.12, 0.045)
+      .translate(0.79, 0.76, side * 0.51), '#d1ad76');
+  }
+  for (const [x, z, tint] of [
+    [-0.91, 0, '#b2864b'], [-0.50, -0.22, '#688353'], [-0.48, 0.24, '#a44c3c'], [-0.02, 0.08, '#b6935e'],
+  ]) {
+    colorPart(parts, new T.CylinderGeometry(0.195, 0.14, 0.14, 8)
+      .translate(x, 0.178, z), '#bda074');
+    colorPart(parts, new T.TorusGeometry(0.18, 0.022, 5, 8).rotateX(Math.PI / 2)
+      .translate(x, 0.248, z), '#966c46');
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 2.399963;
+      colorPart(parts, new T.IcosahedronGeometry(0.069, 0)
+        .translate(x + Math.cos(angle) * 0.092, 0.254 + (i % 2) * 0.034, z + Math.sin(angle) * 0.092), tint);
+    }
+  }
+  colorPart(parts, new T.CylinderGeometry(0.028, 0.038, 1.86, 6)
+    .rotateZ(0.10).translate(-1.15, 0.97, -0.28), '#805a3a');
+  colorPart(parts, new T.BoxGeometry(0.37, 0.25, 0.025)
+    .rotateZ(-0.16).translate(-1.39, 1.68, -0.28), '#a34c42');
+  return finishParts(parts);
+}
+
+// Market boats sit close to the banks, outside the central passage between the islets.
+const MARKET_BOATS = [
+  { x: -10.62, z: 31.7, yaw: Math.PI / 2, scale: 0.83, tint: '#fff6de' },
+  { x: 7.68, z: 31.08, yaw: -Math.PI * 5 / 12, scale: 0.95, tint: '#f5e4c7' },
+  { x: -3.95, z: 37.98, yaw: Math.PI, scale: 0.87, tint: '#e4ecd6' },
+  { x: 0.05, z: 38.42, yaw: 0.05, scale: 0.94, tint: '#fff2d4' },
+  { x: 3.85, z: 38.69, yaw: Math.PI / 2, scale: 0.88, tint: '#e1eadf' },
+];
+
+function MarketSkiffs() {
+  const batch = useRef();
+  const geometry = useMemo(makeCargoSkiff, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  React.useLayoutEffect(() => {
+    const mesh = batch.current;
+    if (!mesh || !MARKET_BOATS.length) return;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.boundingSphere = new T.Sphere(new T.Vector3(-2, 0.9, 34), 13.5);
+    MARKET_BOATS.forEach(({ tint }, i) => mesh.setColorAt(i, COLOR.set(tint)));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const mesh = batch.current;
+    if (!mesh) return;
+    const t = clock.elapsedTime;
+    MARKET_BOATS.forEach(({ x, z, yaw, scale }, i) => {
+      const ripple = t * 1.45 + i * 1.8;
+      DUMMY.position.set(x, waveHeight(x, z, t) + 0.037, z);
+      DUMMY.rotation.set(Math.sin(ripple) * 0.034, yaw + Math.cos(ripple * 0.58) * 0.043,
+        Math.cos(ripple * 1.02) * 0.022, 'YXZ');
+      DUMMY.scale.setScalar(scale);
+      DUMMY.updateMatrix();
+      mesh.setMatrixAt(i, DUMMY.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={batch} name="Ghe hàng Chợ Nổi" args={[geometry, null, MARKET_BOATS.length]} receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.85} />
+    </instancedMesh>
+  );
+}
+
+function makeMistCurtain() {
+  const segments = 96;
+  const { rx, rz } = MIST_BARRIER;
+  const geometry = new T.PlaneGeometry(1, 1, segments, 1);
+  const position = geometry.attributes.position;
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0; i <= segments; i++) {
+      const a = i / segments * Math.PI * 2;
+      const rim = row === 0 ? 0.86 : 1;
+      position.setXYZ(row * (segments + 1) + i, Math.cos(a) * rx * rim, row === 0 ? 4.4 : -0.11,
+        Math.sin(a) * rz * rim);
+    }
+  }
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function MistCurtain({ moodRef, unlocked }) {
+  const mesh = useRef();
+  const cover = useRef(unlocked ? 0 : 1);
+  const geometry = useMemo(makeMistCurtain, []);
+  const material = useMemo(() => new T.ShaderMaterial({
+    side: T.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    forceSinglePass: true,
+    uniforms: {
+      uTime: { value: 0 },
+      uMist: { value: new T.Color('#d4dbc1') },
+      uCover: { value: 1 },
+    },
+    vertexShader: `
+      uniform float uTime;
+      varying vec2 vRim;
+      varying float vHeight;
+      varying float vDistance;
+      void main() {
+        vec3 p = position;
+        vRim = p.xz;
+        vHeight = uv.y;
+        p.y += uv.y * (sin(p.x * 0.27 + p.z * 0.21 + uTime * 0.67) * 0.41
+                      + sin(p.z * 0.48 - uTime * 0.43) * 0.23);
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+        vDistance = -mvPosition.z;
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uMist;
+      uniform float uCover;
+      varying vec2 vRim;
+      varying float vHeight;
+      varying float vDistance;
+      void main() {
+        float flow = vRim.x * 0.21 + vRim.y * 0.28 - uTime * 0.37;
+        float curl = sin(vRim.y * 0.64 + uTime * 0.29) + sin(vRim.x * 0.48 - uTime * 0.31);
+        float wisps = sin(flow + curl * 0.64 + vHeight * 12.0) * 0.5 + 0.5;
+        float body = smoothstep(0.0, 0.11, vHeight) * (1.0 - smoothstep(0.22, 1.0, vHeight));
+        float distanceFade = smoothstep(0.1, 1.6, vDistance);
+        float opacity = body * mix(0.21, 0.56, wisps) * distanceFade;
+        gl_FragColor = vec4(uMist * mix(0.88, 1.09, wisps), opacity * uCover);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  }), []);
+  useEffect(() => () => {
+    geometry.dispose();
+    material.dispose();
+  }, [geometry, material]);
+
+  useFrame(({ clock }, dt) => {
+    if (!mesh.current) return;
+    cover.current = T.MathUtils.damp(cover.current, unlocked ? 0 : 1, 2.8, dt);
+    mesh.current.visible = cover.current > 0.015;
+    if (!mesh.current.visible) return;
+    mesh.current.scale.setScalar(1 + (1 - cover.current) * 0.12);
+    material.uniforms.uCover.value = cover.current;
+    material.uniforms.uTime.value = clock.elapsedTime;
+    if (moodRef.current) material.uniforms.uMist.value.copy(moodRef.current.fogColor);
+  });
+
+  return (
+    <mesh ref={mesh} name="Sương Lãng Quên" geometry={geometry} material={material} renderOrder={1}
+      position={[MIST_BARRIER.cx, 0, MIST_BARRIER.cz]} />
   );
 }
 
@@ -622,11 +975,151 @@ function EffectParticles({ vfxQueueRef }) {
   );
 }
 
-export default function LivingWorld({ moodRef, boatPosRef, skiff, vfxQueueRef }) {
+const FIREWORK_PAPERS = 22;
+const FESTIVAL_COLORS = ['#a94441', '#e7ce96', '#f5efe4', '#70a58b'].map((color) => new T.Color(color));
+
+function makeFestivalProps() {
+  const skyParts = [];
+  colorPart(skyParts, new T.CylinderGeometry(0.20, 0.13, 0.31, 8), '#ddad72');
+  colorPart(skyParts, new T.CylinderGeometry(0.20, 0.20, 0.025, 8).translate(0, 0.15, 0), '#8e191b');
+  colorPart(skyParts, new T.CylinderGeometry(0.13, 0.13, 0.025, 8).translate(0, -0.15, 0), '#8e191b');
+  const waterParts = [];
+  colorPart(waterParts, new T.CylinderGeometry(0.24, 0.17, 0.074, 8), '#235c47');
+  for (let i = 0; i < 6; i++) {
+    colorPart(waterParts, new T.ConeGeometry(0.09, 0.17, 4).rotateZ(-0.7)
+      .translate(0.13, 0.07, 0).rotateY(i * Math.PI / 3), '#ae5a55');
+  }
+  colorPart(waterParts, new T.CylinderGeometry(0.067, 0.085, 0.14, 6).translate(0, 0.09, 0), '#f0d49c');
+
+  const sky = [];
+  const floats = [];
+  const fireworks = [];
+  const fullTurn = Math.PI * 2;
+  REGIONS.forEach(({ center }, region) => {
+    for (let i = 0; i < 13; i++) {
+      const angle = i * 2.39996 + region;
+      const radius = 4 + i * 0.56;
+      const x = center.x + Math.cos(angle) * radius;
+      const z = center.z + Math.sin(angle) * radius;
+      sky.push({ x, z, y: Math.max(0, terrainHeight(x, z)), phase: (i * 0.618 + region * 0.2) % 1 });
+    }
+    for (let i = 0; i < 12; i++) {
+      const angle = i * fullTurn / 12 + region;
+      for (let radius = 7; radius <= 25; radius += 0.8) {
+        const x = center.x + Math.cos(angle) * radius;
+        const z = center.z + Math.sin(angle) * radius;
+        if (terrainHeight(x, z) > -0.24 || !canRow(x, z, { mistUnlocked: true })) continue;
+        floats.push({ x, z, angle });
+        break;
+      }
+    }
+    fireworks.push({ x: center.x, z: center.z + 3, y: terrainHeight(center.x, center.z) + 6.1 });
+  });
+  return { skyGeometry: finishParts(skyParts), waterGeometry: finishParts(waterParts), sky, floats, fireworks };
+}
+
+function FestivalLights({ startedAt }) {
+  const { skyGeometry, waterGeometry, sky, floats, fireworks } = useMemo(makeFestivalProps, []);
+  const skyMesh = useRef();
+  const waterMesh = useRef();
+  const paperMesh = useRef();
+  const start = useRef(null);
+  const motion = useRef(false);
+  const transform = useMemo(() => new T.Object3D(), []);
+
+  useEffect(() => () => {
+    skyGeometry.dispose();
+    waterGeometry.dispose();
+  }, [skyGeometry, waterGeometry]);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => { motion.current = !preference.matches; };
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (!skyMesh.current || !waterMesh.current || !paperMesh.current) return;
+    start.current ??= clock.elapsedTime;
+    const elapsed = clock.elapsedTime - start.current;
+    const time = motion.current ? elapsed : 0;
+    sky.forEach(({ x, y, z, phase }, index) => {
+      const lift = (time * 0.035 + phase) % 1;
+      transform.position.set(x + Math.sin(lift * 4 + index) * 1.2, y + 2.4 + lift * 11, z + lift * 1.8);
+      transform.rotation.set(0, index + time * 0.12, 0.13 * Math.sin(time + index));
+      transform.scale.setScalar(T.MathUtils.smoothstep(lift, 0, 0.13) * (1 - T.MathUtils.smoothstep(lift, 0.81, 1)));
+      transform.updateMatrix();
+      skyMesh.current.setMatrixAt(index, transform.matrix);
+    });
+    floats.forEach(({ x, z, angle }, index) => {
+      transform.position.set(x + Math.sin(time * 0.35 + angle) * 0.26, waveHeight(x, z, clock.elapsedTime) + 0.09, z);
+      transform.rotation.set(0.09 * Math.sin(time + angle), angle + time * 0.21, 0);
+      transform.scale.setScalar(1 + 0.1 * Math.sin(index));
+      transform.updateMatrix();
+      waterMesh.current.setMatrixAt(index, transform.matrix);
+    });
+    skyMesh.current.instanceMatrix.needsUpdate = true;
+    waterMesh.current.instanceMatrix.needsUpdate = true;
+    skyMesh.current.visible = true;
+    waterMesh.current.visible = true;
+
+    let count = 0;
+    const burstTime = startedAt === null ? Infinity : (performance.now() - startedAt) / 1000;
+    if (motion.current && burstTime < 16) {
+      fireworks.forEach(({ x, y, z }, region) => {
+        const shifted = burstTime - 0.9 - region * 0.37;
+        const age = shifted % 3.2;
+        if (shifted < 0 || age > 1.9) return;
+        const radius = 3.1 * (1 - Math.exp(-age * 2));
+        for (let i = 0; i < FIREWORK_PAPERS; i++) {
+          const angle = i * 2.39996 + Math.floor(shifted / 3.2);
+          const height = (i / (FIREWORK_PAPERS - 1)) * 2 - 1;
+          const planar = radius * Math.sqrt(1 - height * height);
+          transform.position.set(x + Math.cos(angle) * planar, y + height * radius - age * age * 0.56, z + Math.sin(angle) * planar);
+          transform.rotation.set(i + age * 4, age * 5, angle);
+          transform.scale.setScalar(1 - T.MathUtils.smoothstep(age, 0.65, 1.9));
+          transform.updateMatrix();
+          paperMesh.current.setMatrixAt(count, transform.matrix);
+          paperMesh.current.setColorAt(count, FESTIVAL_COLORS[i % FESTIVAL_COLORS.length]);
+          count++;
+        }
+      });
+    }
+    paperMesh.current.count = count;
+    paperMesh.current.visible = count > 0;
+    if (count) {
+      paperMesh.current.instanceMatrix.needsUpdate = true;
+      if (paperMesh.current.instanceColor) paperMesh.current.instanceColor.needsUpdate = true;
+    }
+  });
+
+  return (
+    <>
+      <instancedMesh ref={skyMesh} args={[skyGeometry, null, sky.length]} visible={false} frustumCulled={false} name="Đèn trời lễ hội">
+        <meshBasicMaterial vertexColors />
+      </instancedMesh>
+      <instancedMesh ref={waterMesh} args={[waterGeometry, null, floats.length]} visible={false} frustumCulled={false} name="Hoa đăng lễ hội">
+        <meshBasicMaterial vertexColors />
+      </instancedMesh>
+      <instancedMesh ref={paperMesh} args={[null, null, fireworks.length * FIREWORK_PAPERS]} visible={false} frustumCulled={false} name="Pháo hoa giấy dó">
+        <boxGeometry args={[0.12, 0.07, 0.014]} />
+        <meshBasicMaterial />
+      </instancedMesh>
+    </>
+  );
+}
+
+export default function LivingWorld({ moodRef, boatPosRef, skiff, vfxQueueRef, mistUnlocked, festivalActive, festivalStartedAt }) {
   return (
     <>
       <SwayingTrees />
       <SwayingReeds />
+      <RegionalVegetation />
+      <MarketSkiffs />
+      <MistCurtain moodRef={moodRef} unlocked={mistUnlocked} />
+      {festivalActive && <FestivalLights startedAt={festivalStartedAt} />}
       <FloatingSampan boatPosRef={boatPosRef} moodRef={moodRef} skiff={skiff} />
       <SwingingLanterns moodRef={moodRef} />
       <SwimmingFish />

@@ -40,6 +40,19 @@ function Resolve-AgyFlags([string]$userFlags) {
   return ""
 }
 
+function Resolve-CodexCmd {
+  $prompt = '"Doc prompts/codex.md va lam theo"'
+  try {
+    $execHelp = (cmd.exe /c "codex exec --help < NUL 2>&1") -join "`n"
+    if ($execHelp -match '--full-auto') { return "codex exec --full-auto $prompt" }
+    if ($execHelp -match '--sandbox') { return "codex exec --sandbox workspace-write $prompt" }
+
+    $rootHelp = (cmd.exe /c "codex --help < NUL 2>&1") -join "`n"
+    if ($rootHelp -match '--full-auto') { return "codex --full-auto exec $prompt" }
+  } catch {}
+  return "codex exec $prompt"
+}
+
 function Smart-Sleep([int]$totalSeconds) {
   $end = (Get-Date).AddSeconds($totalSeconds)
   while ((Get-Date) -lt $end) {
@@ -201,7 +214,7 @@ $taskLines
   Set-Content -Path "BATCH_PLAN.md" -Value $content -Encoding UTF8
 }
 
-# --- Chống ngủ Windows trong suốt thời gian chạy ---
+# --- Chống ngủ Windows (đã sửa lỗi UInt32) ---
 if (-not ([System.Management.Automation.PSTypeName]'PowerState').Type) {
   Add-Type -TypeDefinition @"
 using System;
@@ -218,6 +231,7 @@ public class PowerState {
 
 try {
   $AgyFlags = Resolve-AgyFlags $AgyFlags
+  $CodexCmd = Resolve-CodexCmd
 
   if ($StartAt) {
     $t = [datetime]::ParseExact($StartAt, 'HH:mm', $null)
@@ -272,7 +286,7 @@ try {
         continue
       }
 
-      $res = Run-Agent 'codex exec --full-auto "Doc prompts/codex.md va lam theo"' "logs\$stamp-$($batch.Start)-$($batch.End)-codex.txt"
+      $res = Run-Agent $CodexCmd "logs\$stamp-$($batch.Start)-$($batch.End)-codex.txt"
       if ($res -eq 'STOPPED') { Notify "Dung: thay file STOP"; break }
       if ($res -eq 'QUOTA') {
         $CodexBlockedUntil = (Get-Date).AddHours(5)

@@ -1,10 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { get, ref, runTransaction, update } from 'firebase/database';
+import { onValue, ref, runTransaction } from 'firebase/database';
 import { auth, rtdb } from '../../config/firebase';
-import { CHAPTERS } from '../content/chapters';
+import { canAccessMistIsland, CHAPTERS, HERITAGE_SEALS, MIST_SHRINE_SEAL } from '../content/chapters';
+import { FISHING_LOOT_BY_ID } from '../content/fishing';
+import { RACE_REWARD, RACE_SECONDS } from '../content/boatRace';
+import { EMPTY_SHOP, applyShopAction, sanitizeShop } from '../content/shopItems';
+import { TREASURES, TREASURE_BY_ID } from '../content/treasures';
 
 const STORAGE_KEY = 'vietverse.harbor.progress.v1';
+const MIGRATION_KEY = `${STORAGE_KEY}.legacyOwner`;
+const GUEST_SHOP_KEY = 'vietverse.harbor.guest.shop.v1';
+const GUEST = { uid: null, name: 'Nhà Khám Phá', coins: 0, exp: 0, shop: EMPTY_SHOP, wallet: 'ready' };
 
 export const REWARD_PER_CARD = { coins: 20, exp: 40, hints: 1 };
 export const NIGHT_CLUE_BONUS_HINTS = 3;
@@ -14,6 +21,16 @@ const EMPTY_STATE = {
   solved: {},   // { hanoi: true, ... } (woodblock ready to stamp at Xưởng In)
   printed: {},  // { hanoi: true, ... } (minted card + world restored)
   claimed: {},  // anti-double-claim receipt for Firebase RTDB coins/EXP
+  treasuresFound: {},
+  mapFragments: {},
+  puzzleSteps: {},
+  heritageSeals: {},
+  placedSeals: {},
+  lighthouseLit: false,
+  fishingHauls: {},
+  raceWins: {},
+  bestRaceSec: null,
+  shop: EMPTY_SHOP,
   nightBonusClaimed: false,
   hints: 3,
   coinsEarned: 0,
@@ -27,6 +44,16 @@ function sanitize(raw) {
     solved: { ...(raw.solved || {}) },
     printed: { ...(raw.printed || {}) },
     claimed: { ...(raw.claimed || {}) },
+    treasuresFound: { ...raw.treasuresFound },
+    mapFragments: { ...raw.mapFragments },
+    puzzleSteps: { ...raw.puzzleSteps },
+    heritageSeals: mergeSeals({}, raw.heritageSeals),
+    placedSeals: mergeSeals({}, raw.placedSeals),
+    lighthouseLit: raw.lighthouseLit === true,
+    fishingHauls: { ...raw.fishingHauls },
+    raceWins: { ...raw.raceWins },
+    bestRaceSec: validRaceTime(raw.bestRaceSec) ? raw.bestRaceSec : null,
+    shop: sanitizeShop(raw.shop),
     nightBonusClaimed: Boolean(raw.nightBonusClaimed),
     hints: typeof raw.hints === 'number' && Number.isFinite(raw.hints) ? Math.max(0, raw.hints) : 3,
     coinsEarned: typeof raw.coinsEarned === 'number' ? raw.coinsEarned : 0,
@@ -34,20 +61,113 @@ function sanitize(raw) {
   };
 }
 
-function readLocal() {
-  try {
-    return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-  } catch {
-    return { ...EMPTY_STATE };
-  }
+function validRaceTime(value) {
+  return Number.isFinite(value) && value > 0 && value <= RACE_SECONDS;
 }
 
-function writeLocal(next) {
+function progressKey(uid) {
+  return uid ? `${STORAGE_KEY}:${uid}` : STORAGE_KEY;
+}
+
+function readLocal(uid = null) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const raw = JSON.parse(localStorage.getItem(progressKey(uid)));
+    if (raw || !uid) return sanitize(raw);
+
+    const legacyOwner = localStorage.getItem(MIGRATION_KEY);
+    const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (legacy && !Object.hasOwn(legacy, 'fishingHauls') && (!legacyOwner || legacyOwner === uid)) {
+      localStorage.setItem(MIGRATION_KEY, uid);
+      return sanitize(legacy);
+    }
+  } catch {
+    // Storage may be disabled in private contexts.
+  }
+  return { ...EMPTY_STATE };
+}
+
+function writeLocal(next, uid) {
+  try {
+    localStorage.setItem(progressKey(uid), JSON.stringify(next));
   } catch {
     // ignore storage quota
   }
+}
+
+function readGuestShop(fallback = EMPTY_SHOP) {
+  try {
+    const raw = localStorage.getItem(GUEST_SHOP_KEY);
+    if (raw) return sanitizeShop(JSON.parse(raw));
+  } catch {
+    // The guest can still shop in memory when storage is disabled.
+  }
+  return fallback;
+}
+
+function activitiesFrom(progress) {
+  const { fishingHauls, raceWins, bestRaceSec } = progress ?? EMPTY_STATE;
+  return { fishingHauls, raceWins, bestRaceSec };
+}
+
+function mergeSeals(current, incoming) {
+  const fresh = HERITAGE_SEALS.filter(({ id }) => !current[id] && incoming?.[id] === true);
+  if (!fresh.length) return current;
+  return { ...current, ...Object.fromEntries(fresh.map(({ id }) => [id, true])) };
+}
+
+function expeditionFrom(progress) {
+  const { treasuresFound, mapFragments, puzzleSteps, heritageSeals, placedSeals, lighthouseLit } = progress ?? EMPTY_STATE;
+  return { treasuresFound, mapFragments, puzzleSteps, heritageSeals, placedSeals, lighthouseLit, ...activitiesFrom(progress) };
+}
+
+function addExpedition(progress, discoveries) {
+  const { treasuresFound, mapFragments, puzzleSteps, heritageSeals } = progress;
+  const fresh = TREASURES.filter(({ id }) => discoveries.treasuresFound?.[id] && !treasuresFound[id]);
+  const fragments = { ...mapFragments, ...discoveries.mapFragments };
+  const fishingHauls = { ...progress.fishingHauls };
+  let fishingCoins = 0;
+  // Each session sends its running totals so retries and reconnects can safely replay them.
+  for (const [session, incoming] of Object.entries(discoveries.fishingHauls || {})) {
+    const tally = { ...fishingHauls[session] };
+    for (const [id, count] of Object.entries(incoming || {})) {
+      if (!Object.hasOwn(FISHING_LOOT_BY_ID, id)) continue;
+      const previous = tally[id] || 0;
+      if (!Number.isSafeInteger(count) || count <= previous) continue;
+      const loot = FISHING_LOOT_BY_ID[id];
+      tally[id] = count;
+      fishingCoins += (count - previous) * loot.coins;
+      if (loot.fragment) fragments[loot.fragment] = true;
+    }
+    fishingHauls[session] = tally;
+  }
+  const raceWins = { ...progress.raceWins };
+  let raceCoins = 0;
+  for (const [session, count] of Object.entries(discoveries.raceWins || {})) {
+    const previous = raceWins[session] || 0;
+    if (!Number.isSafeInteger(count) || count <= previous) continue;
+    raceWins[session] = count;
+    raceCoins += (count - previous) * RACE_REWARD.coins;
+  }
+  const bestRaceSec = validRaceTime(discoveries.bestRaceSec)
+    ? Math.min(progress.bestRaceSec ?? Infinity, discoveries.bestRaceSec)
+    : progress.bestRaceSec;
+  return {
+    ...progress,
+    treasuresFound: { ...treasuresFound, ...discoveries.treasuresFound },
+    mapFragments: fragments,
+    puzzleSteps: { ...puzzleSteps, ...discoveries.puzzleSteps },
+    heritageSeals: mergeSeals(heritageSeals, {
+      ...discoveries.heritageSeals,
+      ...(bestRaceSec ? { [RACE_REWARD.seal]: true } : {}),
+    }),
+    placedSeals: mergeSeals(progress.placedSeals, discoveries.placedSeals),
+    lighthouseLit: progress.lighthouseLit || discoveries.lighthouseLit === true,
+    fishingHauls,
+    raceWins,
+    bestRaceSec,
+    coinsEarned: progress.coinsEarned + fishingCoins + raceCoins + fresh.reduce((sum, treasure) => sum + treasure.coins, 0),
+    expEarned: progress.expEarned + fresh.reduce((sum, treasure) => sum + treasure.exp, 0),
+  };
 }
 
 function mergeProgress(localState, remoteState) {
@@ -57,22 +177,41 @@ function mergeProgress(localState, remoteState) {
   const solved = { ...l.solved, ...r.solved };
   const printed = { ...l.printed, ...r.printed };
   const claimed = { ...l.claimed, ...r.claimed };
+  const fromLocal = addExpedition(l, expeditionFrom(r));
+  const fromRemote = addExpedition(r, expeditionFrom(l));
   return {
+    ...fromLocal,
     rubbings,
     solved,
     printed,
     claimed,
     nightBonusClaimed: l.nightBonusClaimed || r.nightBonusClaimed,
     hints: Math.max(l.hints, r.hints),
-    coinsEarned: Math.max(l.coinsEarned, r.coinsEarned),
-    expEarned: Math.max(l.expEarned, r.expEarned),
+    coinsEarned: Math.max(fromLocal.coinsEarned, fromRemote.coinsEarned),
+    expEarned: Math.max(fromLocal.expEarned, fromRemote.expEarned),
   };
 }
 
+function mergeSharedExpedition(local, incoming) {
+  const before = expeditionFrom(local);
+  const next = addExpedition(local, expeditionFrom(incoming));
+  return JSON.stringify(expeditionFrom(next)) === JSON.stringify(before) ? local : next;
+}
+
 export function useHarborProgress() {
+  const [sessionId] = useState(() => `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const [progress, setProgress] = useState(readLocal);
-  const [userInfo, setUserInfo] = useState({ uid: null, name: 'Nhà Khám Phá', coins: 0, exp: 0 });
+  const progressRef = useRef(progress);
+  const localUid = useRef(null);
+  const [userInfo, setUserInfo] = useState({ ...GUEST, wallet: 'loading' });
+  const [guestShop, setGuestShop] = useState(() => readGuestShop());
   const [notice, setNotice] = useState(null);
+  const pendingShop = useRef(null);
+  const saveProgress = useCallback((next) => {
+    progressRef.current = next;
+    writeLocal(next, localUid.current);
+    setProgress(next);
+  }, []);
 
   const pushNotice = useCallback((title, body) => {
     const id = Date.now() + Math.random();
@@ -84,115 +223,256 @@ export function useHarborProgress() {
 
   // Sync with Firebase Auth + RTDB players/{uid}
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
+    let stopPlayer;
+    const stopAuth = onAuthStateChanged(auth, (user) => {
+      stopPlayer?.();
+      const owner = user?.uid ?? null;
+      if (localUid.current !== owner) {
+        localUid.current = owner;
+        saveProgress(readLocal(owner));
+      }
       if (!user) {
-        setUserInfo({ uid: null, name: 'Nhà Khám Phá', coins: 0, exp: 0 });
+        setUserInfo(GUEST);
         return;
       }
-      try {
-        const playerRef = ref(rtdb, `players/${user.uid}`);
-        const snap = await get(playerRef);
+      const account = { ...GUEST, uid: user.uid, name: user.displayName || GUEST.name, shop: progressRef.current.shop };
+      setUserInfo({ ...account, wallet: 'loading' });
+      let loaded = false;
+      stopPlayer = onValue(ref(rtdb, `players/${user.uid}`), (snap) => {
+        if (auth.currentUser?.uid !== user.uid) return;
         const data = snap.val() || {};
+        const shop = sanitizeShop(data.harborProgress?.shop);
+        const local = progressRef.current;
+        const shopChanged = JSON.stringify(local.shop) !== JSON.stringify(shop);
+        if (data.harborProgress || shopChanged) {
+          const next = loaded ? mergeSharedExpedition(local, data.harborProgress) : mergeProgress(local, data.harborProgress);
+          if (next !== local || shopChanged) saveProgress({ ...next, shop });
+        }
+        loaded = true;
         setUserInfo({
-          uid: user.uid,
-          name: data.name || user.displayName || 'Nhà Khám Phá',
+          ...account,
+          name: data.name || account.name,
           coins: data.coins || 0,
           exp: data.exp || 0,
+          shop,
         });
-        if (data.harborProgress) {
-          setProgress((prev) => {
-            const merged = mergeProgress(prev, data.harborProgress);
-            writeLocal(merged);
-            return merged;
-          });
-        }
-      } catch {
-        setUserInfo({
-          uid: user.uid,
-          name: user.displayName || 'Nhà Khám Phá',
-          coins: 0,
-          exp: 0,
-        });
-      }
+      }, () => {
+        if (auth.currentUser?.uid === user.uid) setUserInfo({ ...account, wallet: 'unavailable' });
+      });
     });
-    return () => unsub();
-  }, []);
+    return () => {
+      stopAuth();
+      stopPlayer?.();
+    };
+  }, [saveProgress]);
 
-  const persistRemote = useCallback((next, uid) => {
+  useEffect(() => {
+    function syncLocal(event) {
+      if (event.key === GUEST_SHOP_KEY) setGuestShop(readGuestShop());
+      if (event.key !== progressKey(localUid.current) || !event.newValue) return;
+      const local = progressRef.current;
+      const next = mergeSharedExpedition(local, readLocal(localUid.current));
+      if (next !== local) saveProgress(next);
+    }
+    window.addEventListener('storage', syncLocal);
+    return () => window.removeEventListener('storage', syncLocal);
+  }, [saveProgress]);
+
+  const expeditionJson = useMemo(() => JSON.stringify(expeditionFrom(progress)), [progress]);
+  const uid = userInfo.uid;
+  useEffect(() => {
+    if (!uid || userInfo.wallet !== 'ready' || auth.currentUser?.uid !== uid) return;
+    const discoveries = JSON.parse(expeditionJson);
+    if (!discoveries.lighthouseLit && Object.values(discoveries).every((value) => !value || Object.keys(value).length === 0)) return;
+
+    runTransaction(ref(rtdb, `players/${uid}`), (current) => {
+      if (auth.currentUser?.uid !== uid) return;
+      const player = current || {};
+      const previous = sanitize(player.harborProgress);
+      const next = addExpedition(previous, discoveries);
+      if (JSON.stringify(expeditionFrom(previous)) === JSON.stringify(expeditionFrom(next))) return;
+      return {
+        ...player,
+        coins: (player.coins || 0) + next.coinsEarned - previous.coinsEarned,
+        exp: (player.exp || 0) + next.expEarned - previous.expEarned,
+        harborProgress: next,
+      };
+    }, { applyLocally: false }).catch(() => {});
+  }, [expeditionJson, uid, userInfo.wallet]);
+
+  const recordExpedition = useCallback((discoveries) => {
+    saveProgress(addExpedition(progressRef.current, discoveries));
+  }, [saveProgress]);
+
+  const placeHeritageSeal = useCallback((id) => {
+    const current = progressRef.current;
+    if (!HERITAGE_SEALS.some((seal) => seal.id === id) || current.heritageSeals[id] !== true || current.placedSeals[id]) return false;
+    recordExpedition({ placedSeals: { [id]: true } });
+    return true;
+  }, [recordExpedition]);
+
+  const claimShrineSeal = useCallback(() => {
+    const current = progressRef.current;
+    if (!canAccessMistIsland(current) || current.heritageSeals[MIST_SHRINE_SEAL]) return false;
+    recordExpedition({ heritageSeals: { [MIST_SHRINE_SEAL]: true } });
+    return true;
+  }, [recordExpedition]);
+
+  const recordFishingCatch = useCallback((id) => {
+    if (!Object.hasOwn(FISHING_LOOT_BY_ID, id)) return;
+    const count = progressRef.current.fishingHauls[sessionId]?.[id] || 0;
+    recordExpedition({ fishingHauls: { [sessionId]: { [id]: count + 1 } } });
+  }, [recordExpedition, sessionId]);
+
+  const recordRaceResult = useCallback((seconds) => {
+    if (!validRaceTime(seconds)) return null;
+    const previous = progressRef.current;
+    const newBest = previous.bestRaceSec === null || seconds < previous.bestRaceSec;
+    const newSeal = !previous.heritageSeals[RACE_REWARD.seal];
+    recordExpedition({ bestRaceSec: seconds, raceWins: { [sessionId]: (previous.raceWins[sessionId] || 0) + 1 } });
+    return { newBest, newSeal };
+  }, [recordExpedition, sessionId]);
+
+  const shopAction = useCallback(async (id, action) => {
+    if (userInfo.wallet !== 'ready' || (auth.currentUser?.uid ?? null) !== uid) return 'unavailable';
+    if (!uid) {
+      const updateGuestShop = () => {
+        if (auth.currentUser) return 'unavailable';
+        const current = readGuestShop(guestShop);
+        const progress = mergeSharedExpedition(progressRef.current, readLocal());
+        const result = applyShopAction(current, progress.coinsEarned - current.spent, id, action);
+        if (result.shop) {
+          try {
+            localStorage.setItem(GUEST_SHOP_KEY, JSON.stringify(result.shop));
+          } catch {
+            // Retain the purchase in this visit when storage is unavailable.
+          }
+          setGuestShop(result.shop);
+        }
+        return result.status;
+      };
+      return navigator.locks ? navigator.locks.request(GUEST_SHOP_KEY, updateGuestShop) : updateGuestShop();
+    }
+
+    if (pendingShop.current?.uid === uid) return 'pending';
+    const request = { uid };
+    pendingShop.current = request;
+    const discoveries = expeditionFrom(progressRef.current);
+    let status = 'unavailable';
+    try {
+      const result = await runTransaction(ref(rtdb, `players/${uid}`), (current) => {
+        if (auth.currentUser?.uid !== uid) return;
+        const player = current || {};
+        const previous = sanitize(player.harborProgress);
+        const next = addExpedition(previous, discoveries);
+        const balance = (player.coins || 0) + next.coinsEarned - previous.coinsEarned;
+        const purchase = applyShopAction(next.shop, balance, id, action);
+        status = purchase.status;
+        // Returning the current value lets Firebase retry if its initial cache was stale.
+        if (!purchase.shop) return current;
+        return {
+          ...player,
+          coins: balance - purchase.charge,
+          exp: (player.exp || 0) + next.expEarned - previous.expEarned,
+          harborProgress: { ...next, shop: purchase.shop },
+        };
+      }, { applyLocally: false });
+      return result.committed ? status : 'unavailable';
+    } catch {
+      return 'unavailable';
+    } finally {
+      if (pendingShop.current === request) pendingShop.current = null;
+    }
+  }, [guestShop, uid, userInfo.wallet]);
+
+  const recordTreasure = useCallback((id) => {
+    const treasure = TREASURE_BY_ID[id];
+    if (!treasure || progressRef.current.treasuresFound[id]) return false;
+    const { fragment, seal } = treasure;
+    recordExpedition({
+      treasuresFound: { [id]: true },
+      mapFragments: fragment ? { [fragment]: true } : {},
+      heritageSeals: seal ? { [seal]: true } : {},
+    });
+    return true;
+  }, [recordExpedition]);
+
+  const persistRemote = useCallback((patch, uid) => {
     if (!uid) return;
-    update(ref(rtdb, `players/${uid}`), { harborProgress: next }).catch(() => {});
+    runTransaction(ref(rtdb, `players/${uid}`), (current) => {
+      const player = current || {};
+      const hp = sanitize(player.harborProgress);
+      const rubbings = { ...hp.rubbings, ...patch.rubbings };
+      const solved = { ...hp.solved, ...patch.solved };
+      const nightBonus = patch.rubbings && !hp.nightBonusClaimed && CHAPTERS.every(({ id }) => rubbings[id]);
+      return {
+        ...player,
+        harborProgress: {
+          ...hp,
+          rubbings,
+          solved,
+          nightBonusClaimed: hp.nightBonusClaimed || Boolean(nightBonus),
+          hints: Math.max(0, hp.hints + (nightBonus ? NIGHT_CLUE_BONUS_HINTS : 0) + (patch.hintsDelta || 0)),
+        },
+      };
+    }).catch(() => {});
   }, []);
 
   // Record a discovered Night Memory Ink rubbing (grants +3 Dragon Hints once all 3 are found!)
   const recordRubbing = useCallback(
     (chapterId) => {
-      setProgress((prev) => {
-        if (prev.rubbings[chapterId]) return prev;
-        const rubbings = { ...prev.rubbings, [chapterId]: true };
-        const foundCount = CHAPTERS.filter((c) => rubbings[c.id]).length;
-        let hints = prev.hints;
-        let nightBonusClaimed = prev.nightBonusClaimed;
-        if (foundCount === CHAPTERS.length && !nightBonusClaimed) {
-          nightBonusClaimed = true;
-          hints += NIGHT_CLUE_BONUS_HINTS;
-          pushNotice(
-            'Khai mở đủ 3 Dấu Mực Ẩn!',
-            `Rồng Hồng tặng bạn +${NIGHT_CLUE_BONUS_HINTS} lượt Hỏi Rồng Hồng cho hành trình.`
-          );
-        } else {
-          pushNotice('Đã lưu Dấu Mực Ẩn', `Thu thập được ${foundCount}/${CHAPTERS.length} dấu tích ban đêm.`);
-        }
-        const next = { ...prev, rubbings, hints, nightBonusClaimed };
-        writeLocal(next);
-        persistRemote(next, userInfo.uid);
-        return next;
-      });
+      const prev = progressRef.current;
+      if (prev.rubbings[chapterId]) return;
+      const rubbings = { ...prev.rubbings, [chapterId]: true };
+      const foundCount = CHAPTERS.filter((c) => rubbings[c.id]).length;
+      const nightBonus = foundCount === CHAPTERS.length && !prev.nightBonusClaimed;
+      if (nightBonus) {
+        pushNotice(
+          'Khai mở đủ 3 Dấu Mực Ẩn!',
+          `Rồng Hồng tặng bạn +${NIGHT_CLUE_BONUS_HINTS} lượt Hỏi Rồng Hồng cho hành trình.`
+        );
+      } else {
+        pushNotice('Đã lưu Dấu Mực Ẩn', `Thu thập được ${foundCount}/${CHAPTERS.length} dấu tích ban đêm.`);
+      }
+      const hints = prev.hints + (nightBonus ? NIGHT_CLUE_BONUS_HINTS : 0);
+      saveProgress({ ...prev, rubbings, hints, nightBonusClaimed: prev.nightBonusClaimed || nightBonus });
+      persistRemote({ rubbings }, userInfo.uid);
     },
-    [persistRemote, pushNotice, userInfo.uid]
+    [persistRemote, pushNotice, saveProgress, userInfo.uid]
   );
 
   // Mark a station's challenge as solved (earns carved woodblock to bring to Xưởng In)
   const recordSolved = useCallback(
     (chapterId) => {
-      setProgress((prev) => {
-        if (prev.solved[chapterId]) return prev;
-        const next = {
-          ...prev,
-          solved: { ...prev.solved, [chapterId]: true },
-        };
-        writeLocal(next);
-        persistRemote(next, userInfo.uid);
-        return next;
-      });
+      const prev = progressRef.current;
+      if (prev.solved[chapterId]) return;
+      const solved = { ...prev.solved, [chapterId]: true };
+      saveProgress({ ...prev, solved });
+      persistRemote({ solved }, userInfo.uid);
     },
-    [persistRemote, userInfo.uid]
+    [persistRemote, saveProgress, userInfo.uid]
   );
 
   // Mint card at Xưởng In (awards coins/EXP once per chapter with RTDB transaction safety)
   const recordPrinted = useCallback(
     async (chapterId) => {
-      let grantedNow = false;
-      setProgress((prev) => {
-        const alreadyClaimed = Boolean(prev.claimed[chapterId]);
-        grantedNow = !alreadyClaimed;
-        const next = {
-          ...prev,
-          solved: { ...prev.solved, [chapterId]: true },
-          printed: { ...prev.printed, [chapterId]: true },
-          claimed: { ...prev.claimed, [chapterId]: true },
-          hints: prev.hints + (alreadyClaimed ? 0 : REWARD_PER_CARD.hints),
-          coinsEarned: prev.coinsEarned + (alreadyClaimed ? 0 : REWARD_PER_CARD.coins),
-          expEarned: prev.expEarned + (alreadyClaimed ? 0 : REWARD_PER_CARD.exp),
-        };
-        writeLocal(next);
-        return next;
+      const prev = progressRef.current;
+      const grantedNow = !prev.claimed[chapterId];
+      saveProgress({
+        ...prev,
+        solved: { ...prev.solved, [chapterId]: true },
+        printed: { ...prev.printed, [chapterId]: true },
+        claimed: { ...prev.claimed, [chapterId]: true },
+        hints: prev.hints + (grantedNow ? REWARD_PER_CARD.hints : 0),
+        coinsEarned: prev.coinsEarned + (grantedNow ? REWARD_PER_CARD.coins : 0),
+        expEarned: prev.expEarned + (grantedNow ? REWARD_PER_CARD.exp : 0),
       });
 
       const uid = userInfo.uid;
       if (uid) {
         try {
           const playerRef = ref(rtdb, `players/${uid}`);
-          const res = await runTransaction(playerRef, (current) => {
+          await runTransaction(playerRef, (current) => {
             const p = current || { coins: 0, exp: 0 };
             const hp = sanitize(p.harborProgress);
             const firstTime = !hp.claimed[chapterId];
@@ -208,37 +488,24 @@ export function useHarborProgress() {
             }
             p.harborProgress = hp;
             return p;
-          });
-          const val = res.snapshot?.val();
-          if (val) {
-            setUserInfo((prev) => ({
-              ...prev,
-              coins: val.coins || prev.coins,
-              exp: val.exp || prev.exp,
-            }));
-          }
+          }, { applyLocally: false });
         } catch {
           // Offline or permission fallback already saved locally
         }
       }
       return grantedNow;
     },
-    [userInfo.uid]
+    [saveProgress, userInfo.uid]
   );
 
   // Spend 1 Dragon Hint
   const spendHint = useCallback(() => {
-    let ok = false;
-    setProgress((prev) => {
-      if (prev.hints <= 0) return prev;
-      ok = true;
-      const next = { ...prev, hints: prev.hints - 1 };
-      writeLocal(next);
-      persistRemote(next, userInfo.uid);
-      return next;
-    });
-    return ok;
-  }, [persistRemote, userInfo.uid]);
+    const prev = progressRef.current;
+    if (prev.hints <= 0) return false;
+    saveProgress({ ...prev, hints: prev.hints - 1 });
+    persistRemote({ hintsDelta: -1 }, userInfo.uid);
+    return true;
+  }, [persistRemote, saveProgress, userInfo.uid]);
 
   const printedCount = CHAPTERS.filter((c) => progress.printed[c.id]).length;
   const solvedCount = CHAPTERS.filter((c) => progress.solved[c.id]).length;
@@ -256,6 +523,15 @@ export function useHarborProgress() {
     recordRubbing,
     recordSolved,
     recordPrinted,
+    recordTreasure,
+    recordExpedition,
+    placeHeritageSeal,
+    claimShrineSeal,
+    recordFishingCatch,
+    recordRaceResult,
+    shop: uid ? userInfo.shop : guestShop,
+    shopBalance: uid ? userInfo.coins : Math.max(0, progress.coinsEarned - guestShop.spent),
+    shopAction,
     spendHint,
     pushNotice,
   };

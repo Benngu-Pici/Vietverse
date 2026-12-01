@@ -5,15 +5,25 @@ import { PCFSoftShadowMap } from 'three';
 import Voyage from './world/Voyage';
 import { Joystick, useHelm } from './controls/input';
 import { useHarborSound } from './audio/useHarborSound';
-import { CHAPTERS, CHAPTER_BY_ID } from './content/chapters';
+import {
+  canAccessMistIsland, CHAPTERS, CHAPTER_BY_ID, countHeritageSeals, HERITAGE_SEALS, mistProgressText, MIST_SHRINE_SEAL,
+} from './content/chapters';
+import { MAP_FRAGMENTS, TREASURES, TREASURE_BY_ID } from './content/treasures';
+import { FISH, countFishingHauls } from './content/fishing';
+import { RACE_GATES, RACE_REWARD, RACE_SECONDS } from './content/boatRace';
+import { getCardById } from './content/cardCatalog';
 import { getDefaultNpcs, subscribeHarborNpcs } from './content/npcRegistry';
 import { useHarborProgress } from './progress/useHarborProgress';
 import ChallengeModal from './ui/ChallengeModal';
-import StampRitualModal from './ui/StampRitualModal';
+import StampRitualModal, { SealStationModal } from './ui/StampRitualModal';
 import AtlasDeckModal from './ui/AtlasDeckModal';
 import DebugOverlay, { parseDebugQuery } from './ui/DebugOverlay';
 import MinimapHud from './ui/MinimapHud';
-import { SKIFF_START_V2, SPAWN_V2 } from './world/terrain';
+import TreasureMapModal from './ui/TreasureMapModal';
+import FishingBar, { FishingJournal } from './ui/FishingBar';
+import ShopModal from './ui/ShopModal';
+import PassportModal from './ui/PassportModal';
+import { regionMetaAt, SKIFF_START_V2, SPAWN_V2, TELEPORT_SPOTS_V2 } from './world/terrain';
 import './game.css';
 
 class CanvasBoundary extends Component {
@@ -35,6 +45,46 @@ const MOODS = [
   { id: 'dusk', label: 'Hoàng hôn' },
   { id: 'night', label: 'Đêm đèn lồng' },
 ];
+
+function RaceHud({ race, best, onStart, onCancel, onClose }) {
+  const gateCount = RACE_GATES.length - 1;
+  const seal = getCardById(RACE_REWARD.seal);
+  return (
+    <section className="harbor-activity-panel harbor-race-panel" aria-label="Đường Đua Thuyền Hoa Đăng">
+      <strong>Đua Thuyền Hoa Đăng</strong>
+      {race.stage === 'ready' && (
+        <>
+          <p>Vượt {gateCount} cổng trong {RACE_SECONDS} giây. Chèo qua dải nước để tăng tốc.</p>
+          {best !== null && <p>Kỷ lục cá nhân · {best.toFixed(2)} giây</p>}
+          <button type="button" className="harbor-emote-btn is-active" onClick={onStart}>Bắt đầu đua <kbd>E</kbd></button>
+        </>
+      )}
+      {race.stage === 'racing' && (
+        <>
+          <dl className="harbor-race-stats">
+            <div><dt>Cổng</dt><dd aria-live="polite">{race.passed}/{gateCount}</dd></div>
+            <div><dt>Còn lại</dt><dd>{race.remaining} giây</dd></div>
+          </dl>
+          <button type="button" className="harbor-emote-btn" onClick={onCancel}>Dừng đua</button>
+        </>
+      )}
+      {race.stage === 'finished' && (
+        <>
+          <p>Tay Chèo Bến Vạn Sắc · {gateCount}/{gateCount} cổng · {race.seconds.toFixed(2)} giây · +{RACE_REWARD.coins} Xu</p>
+          <p>{race.newBest ? 'Kỷ lục mới!' : `Kỷ lục cá nhân · ${best?.toFixed(2)} giây`}</p>
+          {race.newSeal && <div className="harbor-race-seal"><img src={seal.image} alt="" /> Mảnh Ấn {seal.seal} · {seal.name}</div>}
+          <button type="button" className="harbor-emote-btn" onClick={onClose}>Đóng kết quả</button>
+        </>
+      )}
+      {(race.stage === 'expired' || race.stage === 'cancelled') && (
+        <>
+          <p>{race.stage === 'expired' ? `Hết giờ · ${race.passed}/${gateCount} cổng` : 'Đã dừng đua'}. Về cổng xuất phát để thử lại.</p>
+          <button type="button" className="harbor-emote-btn" onClick={onClose}>Đóng</button>
+        </>
+      )}
+    </section>
+  );
+}
 
 const EMOTES = [
   { id: 'wave', key: '1', label: 'Vẫy chào' },
@@ -108,19 +158,27 @@ function MoodIcon({ mood }) {
 }
 
 export default function GameRoute() {
-  const [region, setRegion] = useState('Làng Bến');
   const [moodIdx, setMoodIdx] = useState(0);
   const [activeEmote, setActiveEmote] = useState(null);
   const [emoteCommand, setEmoteCommand] = useState(null);
   const [skiffAction, setSkiffAction] = useState('');
   const [nearAction, setNearAction] = useState(null);
+  const [fieldAction, setFieldAction] = useState(null);
   const [dpr, setDpr] = useState([1, 1.75]);
   const [rubbing, setRubbing] = useState(null);
 
   // Stage 4 Gameplay Modals
   const [activeChapterId, setActiveChapterId] = useState(null);
   const [pressChapterId, setPressChapterId] = useState(null);
+  const [sealStation, setSealStation] = useState(null);
   const [atlasTab, setAtlasTab] = useState(null); // null | 'deck' | 'atlas'
+  const [treasureMapOpen, setTreasureMapOpen] = useState(false);
+  const [fishingCast, setFishingCast] = useState(null);
+  const [fishingJournalOpen, setFishingJournalOpen] = useState(false);
+  const [race, setRace] = useState(null);
+  const [shopOpen, setShopOpen] = useState(false);
+  const [passportOpen, setPassportOpen] = useState(false);
+  const [festivalStart, setFestivalStart] = useState(null);
   const [celebrateSeq, setCelebrateSeq] = useState(0);
 
   // V2 Debug Telemetry & Fast Teleport (?debug & ?debug&tp=<region>)
@@ -129,10 +187,15 @@ export default function GameRoute() {
   const debugEnabled = debugQuery.debug;
   const [npcs, setNpcs] = useState(() => getDefaultNpcs({ includeDebug: debugEnabled }));
   const [debugStats, setDebugStats] = useState(null);
+  const mapSpawn = TELEPORT_SPOTS_V2.find(({ id }) => id === debugQuery.tp) ?? SPAWN_V2;
+  const [{ label: region, id: audioRegion }, setRegion] = useState(() => {
+    const { id, shortName } = regionMetaAt(mapSpawn.x, mapSpawn.z);
+    return { id, label: shortName };
+  });
   const mapStateRef = useRef({
-    x: SPAWN_V2.x,
-    z: SPAWN_V2.z,
-    facing: SPAWN_V2.facing,
+    x: mapSpawn.x,
+    z: mapSpawn.z,
+    facing: mapSpawn.facing,
     boatX: SKIFF_START_V2.x,
     boatZ: SKIFF_START_V2.z,
     aboard: false,
@@ -176,7 +239,7 @@ export default function GameRoute() {
   }, []);
 
   const currentMood = MOODS[moodIdx];
-  const { enabled, toggle, play } = useHarborSound(currentMood.id);
+  const { enabled, toggle, volume, changeVolume, play } = useHarborSound(currentMood.id, audioRegion);
   const {
     progress,
     userInfo,
@@ -187,9 +250,45 @@ export default function GameRoute() {
     recordRubbing,
     recordSolved,
     recordPrinted,
+    recordTreasure,
+    recordExpedition,
+    placeHeritageSeal,
+    claimShrineSeal,
+    recordFishingCatch,
+    recordRaceResult,
+    shop,
+    shopBalance,
+    shopAction,
     spendHint,
     pushNotice,
   } = useHarborProgress();
+  const mistUnlocked = canAccessMistIsland(progress);
+  const festivalActive = progress.placedSeals[MIST_SHRINE_SEAL] === true;
+  const festivalStartedAt = festivalStart?.uid === userInfo.uid ? festivalStart.time : null;
+  const foundSealCount = countHeritageSeals(progress.heritageSeals);
+  const mistStatus = mistProgressText(progress);
+  const fishCounts = useMemo(() => countFishingHauls(progress.fishingHauls), [progress.fishingHauls]);
+  const fishSpecies = FISH.filter(({ id }) => fishCounts[id] > 0).length;
+  const handleFishingCatch = useCallback((loot) => {
+    recordFishingCatch(loot.id);
+    const extra = loot.fragment ? ' · Mảnh Dòng Nước và thư Gia Định đã vào sổ cá' : '';
+    pushNotice(loot.name, `+${loot.coins} Xu${extra}`);
+  }, [recordFishingCatch, pushNotice]);
+  const treasureCount = TREASURES.filter(({ id }) => progress.treasuresFound[id]).length;
+  const handleTreasure = useCallback((id) => {
+    const treasure = TREASURE_BY_ID[id];
+    if (!treasure || !recordTreasure(id)) return;
+    play('chest');
+    if (treasure.seal && !progress.heritageSeals[treasure.seal]) play('seal');
+    const reward = `+${treasure.coins} Xu · +${treasure.exp} EXP`;
+    pushNotice(treasure.name, treasure.fragment ? `${reward} · Mảnh Bản Đồ Cổ` : reward);
+  }, [play, progress.heritageSeals, recordTreasure, pushNotice]);
+  const handleMapFragment = useCallback((id) => {
+    const fragment = MAP_FRAGMENTS.find((item) => item.id === id);
+    if (!fragment) return;
+    recordExpedition({ mapFragments: { [id]: true } });
+    pushNotice(fragment.name, 'Đã ghép vào Bản Đồ Kho Báu.');
+  }, [recordExpedition, pushNotice]);
 
   const activeNpc = useMemo(
     () => (activeChapterId ? npcs.find((n) => n.id === activeChapterId) || null : null),
@@ -199,7 +298,7 @@ export default function GameRoute() {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || atlasTab);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -231,10 +330,13 @@ export default function GameRoute() {
     setActiveChapterId(id);
   }, []);
 
+  const openShop = useCallback(() => { setShopOpen(true); }, []);
+
   const openPress = useCallback(
     (explicitId) => {
       setActiveChapterId(null);
       setAtlasTab(null);
+      setSealStation(null);
       const targetId =
         explicitId ||
         readyToPrintIds[0] ||
@@ -250,6 +352,30 @@ export default function GameRoute() {
     },
     [readyToPrintIds, progress.printed, pushNotice]
   );
+
+  const handleMistShrine = useCallback(() => {
+    if (claimShrineSeal()) {
+      play('seal');
+      pushNotice('Mảnh Ấn 7 · Phố cổ Hội An', 'Mang ấn về Trống Đồng hoặc Xưởng In để Khai Ấn Hồi 4.');
+    } else if (!mistUnlocked) {
+      pushNotice('Miếu Cổ phủ sương', mistStatus);
+    } else {
+      pushNotice('Miếu Cổ Rồng Lạc Hồng', 'Bạn đã thỉnh Mảnh Ấn Hội An.');
+    }
+  }, [claimShrineSeal, mistStatus, mistUnlocked, play, pushNotice]);
+
+  const handlePlaceSeal = useCallback((id) => {
+    if (!placeHeritageSeal(id)) return;
+    if (id === MIST_SHRINE_SEAL) {
+      setFestivalStart({ uid: userInfo.uid, time: performance.now() });
+      setMoodIdx(MOODS.length - 1);
+      setSealStation(null);
+      play('festival');
+      pushNotice('Lễ Hội Hoa Đăng Toàn Quần Đảo', 'Hồi 4 đã khai ấn. Xem và tải Hộ chiếu từ thanh công cụ.');
+    } else {
+      play('stamp');
+    }
+  }, [placeHeritageSeal, play, pushNotice, userInfo.uid]);
 
   const handleMintComplete = useCallback(
     async (chapterId) => {
@@ -284,27 +410,29 @@ export default function GameRoute() {
 
   // ESC closes any active Stage 4 modal cleanly
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!modalOpen && !fishingCast) return;
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setActiveChapterId(null);
         setPressChapterId(null);
+        setSealStation(null);
         setAtlasTab(null);
+        setTreasureMapOpen(false);
+        setFishingJournalOpen(false);
+        setShopOpen(false);
+        setPassportOpen(false);
+        if (fishingCast) helm.current.cancelFishing = true;
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen]);
+  }, [modalOpen, fishingCast, helm]);
 
-  const questLine =
-    printedCount === CHAPTERS.length
-      ? 'Bến Vạn Sắc đã khai hội! Xem lại Bộ Bài & Địa Đồ 36 vùng.'
-      : readyToPrintIds.length > 0
-        ? `Đã có ${readyToPrintIds.length} bản khắc — về Xưởng In Vietverse dập triện!`
-        : 'Gặp An Nhiên, Hải An, Minh Khang · Bật Đêm (N) soi Dấu Mực Ẩn';
+  const questLine = mistUnlocked ? 'Đảo Sương Mù đã mở lối cập bến.' : `Mở Đảo Sương Mù · ${mistStatus}`;
 
   return (
-    <main className="harbor-game" aria-label="Bến Vạn Sắc">
+    <main className="harbor-game" aria-label="Bến Vạn Sắc" tabIndex={-1}
+      data-mist-unlocked={mistUnlocked} data-festival-active={festivalActive}>
       <CanvasBoundary>
         <Canvas
           shadows={{ type: PCFSoftShadowMap }}
@@ -326,24 +454,37 @@ export default function GameRoute() {
             npcs={npcs}
             onSelectChapter={openChapter}
             onSelectNpc={openChapter}
-            onOpenPress={openPress}
+            onOpenPress={() => (
+              nearAction?.kind === 'press' || (readyToPrintIds.length === 0 && printedCount === 0 && foundSealCount > 0)
+                ? setSealStation('press')
+                : openPress()
+            )}
+            onOpenSealStation={setSealStation}
+            onMistShrine={handleMistShrine}
             onNearAction={setNearAction}
+            onFieldAction={setFieldAction}
+            onTreasure={handleTreasure}
+            onMapFragment={handleMapFragment}
+            onExpeditionProgress={recordExpedition}
+            onPuzzleNotice={pushNotice}
+            onFishingChange={setFishingCast}
+            onFishingCatch={handleFishingCatch}
+            onRaceChange={setRace}
+            onRaceFinish={recordRaceResult}
+            onOpenShop={openShop}
+            shop={shop}
             modalOpen={modalOpen}
             celebrateSeq={celebrateSeq}
             debugEnabled={debugEnabled}
+            mistUnlocked={mistUnlocked}
+            festivalActive={festivalActive}
+            festivalStartedAt={festivalStartedAt}
             onDebugStats={setDebugStats}
             teleportCommand={teleportCommand}
             mapStateRef={mapStateRef}
           />
         </Canvas>
       </CanvasBoundary>
-
-      <MinimapHud
-        mapStateRef={mapStateRef}
-        npcs={npcs}
-        progress={progress}
-        mistUnlocked={debugEnabled}
-      />
 
       {debugEnabled && (
         <DebugOverlay
@@ -367,60 +508,104 @@ export default function GameRoute() {
         <div className="harbor-quest-pill">
           <div className="harbor-quest-copy">
             <strong>
-              VIETVERSE · {printedCount}/{CHAPTERS.length} Lá Bản Sắc · {rubbingCount}/3 Dấu Đêm
+              VIETVERSE · {foundSealCount}/{HERITAGE_SEALS.length} Mảnh Ấn · {rubbingCount}/3 Dấu Đêm
             </strong>
             <span>{questLine}</span>
           </div>
           <button
             type="button"
             className="harbor-quest-btn"
-            onClick={() => setAtlasTab(readyToPrintIds.length ? 'deck' : 'deck')}
+            onClick={() => setAtlasTab('seals')}
           >
             Bộ bài & Địa đồ
           </button>
         </div>
       )}
 
-      {/* Top-Right Sound, Time-of-Day, Atlas, Character & Home Return */}
-      <div className="harbor-top-actions">
-        <button
-          type="button"
-          className="harbor-sound harbor-emote-btn"
-          onClick={toggle}
-          aria-label="Âm thanh bến sông"
-          aria-pressed={enabled}
-          title={enabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 9h4l5-4v14l-5-4H3z" />
-            {enabled ? <path d="M16 8q4 4 0 8m3-11q7 7 0 14" /> : <path d="m16 9 5 6m0-6-5 6" />}
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="harbor-mood-btn"
-          onClick={cycleMood}
-          title="Đổi thời gian (Phím N)"
-          aria-label={`Đổi ánh sáng: ${currentMood.label}`}
-        >
-          <MoodIcon mood={currentMood.id} />
-          <span>{currentMood.label}</span>
-          <kbd>N</kbd>
-        </button>
-        <button
-          type="button"
-          className="harbor-home harbor-atlas-trigger"
-          onClick={() => setAtlasTab('atlas')}
-          title="Sổ Địa Đồ 36 vùng & Bộ Bài Vietverse"
-        >
-          Địa đồ ({printedCount}/36)
-        </button>
-        <Link to="/profile#nhan-vat" className="harbor-home" aria-label="Tùy chỉnh nhân vật trong Hồ sơ">
-          Nhân vật
-        </Link>
-        <Link to="/" className="harbor-home" aria-label="Về trang chính">
-          ← <span>Vietverse</span>
-        </Link>
+      <div className="harbor-top-hud">
+        <div className="harbor-top-actions">
+          <div className="harbor-audio-controls">
+            <button
+              type="button"
+              className="harbor-sound harbor-emote-btn"
+              onClick={toggle}
+              aria-label="Âm thanh Bến Vạn Sắc"
+              aria-pressed={enabled}
+              title={enabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 9h4l5-4v14l-5-4H3z" />
+                {enabled ? <path d="M16 8q4 4 0 8m3-11q7 7 0 14" /> : <path d="m16 9 5 6m0-6-5 6" />}
+              </svg>
+            </button>
+            <details className="harbor-volume" onKeyDown={(event) => {
+              if (event.key !== 'Escape' || !event.currentTarget.open) return;
+              event.stopPropagation();
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector('summary').focus();
+            }}>
+              <summary className="harbor-emote-btn" aria-label="Chỉnh âm lượng" title="Chỉnh âm lượng">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <path d="M4 6h16M4 12h16M4 18h16M9 3v6m6 0v6m-4 0v6" />
+                </svg>
+              </summary>
+              <div className="harbor-volume-panel">
+                <label htmlFor="harbor-volume-level">Âm lượng</label>
+                <span aria-hidden="true">{volume}%</span>
+                <input
+                  id="harbor-volume-level"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={volume}
+                  aria-valuetext={`${volume}%`}
+                  onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)}
+                />
+              </div>
+            </details>
+          </div>
+          <button
+            type="button"
+            className="harbor-mood-btn"
+            onClick={cycleMood}
+            title="Đổi thời gian (Phím N)"
+            aria-label={`Đổi ánh sáng: ${currentMood.label}`}
+          >
+            <MoodIcon mood={currentMood.id} />
+            <span>{currentMood.label}</span>
+            <kbd>N</kbd>
+          </button>
+          <button
+            type="button"
+            className="harbor-home harbor-atlas-trigger"
+            onClick={() => setAtlasTab('atlas')}
+            title="Sổ Địa Đồ 36 vùng & Bộ Bài Vietverse"
+          >
+            Địa đồ ({printedCount}/36)
+          </button>
+          <button type="button" className="harbor-home harbor-map-trigger" onClick={() => setTreasureMapOpen(true)}
+            aria-label={`Bản Đồ Kho Báu, ${treasureCount} trên ${TREASURES.length} kho báu`} aria-haspopup="dialog">
+            Kho báu {treasureCount}/{TREASURES.length}
+          </button>
+          <button type="button" className="harbor-home harbor-journal-trigger" onClick={() => setFishingJournalOpen(true)} aria-haspopup="dialog">
+            Sổ cá {fishSpecies}/{FISH.length}
+          </button>
+          <button type="button" className="harbor-home harbor-passport-trigger" onClick={() => setPassportOpen(true)} aria-haspopup="dialog">
+            Hộ chiếu
+          </button>
+          <Link to="/profile#nhan-vat" className="harbor-home" aria-label="Tùy chỉnh nhân vật trong Hồ sơ">
+            Nhân vật
+          </Link>
+          <Link to="/" className="harbor-home" aria-label="Về trang chính">
+            ← <span>Vietverse</span>
+          </Link>
+        </div>
+        <MinimapHud
+          mapStateRef={mapStateRef}
+          npcs={npcs}
+          progress={progress}
+          mistUnlocked={mistUnlocked}
+        />
       </div>
 
       {/* Night Memory Ink Toast (kept exact class/structure for Stage 3 playtest compatibility) */}
@@ -439,33 +624,52 @@ export default function GameRoute() {
         </aside>
       )}
 
-      {/* Contextual Interact Action (NPC or Printing Press) */}
-      {nearAction && !skiffAction && !modalOpen && (
-        <div className="harbor-interact">
-          <button
-            type="button"
-            className="harbor-emote-btn is-active"
-            onClick={() => (nearAction.kind === 'press' ? openPress() : openChapter(nearAction.id))}
-          >
-            <span>{nearAction.label}</span> <kbd>E</kbd>
-          </button>
+      {!modalOpen && fishingCast && (
+        <div className="harbor-interact harbor-fishing-hud">
+          <FishingBar cast={fishingCast}
+            onReel={() => { helm.current.fieldQueued = performance.now() / 1000; }}
+            onCancel={() => { helm.current.cancelFishing = true; }} />
         </div>
       )}
 
-      {/* Boat Boarding / Landing Action */}
-      {skiffAction && (
-        <div className="harbor-skiff">
-          {skiffAction === 'rowing' ? (
-            <span>Chèo sát bờ để lên bến</span>
-          ) : (
+      {!modalOpen && !fishingCast && (fieldAction || nearAction || skiffAction || race) && (
+        <div className="harbor-interact">
+          {race && <RaceHud race={race} best={progress.bestRaceSec}
+            onStart={() => { helm.current.useQueued = true; }}
+            onCancel={() => { helm.current.cancelRace = true; }}
+            onClose={() => setRace(null)} />}
+          {fieldAction?.disabled && <span className="harbor-field-hint">{fieldAction.label}</span>}
+          {fieldAction && !fieldAction.disabled && (
             <button
               type="button"
-              className="harbor-emote-btn"
+              className="harbor-emote-btn is-active"
+              onClick={() => { helm.current.fieldQueued = performance.now() / 1000; }}
+            >
+              <span>{fieldAction.label}</span> <kbd>F</kbd>
+            </button>
+          )}
+          {skiffAction && race?.stage !== 'ready' && race?.stage !== 'racing' ? (
+            <div className="harbor-skiff">
+              {skiffAction === 'mist' || skiffAction === 'rowing' ? (
+                <span>{skiffAction === 'mist' ? `Sương Lãng Quên · ${mistStatus}` : 'Chèo sát bờ để lên bến'}</span>
+              ) : (
+                <button type="button" className="harbor-emote-btn" onClick={() => { helm.current.useQueued = true; }}>
+                  {skiffAction === 'board' ? 'Lên thuyền' : 'Lên bờ'} <kbd>E</kbd>
+                </button>
+              )}
+            </div>
+          ) : nearAction && (
+            <button
+              type="button"
+              className="harbor-emote-btn is-active"
               onClick={() => {
-                helm.current.useQueued = true;
+                if (nearAction.kind === 'shop') openShop();
+                else if (nearAction.kind === 'press' || nearAction.kind === 'plaza') setSealStation(nearAction.kind);
+                else if (nearAction.kind === 'shrine') handleMistShrine();
+                else openChapter(nearAction.id);
               }}
             >
-              {skiffAction === 'board' ? 'Lên thuyền' : 'Lên bờ'} <kbd>E</kbd>
+              <span>{nearAction.label}</span> <kbd>E</kbd>
             </button>
           )}
         </div>
@@ -475,7 +679,7 @@ export default function GameRoute() {
       <div className="harbor-controls">
         <Joystick helm={helm} />
         <p className="harbor-keys">
-          <kbd>W A S D</kbd> Đi <i /> <kbd>E</kbd> Tương tác <i /> <kbd>Space</kbd> Nhảy <i /> Nhấp NPC / Rồng
+          <kbd>W A S D</kbd> Đi <i /> <kbd>E</kbd> Tương tác <i /> <kbd>F</kbd> Khám phá <i /> <kbd>Space</kbd> Nhảy
         </p>
       </div>
 
@@ -526,6 +730,16 @@ export default function GameRoute() {
         />
       )}
 
+      {sealStation && (
+        <SealStationModal
+          source={sealStation}
+          progress={progress}
+          onPlace={handlePlaceSeal}
+          onPrint={sealStation === 'press' && (readyToPrintIds.length > 0 || printedCount > 0) ? () => openPress() : undefined}
+          onClose={() => setSealStation(null)}
+        />
+      )}
+
       {atlasTab && (
         <AtlasDeckModal
           initialTab={atlasTab}
@@ -534,6 +748,20 @@ export default function GameRoute() {
           onSelectChapter={openChapter}
           onOpenPress={openPress}
           onClose={() => setAtlasTab(null)}
+        />
+      )}
+      {treasureMapOpen && <TreasureMapModal progress={progress} onClose={() => setTreasureMapOpen(false)} />}
+      {fishingJournalOpen && <FishingJournal counts={fishCounts} species={fishSpecies} onClose={() => setFishingJournalOpen(false)} />}
+      {shopOpen && <ShopModal shop={shop} balance={shopBalance} availability={userInfo.wallet} onAction={shopAction} onClose={() => setShopOpen(false)} />}
+      {passportOpen && (
+        <PassportModal
+          playerName={userInfo.name}
+          treasureCount={`${treasureCount}/${TREASURES.length}`}
+          cardCount={`${foundSealCount}/${HERITAGE_SEALS.length}`}
+          fishSpecies={`${fishSpecies}/${FISH.length}`}
+          bestRaceSec={progress.bestRaceSec}
+          placedSeals={progress.placedSeals}
+          onClose={() => setPassportOpen(false)}
         />
       )}
     </main>

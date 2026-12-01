@@ -7,6 +7,8 @@ import { BUILDINGS_V2, MOORING_V2 as MOORING, surface } from './terrain';
 
 export const PRINT_SHOP = BUILDINGS_V2.find((building) => building.id === 'press_house');
 const cabins = BUILDINGS_V2.filter((building) => building.region === 'lang');
+const accessoryShop = cabins.find(({ id }) => id === 'village_shop');
+export const SHOP_ENTRANCE = { x: accessoryShop.x, z: accessoryShop.z + accessoryShop.d / 2 + 1 };
 
 
 function harborGeometry() {
@@ -148,6 +150,21 @@ function harborGeometry() {
   add('box', '#8e191b', rackX + 0.25, rackY + 0.74, rackZ, 0.36, 0.5, 0.025, -0.04, 0, -0.02);
 
   dressStorySites(add, surface, STORY_SITES_V2);
+  const { x: shopX, z: shopZ, d: shopDepth } = accessoryShop;
+  const front = shopZ + shopDepth / 2;
+  const shopY = surface(shopX, shopZ);
+  add('box', '#8e191b', shopX, shopY + 2.42, front + 0.66, 3.36, 0.09, 1.3, 0.13);
+  for (let i = -3; i <= 3; i++) {
+    add('box', i % 2 ? '#c8ad78' : '#8e191b', shopX + i * 0.47, shopY + 2.24, front + 1.3, 0.47, 0.21, 0.047);
+  }
+  for (const side of [-1, 1]) {
+    add('box', '#6b4934', shopX + side * 1.56, shopY + 1.18, front + 1.21, 0.10, 2.34, 0.10);
+  }
+  add('box', '#5f4232', shopX + 0.95, shopY + 0.46, front + 0.52, 1.26, 0.82, 0.62);
+  add('box', '#b09360', shopX + 0.95, shopY + 0.92, front + 0.52, 1.35, 0.11, 0.72);
+  add('taper', '#d6ba78', shopX + 0.63, shopY + 1.09, front + 0.57, 0.45, 0.25, 0.43);
+  add('box', '#8e191b', shopX + 1.15, shopY + 1.02, front + 0.60, 0.34, 0.09, 0.36);
+  add('box', '#235c47', shopX + 1.15, shopY + 1.10, front + 0.6, 0.31, 0.07, 0.31);
   const merged = mergeGeometries(parts);
   parts.forEach((g) => g.dispose());
   Object.values(seeds).forEach((g) => g.dispose());
