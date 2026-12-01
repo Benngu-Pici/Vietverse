@@ -1,17 +1,13 @@
-﻿Đọc AGENTS.md, TASKS.md, GRAPH_REPORT.md.
+﻿Đọc AGENTS.md, HANDOFF.md và chạy git diff.
 
-Nếu HANDOFF.md tồn tại và ghi FAIL: sửa lỗi đó trước, không làm task mới.
-Nếu không: làm đúng MỘT task "- [ ]" đầu tiên trong TASKS.md.
+Nếu git diff rỗng thì dừng, không làm gì.
 
-QUY TẮC:
-- Chỉ tạo/sửa file code của task. KHÔNG sửa TASKS.md và LOG.md.
-- TUYỆT ĐỐI KHÔNG chạy lệnh git nào (commit, push, checkout, branch, stash, reset...). Việc git do Antigravity làm.
-- Làm xong chạy npm run build trong thư mục frontend để tự kiểm tra.
-- Nếu không làm được hoặc chưa chắc, ghi rõ vào HANDOFF.md, không làm bừa.
+1. Review thay đổi: tìm bug, rò rỉ bộ nhớ three.js, chỗ lệch AGENTS.md, vượt 90 draw calls. Sửa lỗi nhỏ nếu có.
+2. Chạy npm run build trong thư mục frontend.
+3. Nếu build PASS:
+   - Đánh dấu [x] cho task trong TASKS.md.
+   - Thêm tóm tắt ngắn vào LOG.md.
+   - git add -A, git commit -m "Txx: mô tả ngắn", git push origin demo-react
+4. Nếu build FAIL sau tối đa 2 lần tự sửa: KHÔNG commit, KHÔNG push. Ghi "FAIL" và nguyên nhân vào HANDOFF.md.
 
-CUỐI CÙNG: ghi đè file HANDOFF.md ở thư mục gốc gồm:
-- Mã task đã làm
-- Danh sách file đã tạo/sửa
-- Build: PASS hoặc FAIL (kèm lỗi nếu có)
-- Cách kiểm tra bằng mắt
-- Điều chưa chắc chắn
+Không dùng git push --force, không đổi nhánh.

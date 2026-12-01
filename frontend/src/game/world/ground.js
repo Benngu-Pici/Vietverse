@@ -191,3 +191,18 @@ export function routeTo(start, end, navigable = walkable) {
   }
   return [];
 }
+
+// Compatibility bridge to V2 archipelago terrain engine (terrain.js).
+// All V1 exports above remain intact so /game3d V1 stays unbroken until T05 migrates the 3D scene.
+export {
+  WORLD_SIZE,
+  WORLD_HALF,
+  REGIONS,
+  REGION_BY_ID,
+  BRIDGES,
+  TELEPORT_SPOTS_V2,
+  terrainHeight,
+  waterDepth,
+  regionAt,
+  regionMetaAt,
+} from './terrain.js';

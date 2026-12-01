@@ -1,6 +1,6 @@
 // 12 standardized NPC anchor slots spread across all 5 archipelago regions.
-// Top-level (x, z, facing) currently use safe walkable V1 coordinates;
-// v2 holds planned 140m x 140m coordinates for T04/T05.
+// Top-level (x, z, facing) keep safe walkable V1 coordinates until T05 switches the live scene;
+// v2 holds verified 140m x 140m coordinates matched to world/terrain.js (T04).
 
 export const NPC_ANCHORS = [
   {
@@ -11,7 +11,7 @@ export const NPC_ANCHORS = [
     z: -7.0,
     facing: -0.3,
     v1: { x: 1.8, z: -7.0, facing: -0.3 },
-    v2: { x: 3.5, z: -2.0, facing: -0.4 },
+    v2: { x: 3.8, z: -2.2, facing: -0.4 },
   },
   {
     id: 'village_press',
@@ -21,7 +21,7 @@ export const NPC_ANCHORS = [
     z: -7.5,
     facing: 0.5,
     v1: { x: -8.5, z: -7.5, facing: 0.5 },
-    v2: { x: -6.5, z: -7.5, facing: 0.4 },
+    v2: { x: -6.8, z: -7.5, facing: 0.45 },
   },
   {
     id: 'village_pier',
@@ -31,7 +31,7 @@ export const NPC_ANCHORS = [
     z: -11.0,
     facing: 0.1,
     v1: { x: 3.2, z: -11.0, facing: 0.1 },
-    v2: { x: 9.5, z: 4.5, facing: -0.8 },
+    v2: { x: 9.5, z: 6.0, facing: -0.8 },
   },
   {
     id: 'hill_gate',
@@ -51,7 +51,7 @@ export const NPC_ANCHORS = [
     z: -13.5,
     facing: 0.15,
     v1: { x: -1.5, z: -13.5, facing: 0.15 },
-    v2: { x: 8.5, z: -38.0, facing: -0.5 },
+    v2: { x: 8.5, z: -38.5, facing: -0.5 },
   },
   {
     id: 'hill_lookout',
@@ -81,7 +81,7 @@ export const NPC_ANCHORS = [
     z: -7.5,
     facing: -0.6,
     v1: { x: 18.5, z: -7.5, facing: -0.6 },
-    v2: { x: 50.0, z: -6.0, facing: -1.4 },
+    v2: { x: 49.5, z: -6.0, facing: -1.4 },
   },
   {
     id: 'south_market',
@@ -101,7 +101,7 @@ export const NPC_ANCHORS = [
     z: 9.8,
     facing: -0.5,
     v1: { x: 14.5, z: 9.8, facing: -0.5 },
-    v2: { x: 9.0, z: 40.0, facing: -0.6 },
+    v2: { x: 9.5, z: 40.5, facing: -0.6 },
   },
   {
     id: 'south_fishing',
@@ -111,7 +111,7 @@ export const NPC_ANCHORS = [
     z: 9.2,
     facing: 0.4,
     v1: { x: -3.5, z: 9.2, facing: 0.4 },
-    v2: { x: -12.0, z: 44.0, facing: 0.8 },
+    v2: { x: -12.5, z: 44.0, facing: 0.8 },
   },
   {
     id: 'mist_shrine',

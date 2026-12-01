@@ -26,7 +26,7 @@
 
 ## Pha 2 · Địa Hình Thế Giới Mở V2 (`140m × 140m`), Cầu Vòm Cao & Minimap
 
-- [ ] T04 — Xây bộ máy địa hình đảo 5 vùng `terrain.js` (heightfield giải tích + đường dốc đồi + mặt nước liên thông)
+- [x] T04 — Xây bộ máy địa hình đảo 5 vùng `terrain.js` (heightfield giải tích + đường dốc đồi + mặt nước liên thông)
   - **Phạm vi:** Tạo `frontend/src/game/world/terrain.js` (giữ `ground.js` làm cầu nối/export tương thích ngược để không gãy module nào).
   - **Chi tiết:** Xây hàm `terrainHeight(x, z)` cho bản đồ `140m × 140m` gồm 5 vùng: `lang` (trung tâm), `doi-truc` (3 tầng bậc thang cao tới `4.5m`), `hai-dang` (đảo đá phía đông), `cho-noi` (cụm cù lao phía nam), `dao-suong-mu` (đảo phía tây bị chặn bởi rào sương khi chưa mở khóa). Định nghĩa `walkable(x, z)`, `canRow(x, z)` (cho phép chèo **xuyên gầm Cầu Vòm Cao** đi khắp 5 vùng), `landingFor(x, z)`, `regionAt(x, z)` và cập nhật 12 tọa độ `npcAnchors.js` khớp địa hình V2.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; chạy script node kiểm tra `walkable` tại cả 12 ô neo đều `true`, `canRow` đi thông từ phía đông qua gầm cầu sang phía tây và phía nam, độ cao `doi-truc` đạt 3 tầng (`> 4m`).

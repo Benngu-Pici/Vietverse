@@ -56,3 +56,19 @@
   - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `715 modules transformed`).
   - Ngân sách draw call: giảm từ `3 × 18 = 54` mesh xuống `3 × 4 = 12` mesh ở `/game3d` thường (và `17` mesh khi bật `?debug` có thêm `debug-minh-thu`), thấp hơn baseline V1 **118 draw calls** tại Cầu tre và sẵn sàng cho 12 NPC V2 `< 90 draw calls`.
 - **Ghi chú cho task tiếp theo (`T04`):** Xây bộ máy địa hình 5 vùng đảo `frontend/src/game/world/terrain.js` (`140m × 140m`, giữ `ground.js` tương thích ngược), đảm bảo 12 ô neo `npcAnchors.js` hợp lệ trên V2 và chèo thuyền xuyên gầm Cầu Vòm Cao.
+
+---
+
+## 2026-12-01 15:00 · T04 — Bộ máy địa hình đảo 5 vùng `terrain.js` & cầu nối `ground.js`
+- **Tóm tắt:** Xây bộ máy địa hình giải tích `140m × 140m` cho 5 vùng đảo (`lang`, `doi-truc` 3 tầng bậc thang đạt `4.65m`, `hai-dang`, `cho-noi` 3 cù lao + 2 cầu sàn, `dao-suong-mu` có rào sương `MIST_BARRIER`) và 2 Cầu Vòm Gỗ Cao (`south_arch`, `east_arch`, gầm cao `2.93m >= 2.05m`) cho thuyền chui qua thông suốt Đông–Tây và Bắc–Nam. Cập nhật chuẩn hóa 12 tọa độ `v2` trong `npcAnchors.js` (đất khô phẳng, cách nhau `>= 3m`, khớp `regionAt`) trong khi giữ nguyên 100% export V1 của `ground.js` và bổ sung re-export cầu nối sang `terrain.js`. Sửa bảo vệ nhỏ trong `terrain.js` (`Math.max(0, Math.sin(...))` ở `evaluateBridgeY` và lọc `rings <= maxRadius` ở `landingFor`).
+- **File chính:**
+  - `frontend/src/game/world/terrain.js` (tạo mới — heightfield 5 đảo, 2 Cầu Vòm Cao, `walkable`, `canRow`, `landingFor`, `regionAt`, `routeTo`)
+  - `frontend/src/game/content/npcAnchors.js` (cập nhật 12 tọa độ `v2` khớp địa hình V2, giữ nguyên tọa độ V1)
+  - `frontend/src/game/world/ground.js` (giữ nguyên export V1 + re-export cầu nối sang `terrain.js`)
+  - `scripts/verify-t04-terrain.mjs` (tạo mới — kiểm chứng tự động 12 ô neo V2, 3 tầng Đồi Trúc, chèo thuyền gầm Cầu Vòm, rào sương & `landingFor`)
+- **Build & Kiểm thử:**
+  - `node scripts/verify-t02-registry.mjs`: **PASS** (`12 anchors`, `7 cards`, `3 public NPCs`, `4 total`).
+  - `node scripts/verify-t04-terrain.mjs`: **PASS** (`12 V2 anchors` đều `walkable` & `>= 3m`, Đồi Trúc `T1=1.20m -> T2=2.68m -> T3=4.62m`, gầm Cầu Vòm `2.93m`, lộ trình `canRow` thông Đông→Tây, Đông→Nam, Khởi hành→Đảo Sương Mù khi mở khóa và bị chặn khi khóa).
+  - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `716 modules transformed`, `11.65s`).
+  - Draw call V1 tại Cầu tre: chưa thay đổi cảnh 3D (không tăng draw calls so với T03 / giữ dưới baseline V1 **118 draw calls**).
+- **Ghi chú cho task tiếp theo (`T05`):** Dựng lưới địa hình 5 vùng đảo `Archipelago.jsx`, Quảng Trường Trống Đồng, Cầu Vòm Gỗ Cao đọc trực tiếp từ mảng `BRIDGES` của `terrain.js`, mở rộng `Water.jsx` (`220m × 220m`) dùng `terrainHeight` và đảm bảo `< 90 draw calls` ở cả 5 điểm `?debug&tp=`.
