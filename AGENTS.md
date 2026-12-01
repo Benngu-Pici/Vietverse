@@ -93,7 +93,7 @@ frontend/src/game/
 
 ## 3. Quy Tắc Bắt Buộc Cho Mọi Lần Chạy Agent
 
-1. **Một task mỗi phiên:** Đọc `TASKS.md` và **chỉ thực hiện ĐÚNG MỘT task đầu tiên chưa xong (`- [ ]`)**. Không gộp nhiều task, không nhảy cóc.
+1. **Làm theo lô / Phần (`BATCH_PLAN.md`):** Đọc `BATCH_PLAN.md` và `TASKS.md`, thực hiện trọn vẹn toàn bộ các task `- [ ]` được giao trong lô hiện tại theo đúng thứ tự từ trên xuống.
 2. **Không cài thư viện mới khi chưa thật sự cần:** Giữ nguyên hệ gói hiện có (`react 18.3.1`, `vite 5.4.21`, `three 0.170.0`, `@react-three/fiber 8.18.0`, `@react-three/drei 9.122.0`, `firebase 10.14.1`).
 3. **Không xóa file:** Tuyệt đối không xóa file cũ trong dự án; khi nâng cấp (ví dụ `ground.js` → `terrain.js`), giữ lại export tương thích ngược.
 4. **Ngân sách draw call:**

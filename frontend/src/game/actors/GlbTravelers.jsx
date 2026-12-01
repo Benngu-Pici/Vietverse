@@ -62,7 +62,7 @@ function ImportedActor({ name, rig, look = defaultLook, light = true }) {
 
 export function Explorer({ rig, look, bubble, preview = false }) {
   const fallback = <PrototypeHero rig={rig}/>;
-  return <><ModelBoundary fallback={fallback}><Suspense fallback={fallback}>
+  return <><ModelBoundary fallback={fallback}><Suspense fallback={preview ? fallback : null}>
     <ImportedActor name={look?.form === 'nu' ? 'traveler-female' : 'traveler'} rig={rig} look={look} light={!preview}/>
   </Suspense></ModelBoundary>
     {bubble && <Html position={[0,2.38,0]} center distanceFactor={14} zIndexRange={[10,0]}><div className="harbor-bubble">{bubble}</div></Html>}
@@ -71,7 +71,7 @@ export function Explorer({ rig, look, bubble, preview = false }) {
 
 export function LittleDragon({ rig, bubble, onBoop }) {
   const fallback = <PrototypeDragon rig={rig} bubble={bubble} onBoop={onBoop}/>;
-  return <ModelBoundary fallback={fallback}><Suspense fallback={fallback}>
+  return <ModelBoundary fallback={fallback}><Suspense fallback={null}>
     <group onClick={event => { event.stopPropagation(); onBoop?.(); }}
       onPointerOver={event => { event.nativeEvent.target.style.cursor = 'pointer'; }}
       onPointerOut={event => { event.nativeEvent.target.style.cursor = ''; }}>

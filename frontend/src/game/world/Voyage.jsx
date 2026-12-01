@@ -1,22 +1,24 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
+import Archipelago, { DRUM_PLAZA } from './Archipelago';
 import Harbor from './Harbor';
-import { storySites } from './storySites';
+import { PRESS_POSITION_V2, STORY_SITES_V2 } from './storySites';
 import Water from './Water';
 import MemoryInk from './MemoryInk';
 import { useHarborQuality } from './useHarborQuality';
 import LivingWorld from './LivingWorld';
 import StoryKeepers from '../actors/StoryKeepers';
 import NpcManager from '../actors/NpcManager';
-import { PRESS_STATION } from '../content/chapters';
-import { NPC_ANCHOR_BY_ID } from '../content/npcAnchors';
+import { getNpcAnchor } from '../content/npcAnchors';
 import { getDefaultNpcs } from '../content/npcRegistry';
 import { Explorer, LittleDragon } from '../actors/GlbTravelers';
 import { usePlayerLook } from '../actors/usePlayerLook';
-import { DEBUG_TELEPORT_BY_ID } from '../ui/DebugOverlay';
-import { CAMERA_ANGLE, SPAWN, SKIFF_START, canRow, landingFor, waveHeight,
-  surface, walkable, routeTo, isWading, isOnBridge } from './ground';
+import {
+  CAMERA_ANGLE, PLAYER_RADIUS, SPAWN_V2 as SPAWN, SKIFF_START_V2 as SKIFF_START,
+  TELEPORT_SPOTS_V2, canRow, landingFor, regionMetaAt, routeTo, surface, walkable,
+  isWading, isOnBridge, terrainHeight, waveHeight,
+} from './terrain';
 
 const PITCH = (49 * Math.PI) / 180;
 const COS = Math.cos(CAMERA_ANGLE);
@@ -115,6 +117,8 @@ export default function Voyage({
   const dragonGroup = useRef();
   const markerOuter = useRef();
   const markerInner = useRef();
+  const terrainRef = useRef();
+  const bridgeRef = useRef();
   const sunRef = useRef();
   const hemiRef = useRef();
   const rimRef = useRef();
@@ -156,6 +160,19 @@ export default function Voyage({
   useEffect(() => {
     npcsRef.current = activeNpcs;
   }, [activeNpcs]);
+  const navigation = useMemo(() => {
+    // Debug mode can inspect the island behind the mist barrier.
+    const options = { mistUnlocked: debugEnabled };
+    return {
+      walk: (x, z) => walkable(x, z, options)
+        && Math.hypot(x - DRUM_PLAZA.x, z - DRUM_PLAZA.z) >= DRUM_PLAZA.drumRadius + PLAYER_RADIUS
+        && !STORY_SITES_V2.some((site) => Math.abs(x - site.x) < 1.18 + PLAYER_RADIUS
+          && Math.abs(z - site.z) < 0.53 + PLAYER_RADIUS),
+      row: (x, z) => canRow(x, z, options),
+      land: (x, z) => landingFor(x, z, options),
+    };
+  }, [debugEnabled]);
+  const landingSample = useRef({});
   const modalOpenRef = useRef(modalOpen);
   useEffect(() => {
     modalOpenRef.current = modalOpen;
@@ -176,7 +193,7 @@ export default function Voyage({
   const vfxQueueRef = useRef([]);
 
   // Camera state
-  const focus = useMemo(() => new T.Vector3(SPAWN.x, 1, SPAWN.z), []);
+  const focus = useMemo(() => new T.Vector3(SPAWN.x, surface(SPAWN.x, SPAWN.z) + 0.78, SPAWN.z), []);
   const targetFocus = useMemo(() => new T.Vector3(), []);
   const initialHeroPos = useMemo(() => [SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z], []);
   const initialDragonPos = useMemo(() => [SPAWN.x + 1.5, 2.3, SPAWN.z - 1.2], []);
@@ -209,7 +226,7 @@ export default function Voyage({
     squash: 0,
     stride: 0,
     lastStepHalf: 0,
-    facing: 0.45,
+    facing: SPAWN.facing,
     turnRate: 0,
     idleTime: 0,
     blinkTimer: 2.6,
@@ -224,7 +241,7 @@ export default function Voyage({
     pos: new T.Vector3(SPAWN.x + 1.5, 2.3, SPAWN.z - 1.2),
     vel: new T.Vector3(),
     target: new T.Vector3(),
-    yaw: 0.45,
+    yaw: SPAWN.facing,
     bank: 0,
     pitch: 0,
     turnLag: 0,
@@ -362,8 +379,8 @@ export default function Voyage({
   }, [camera]);
 
   useLayoutEffect(() => {
-    if (!teleportCommand || teleportCommand.seq === lastTeleportSeqRef.current) return;
-    const spot = DEBUG_TELEPORT_BY_ID[teleportCommand.id];
+    if (!debugEnabled || !teleportCommand || teleportCommand.seq === lastTeleportSeqRef.current) return;
+    const spot = TELEPORT_SPOTS_V2.find((candidate) => candidate.id === teleportCommand.id);
     if (!spot || !heroGroup.current) return;
     lastTeleportSeqRef.current = teleportCommand.seq;
 
@@ -413,7 +430,7 @@ export default function Voyage({
     targetFocus.copy(focus);
     frameCamera();
     debugPerfRef.current.forceReport = true;
-  }, [teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd]);
+  }, [debugEnabled, teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd]);
 
   useLayoutEffect(() => {
     gl.toneMapping = T.ACESFilmicToneMapping;
@@ -443,18 +460,16 @@ export default function Voyage({
       const r = canvas.getBoundingClientRect();
       pointer.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height);
       ray.setFromCamera(pointer, camera);
-      plane.constant = 0;
       if (skiff.current.aboard) {
         if (ray.ray.intersectPlane(plane, point)) {
-          helm.current.path = routeTo(boatPosRef.current, { x: point.x, z: point.z }, canRow);
+          helm.current.path = routeTo(boatPosRef.current, point, navigation.row);
         }
         return;
       }
-      for (let i = 0; i < 5; i++) {
-        if (!ray.ray.intersectPlane(plane, point)) return;
-        plane.constant = -surface(point.x, point.z);
-      }
-      const route = routeTo(heroGroup.current.position, { x: point.x, z: point.z });
+      if (!terrainRef.current || !bridgeRef.current || !heroGroup.current) return;
+      const [hit] = ray.intersectObjects([terrainRef.current, bridgeRef.current], true);
+      if (!hit) return;
+      const route = routeTo(heroGroup.current.position, hit.point, navigation.walk);
       helm.current.path = route;
       if (route.length) {
         const end = route[route.length - 1];
@@ -473,7 +488,7 @@ export default function Voyage({
       canvas.removeEventListener('pointerdown', pick);
       canvas.removeEventListener('wheel', onWheel);
     };
-  }, [camera, gl, helm]);
+  }, [camera, gl, helm, navigation]);
 
   useFrame(({ clock }, elapsed) => {
     const dt = Math.min(elapsed, 0.05);
@@ -488,9 +503,16 @@ export default function Voyage({
     const dai = dragonAI.current;
     const craft = skiff.current;
     const boat = boatPosRef.current;
-    const landing = craft.aboard ? landingFor(boat.x, boat.z) : null;
+    const cachedLanding = landingSample.current;
+    let landing = null;
+    if (craft.aboard) {
+      if (cachedLanding.navigation !== navigation || cachedLanding.x !== boat.x || cachedLanding.z !== boat.z) {
+        landingSample.current = { navigation, x: boat.x, z: boat.z, hit: navigation.land(boat.x, boat.z) };
+      }
+      landing = landingSample.current.hit;
+    }
     const canBoard = !craft.aboard && ps.grounded && !isOnBridge(p.x, p.z) &&
-      Math.hypot(p.x - boat.x, p.z - boat.z) < 2.45;
+      p.y < 1.35 && Math.hypot(p.x - boat.x, p.z - boat.z) <= 3.2;
     const action = craft.aboard ? (landing ? 'land' : 'rowing') : canBoard ? 'board' : '';
     if (action !== craft.action) {
       craft.action = action;
@@ -500,13 +522,13 @@ export default function Voyage({
     // Proximity check for Story Keepers & Vietverse Printing Press Station
     let nextNear = null;
     if (!craft.aboard && !modalOpenRef.current) {
-      const dPress = Math.hypot(p.x - PRESS_STATION.x, p.z - PRESS_STATION.z);
+      const dPress = Math.hypot(p.x - PRESS_POSITION_V2.x, p.z - PRESS_POSITION_V2.z);
       if (dPress < 2.55) {
         nextNear = { kind: 'press', id: 'press', label: 'Bàn Triện Vietverse' };
       } else {
         let bestDist = 2.85;
         for (const npc of npcsRef.current) {
-          const anchor = NPC_ANCHOR_BY_ID[npc.anchorId];
+          const anchor = getNpcAnchor(npc.anchorId, 'v2');
           if (!anchor) continue;
           const dist = Math.hypot(p.x - anchor.x, p.z - anchor.z);
           if (dist < bestDist) {
@@ -653,7 +675,7 @@ export default function Voyage({
     const oldZ = p.z;
     const stepX = ps.vx * dt;
     const stepZ = ps.vz * dt;
-    const navigable = craft.aboard ? canRow : walkable;
+    const navigable = craft.aboard ? navigation.row : navigation.walk;
     if (navigable(p.x + stepX, p.z + stepZ)) {
       p.x += stepX;
       p.z += stepZ;
@@ -990,7 +1012,8 @@ export default function Voyage({
     dai.pos.addScaledVector(dai.vel, dt);
 
     // Prevent dragon from dipping below water or ground
-    const floorHere = Math.max(0.45, surface(dai.pos.x, dai.pos.z) + 0.55);
+    const dragonGround = craft.aboard ? terrainHeight : surface;
+    const floorHere = Math.max(0.45, dragonGround(dai.pos.x, dai.pos.z) + 0.55);
     if (dai.pos.y < floorHere) {
       dai.pos.y = floorHere;
       if (dai.vel.y < 0) dai.vel.y *= -0.3;
@@ -1129,9 +1152,8 @@ export default function Voyage({
     }
 
     // 7. Region Name Callback
-    const site = storySites.find(s => Math.abs(p.x-s.x)<2.8 && Math.abs(p.z-s.z)<2.3);
-    const region = craft.aboard ? 'Trên thuyền' : isWading(p.x, p.z) ? 'Bãi lội' :
-      site?.title ?? (isOnBridge(p.x, p.z) ? 'Cầu tre' : p.z < 0 ? 'Bờ xưởng in' : 'Bãi cát');
+    const regionName = regionMetaAt(p.x, p.z).shortName;
+    const region = craft.aboard ? `Trên thuyền · ${regionName}` : regionName;
     if (region !== ps.previousRegion) {
       ps.previousRegion = region;
       onRegion(region);
@@ -1191,6 +1213,7 @@ export default function Voyage({
       {/* Soft opposite sky rim light to sculpt low-poly silhouettes */}
       <directionalLight ref={rimRef} position={[16, 10, -14]} intensity={0.45} color="#cfe4df" />
 
+      <Archipelago terrainRef={terrainRef} bridgeRef={bridgeRef} />
       <Harbor moodRef={moodRef} />
       <Water moodRef={moodRef} lanternPosRef={lanternPosRef} boatPosRef={boatPosRef} ripplesRef={ripplesRef} />
       <LivingWorld moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef} />
@@ -1207,7 +1230,7 @@ export default function Voyage({
       />
       <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
 
-      <group ref={heroGroup} name="Nhà khám phá" position={initialHeroPos} rotation-y={0.45}>
+      <group ref={heroGroup} name="Nhà khám phá" position={initialHeroPos} rotation-y={SPAWN.facing}>
         <Explorer look={look} rig={heroRig} bubble={heroBubble} />
       </group>
 

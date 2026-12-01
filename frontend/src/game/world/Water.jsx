@@ -1,31 +1,43 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { bridgePosts, MOORING, riverRocks } from './ground';
+import { MOORING_V2, SEA_FLOOR, WORLD_SIZE, terrainHeight } from './terrain';
 
-const contacts = [
-  ...bridgePosts.map(([x, z]) => new T.Vector3(x, z, 0.093)),
-  new T.Vector3(MOORING.x, MOORING.z, 0.09),
-  ...riverRocks.map(({ x, z, r }) => new T.Vector3(x, z, r)),
-];
+const DEPTH_SAMPLES = 281;
+const MAX_DEPTH = -SEA_FLOOR;
+const TILE_SIZE = 44;
+const TILES_PER_SIDE = 5;
+const TILE_CENTERS = Array.from({ length: TILES_PER_SIDE ** 2 }, (_, i) => [
+  (i % TILES_PER_SIDE - 2) * TILE_SIZE, 0, (Math.floor(i / TILES_PER_SIDE) - 2) * TILE_SIZE,
+]);
+
+function makeDepthTexture() {
+  const pixels = new Uint8Array(DEPTH_SAMPLES * DEPTH_SAMPLES);
+  const step = WORLD_SIZE / (DEPTH_SAMPLES - 1);
+  for (let row = 0; row < DEPTH_SAMPLES; row++) {
+    const z = row * step - WORLD_SIZE / 2;
+    for (let column = 0; column < DEPTH_SAMPLES; column++) {
+      const x = column * step - WORLD_SIZE / 2;
+      const depth = T.MathUtils.clamp(-terrainHeight(x, z) / MAX_DEPTH, 0, 1);
+      pixels[row * DEPTH_SAMPLES + column] = Math.round(depth * 255);
+    }
+  }
+  const texture = new T.DataTexture(pixels, DEPTH_SAMPLES, DEPTH_SAMPLES, T.RedFormat);
+  texture.minFilter = texture.magFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
   varying vec3 vWorldPos;
-  varying vec2 vBanks;
-  varying float vWave;
 
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     float w1 = 0.032 * sin(world.x * 0.85 + uTime * 1.45) * cos(world.z * 0.65 - uTime * 0.95);
     float w2 = 0.018 * sin(world.x * 1.90 - world.z * 1.35 + uTime * 2.10);
     world.y += w1 + w2;
-    vWave = w1 + w2;
     vWorldPos = world.xyz;
-    // One column per metre, aligned with the sand mesh's shoreline vertices.
-    float centre = 0.9 * sin(world.x * 0.17);
-    vBanks = vec2(centre - 3.5 - 0.48 * sin(world.x * 0.34 - 1.0),
-                  centre + 3.5 + 0.48 * sin(world.x * 0.34 + 1.0));
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
@@ -46,11 +58,10 @@ const fragmentShader = /* glsl */ `
   uniform float uFogNear;
   uniform float uFogFar;
   uniform vec4 uRipples[4]; // xyz = world pos, w = start time
-  uniform vec3 uContacts[${contacts.length}]; // x, z, waterline radius
+  uniform sampler2D uDepth;
+  uniform vec2 uMooring;
 
   varying vec3 vWorldPos;
-  varying float vWave;
-  varying vec2 vBanks;
 
   // Smooth value noise for organic stylized caustics and foam breakup
   float hash(vec2 p) {
@@ -79,16 +90,11 @@ const fragmentShader = /* glsl */ `
     float x = vWorldPos.x;
     float z = vWorldPos.z;
 
-    float northEdge = vBanks.x;
-    float southEdge = vBanks.y;
-
-    // Distance from the nearest river bank inside the water channel
-    float dNorth = z - northEdge;
-    float dSouth = southEdge - z;
-    float shoreDist = min(dNorth, dSouth);
-
-    // Depth factor (0 right at shoreline -> 1 in center of river)
-    float depthT = clamp(shoreDist / 3.4, 0.0, 1.0);
+    // World XZ maps to the centers of the sampled terrain texels.
+    vec2 islandUv = vWorldPos.xz / ${WORLD_SIZE.toFixed(1)} + 0.5;
+    vec2 depthUv = (islandUv * ${(DEPTH_SAMPLES - 1).toFixed(1)} + 0.5) / ${DEPTH_SAMPLES.toFixed(1)};
+    float depthT = texture2D(uDepth, depthUv).r;
+    float depth = depthT * ${MAX_DEPTH.toFixed(2)};
     float n = noise(vWorldPos.xz * 0.65 + vec2(uTime * 0.18, -uTime * 0.12));
 
     // Stylized 3-stop turquoise/jade water color
@@ -104,20 +110,12 @@ const fragmentShader = /* glsl */ `
     col = mix(col, uFoamColor, streak * 0.11 * (1.0 - uNightFactor * 0.5));
 
     // Animated shoreline lapping foam
-    float waveLap = 0.12 * sin(uTime * 2.1 + x * 0.7 + n * 2.8);
-    float shoreBand1 = 1.0 - smoothstep(0.05, 0.42, shoreDist + waveLap);
-    float shoreBand2 = (1.0 - smoothstep(0.0, 0.14, abs(shoreDist - (0.68 + 0.18 * sin(uTime * 1.6 - x * 0.55))))) *
-      smoothstep(0.35, 0.72, n);
-    float foam = clamp(shoreBand1 * 0.88 + shoreBand2 * 0.45, 0.0, 1.0);
-
-    for (int i = 0; i < ${contacts.length}; i++) {
-      vec3 contact = uContacts[i];
-      vec2 delta = vWorldPos.xz - contact.xy;
-      if (abs(delta.x) > contact.z + 0.35) continue;
-      float d = length(delta) - contact.z;
-      float ring = 1.0 - smoothstep(0.02, 0.085, abs(d - 0.14 - 0.045 * sin(uTime * 2.4 + contact.y)));
-      foam = max(foam, (1.0 - smoothstep(0.03, 0.17, d)) * 0.78 + ring * 0.42);
-    }
+    float waveLap = 0.035 * sin(uTime * 2.1 + x * 0.7 + z * 0.4 + n * 2.8);
+    float shoreBand1 = 1.0 - smoothstep(0.025, 0.13, depth + waveLap);
+    float shoreBand2 = 1.0 - smoothstep(0.018, 0.065, abs(depth - (0.22 + waveLap)));
+    float foam = shoreBand1 * mix(0.36, 0.76, n) + shoreBand2 * 0.28 * smoothstep(0.3, 0.65, n);
+    float postDistance = length(vWorldPos.xz - uMooring);
+    foam = max(foam, (1.0 - smoothstep(0.026, 0.075, abs(postDistance - 0.22 - waveLap))) * 0.46);
 
     // Floating sampan boat wake / collar foam
     vec2 boatDelta = vWorldPos.xz - uBoatPos.xz;
@@ -162,8 +160,8 @@ const fragmentShader = /* glsl */ `
       col += uLanternColor * glow * 0.42 * shimmer;
 
       // Bridge center warm lantern reflection
-      float dBridge = length(vWorldPos.xz - vec2(0.0, 0.0));
-      col += uLanternColor * exp(-dBridge * 0.25) * uNightFactor * 0.26 * shimmer;
+      float dBridge = min(length(vWorldPos.xz - vec2(0.0, 18.9)), length(vWorldPos.xz - vec2(20.8, 2.0)));
+      col += uLanternColor * exp(-dBridge * 0.32) * uNightFactor * 0.20 * shimmer;
 
       // Boat bow lantern reflection
       float dBoatGlow = length(vWorldPos.xz - (uBoatPos.xz + vec2(1.3, 0.0)));
@@ -185,13 +183,23 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }) {
-  const matRef = useRef();
-
-  const uniforms = useMemo(
-    () => ({
+export default React.memo(function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }) {
+  const depthTexture = useMemo(makeDepthTexture, []);
+  const geometry = useMemo(() => {
+    const tile = new T.PlaneGeometry(TILE_SIZE, TILE_SIZE, 36, 36).rotateX(-Math.PI / 2);
+    tile.computeBoundingSphere();
+    tile.boundingSphere.radius += 0.05;
+    return tile;
+  }, []);
+  const material = useMemo(() => new T.ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
       uTime: { value: 0 },
-      uContacts: { value: contacts },
+      uDepth: { value: depthTexture },
+      uMooring: { value: new T.Vector2(MOORING_V2.x, MOORING_V2.z) },
       uShallowColor: { value: new T.Color('#77c8ba') },
       uMidColor: { value: new T.Color('#3f9b93') },
       uDeepColor: { value: new T.Color('#276c70') },
@@ -213,14 +221,17 @@ export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }
           new T.Vector4(0, 0, 0, -10),
         ],
       },
-    }),
-    []
-  );
+    },
+  }), [depthTexture]);
+
+  useEffect(() => () => {
+    geometry.dispose();
+    material.dispose();
+    depthTexture.dispose();
+  }, [geometry, material, depthTexture]);
 
   useFrame(({ clock }) => {
-    const mat = matRef.current;
-    if (!mat) return;
-    const u = mat.uniforms;
+    const u = material.uniforms;
     u.uTime.value = clock.elapsedTime;
     const m = moodRef.current;
     if (m) {
@@ -247,16 +258,10 @@ export default function Water({ moodRef, lanternPosRef, boatPosRef, ripplesRef }
   });
 
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]} receiveShadow>
-      <planeGeometry args={[170, 13, 170, 16]} />
-      <shaderMaterial
-        ref={matRef}
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        uniforms={uniforms}
-        transparent
-        depthWrite={false}
-      />
-    </mesh>
+    <group name="Mặt nước quần đảo">
+      {TILE_CENTERS.map((position, index) => (
+        <mesh key={index} position={position} geometry={geometry} material={material} />
+      ))}
+    </group>
   );
-}
+});

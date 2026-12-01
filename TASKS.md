@@ -31,7 +31,7 @@
   - **Chi tiết:** Xây hàm `terrainHeight(x, z)` cho bản đồ `140m × 140m` gồm 5 vùng: `lang` (trung tâm), `doi-truc` (3 tầng bậc thang cao tới `4.5m`), `hai-dang` (đảo đá phía đông), `cho-noi` (cụm cù lao phía nam), `dao-suong-mu` (đảo phía tây bị chặn bởi rào sương khi chưa mở khóa). Định nghĩa `walkable(x, z)`, `canRow(x, z)` (cho phép chèo **xuyên gầm Cầu Vòm Cao** đi khắp 5 vùng), `landingFor(x, z)`, `regionAt(x, z)` và cập nhật 12 tọa độ `npcAnchors.js` khớp địa hình V2.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; chạy script node kiểm tra `walkable` tại cả 12 ô neo đều `true`, `canRow` đi thông từ phía đông qua gầm cầu sang phía tây và phía nam, độ cao `doi-truc` đạt 3 tầng (`> 4m`).
 
-- [ ] T05 — Dựng lưới địa hình 5 vùng đảo, Quảng Trường Trống Đồng & Cầu Vòm Gỗ Cao (`Archipelago.jsx` + nâng cấp `Water.jsx`)
+- [x] T05 — Dựng lưới địa hình 5 vùng đảo, Quảng Trường Trống Đồng & Cầu Vòm Gỗ Cao (`Archipelago.jsx` + nâng cấp `Water.jsx`)
   - **Phạm vi:** Tạo `frontend/src/game/world/Archipelago.jsx`, cập nhật `Water.jsx`, `Harbor.jsx`, `Voyage.jsx`.
   - **Chi tiết:** Sinh lưới địa hình 5 đảo tô màu đỉnh theo độ cao/độ dốc (đáy ngọc → cát ướt → cát vàng → cỏ → đá bậc thang); dựng **Quảng Trường Trống Đồng Vietverse** (mặt trống đồng lớn + 7 hốc Mảnh Ấn) ở `lang`; thay cầu phẳng bằng **Cầu Vòm Gỗ Cao** đủ khoảng không cho thuyền chui qua; mở rộng `Water.jsx` (`220m × 220m`) dùng độ sâu từ `terrainHeight` để có bọt ven bờ bao quanh cả 5 đảo. Cập nhật `?debug&tp=` nhảy chính xác tới 5 vùng mới.
   - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` pass 0 lỗi; test qua `?debug&tp=lang`, `doi-truc`, `hai-dang`, `cho-noi`, `dao-suong-mu` thấy đủ 5 vùng địa hình không bị lơ lửng; chèo thuyền chui gọn qua gầm Cầu Vòm sang bờ tây; `draw calls < 90` ở mọi vùng.
@@ -108,7 +108,7 @@
 
 - [ ] T16 — Âm thanh: mở rộng hệ thống âm thanh hiện có (`useHarborSound`/`soundscape`) cho V2: tiếng môi trường theo vùng, tiếng sự kiện đã gọi `play(...)` (radar, đào, mở rương, câu cá, hoàn thành câu đố, nhận Mảnh Ấn), nút bật/tắt và chỉnh âm lượng, nhớ lựa chọn. Không phát tiếng trước khi người chơi tương tác lần đầu. Build 0 lỗi.
 
-- [~] T17 — Thẻ bài 120 lá (CHỜ: mình xuất ảnh PNG từ Canva vào `assets-src/cards/` và đưa `cards.csv`): chuyển PNG sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; hoàn thiện `content/cardCatalog.js` đủ 120 lá từ `cards.csv`; thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
+- [~] T17 — Thẻ bài 40 lá chủ chốt (CHỜ: mình xuất ảnh PNG từ Canva vào `assets-src/cards/` và đưa `cards.csv`): chuyển PNG sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; hoàn thiện `content/cardCatalog.js` đủ 40 lá chủ chốt từ `cards.csv`; thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
 
 ---
 

@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
+import { TELEPORT_SPOTS_V2 } from '../world/terrain';
 
 export const DRAW_CALL_BUDGET = 90;
 
-// V1 safe walkable anchors mapped 1-1 to the 5 V2 archipelago region keys.
-// T05 will swap these coordinates directly to the 5 V2 islands.
-export const DEBUG_TELEPORT_SPOTS = [
-  { id: 'lang', label: 'Làng Bến', x: 0, z: 1.8, facing: 0.45 },
-  { id: 'doi-truc', label: 'Đồi Trúc', x: -1.5, z: -8.5, facing: 0 },
-  { id: 'hai-dang', label: 'Hải Đăng', x: 18.5, z: -7.5, facing: -0.6 },
-  { id: 'cho-noi', label: 'Chợ Nổi', x: 6.0, z: 8.2, facing: 0.5 },
-  { id: 'dao-suong-mu', label: 'Đảo Sương Mù', x: -18.0, z: 9.5, facing: 0.8 },
-];
+export const DEBUG_TELEPORT_SPOTS = TELEPORT_SPOTS_V2;
 
 export const DEBUG_TELEPORT_BY_ID = Object.fromEntries(
   DEBUG_TELEPORT_SPOTS.map((spot) => [spot.id, spot])

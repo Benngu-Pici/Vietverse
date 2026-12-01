@@ -106,7 +106,7 @@ function MoodIcon({ mood }) {
 }
 
 export default function GameRoute() {
-  const [region, setRegion] = useState('Cầu tre');
+  const [region, setRegion] = useState('Làng Bến');
   const [moodIdx, setMoodIdx] = useState(0);
   const [activeEmote, setActiveEmote] = useState(null);
   const [emoteCommand, setEmoteCommand] = useState(null);

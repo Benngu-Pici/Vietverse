@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, MathUtils, SRGBColorSpace } from 'three';
-import { storySites } from './storySites';
-import { surface } from './ground';
+import { STORY_SITES_V2 } from './storySites';
+import { surface } from './terrain';
 
 // Each rubbing is registered to the surface of an existing prop in the diorama.
 const rubbings = {
@@ -89,5 +89,5 @@ function Mark({ site, night, moodRef, lanternPosRef, onReveal }) {
 }
 
 export default function MemoryInk(props) {
-  return storySites.map(site => <Mark key={site.id} site={site} {...props} />);
+  return STORY_SITES_V2.map(site => <Mark key={site.id} site={site} {...props} />);
 }

@@ -1,17 +1,18 @@
-﻿Đọc AGENTS.md, TASKS.md, GRAPH_REPORT.md.
+﻿Đọc AGENTS.md, LOG.md, TASKS.md và BATCH_PLAN.md.
 
-Nếu HANDOFF.md tồn tại và ghi FAIL: sửa lỗi đó trước, không làm task mới.
-Nếu không: làm đúng MỘT task "- [ ]" đầu tiên trong TASKS.md.
+Nếu HANDOFF.md tồn tại và có chữ FAIL: chỉ tập trung sửa dứt điểm toàn bộ lỗi được nêu trong HANDOFF.md cho các task thuộc BATCH_PLAN.md.
+Nếu không: thực hiện tuần tự TẤT CẢ các task được liệt kê trong BATCH_PLAN.md (bỏ qua task "[~]" hoặc đã "[x]"). Nếu trên disk đã có sẵn code làm dở của task đầu trong lô, tiếp tục hoàn thiện các task còn lại của lô.
 
-QUY TẮC:
-- Chỉ tạo/sửa file code của task. KHÔNG sửa TASKS.md và LOG.md.
-- TUYỆT ĐỐI KHÔNG chạy lệnh git nào (commit, push, checkout, branch, stash, reset...). Việc git do Antigravity làm.
-- Làm xong chạy npm run build trong thư mục frontend để tự kiểm tra.
-- Nếu không làm được hoặc chưa chắc, ghi rõ vào HANDOFF.md, không làm bừa.
+QUY TẮC BẮT BUỘC:
+1. Chỉ tạo hoặc sửa mã nguồn của các task trong BATCH_PLAN.md.
+2. KHÔNG sửa TASKS.md, KHÔNG ghi LOG.md, KHÔNG xóa BATCH_PLAN.md.
+3. KHÔNG chạy bất kỳ lệnh git nào (status, add, commit, push, checkout, stash...).
+4. KHÔNG chạy lệnh deploy hay mở trình duyệt playtest.
+5. Tuân thủ AGENTS.md: không xóa file cũ, giữ tương thích ngược V1, dùng InstancedMesh/mergeGeometries, gọi dispose() khi unmount, giữ bảng màu Sơn Mài & Giấy Dó.
+6. Chạy `npm --prefix frontend run build` sau khi hoàn tất cả lô để đảm bảo 0 lỗi cú pháp.
 
-CUỐI CÙNG: ghi đè file HANDOFF.md ở thư mục gốc gồm:
-- Mã task đã làm
-- Danh sách file đã tạo/sửa
+KẾT THÚC LÔ: Ghi đè file HANDOFF.md tại thư mục gốc gồm:
+- Phạm vi lô đã làm (ví dụ: T06..T07)
+- Tóm tắt thay đổi & danh sách file đã tạo/sửa theo từng task
 - Build: PASS hoặc FAIL (kèm lỗi nếu có)
-- Cách kiểm tra bằng mắt
-- Điều chưa chắc chắn
+- Điểm cần Antigravity kiểm tra kỹ khi playtest tổng quan cả Phần

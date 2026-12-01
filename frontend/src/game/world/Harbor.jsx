@@ -1,71 +1,13 @@
-import { dressStorySites } from './storySites';
+import { dressStorySites, STORY_SITES_V2 } from './storySites';
 import React, { useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bankRings, edge, surface, deckHeight, cabins, riverRocks, MOORING, HALF_WIDTH, BRIDGE_END } from './ground';
+import { BUILDINGS_V2, MOORING_V2 as MOORING, surface } from './terrain';
 
-function bankMesh() {
-  const positions = [];
-  const colors = [];
-  // Wet river mud -> damp golden sand -> warm sunlit beach -> coastal meadow -> rich bamboo-grove green
-  const swatches = [
-    '#6a8b7d',
-    '#b79f74',
-    '#e3cca0',
-    '#d9c694',
-    '#a3b077',
-    '#94a66d',
-    '#859b68',
-    '#799265',
-    '#6d875f',
-  ];
-  for (const side of [-1, 1]) {
-    function vertex(x, r) {
-      const [distance, y] = bankRings[r];
-      positions.push(x, y, edge(x, side) + side * distance);
-      const vary = 0.96 + 0.045 * Math.sin(x * 0.9 + r * 1.4) * Math.cos(x * 0.37 - side);
-      const c = new T.Color(swatches[r]).multiplyScalar(vary);
-      colors.push(c.r, c.g, c.b);
-    }
-    for (let x = -65; x < 65; x++) {
-      for (let j = 0; j < bankRings.length - 1; j++) {
-        const corners = [
-          [x, j],
-          [x + 1, j],
-          [x, j + 1],
-          [x + 1, j + 1],
-        ];
-        for (const idx of side === 1 ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]) {
-          vertex(...corners[idx]);
-        }
-      }
-    }
-  }
-  // Join the two submerged bank rings to the bed at the same vertices.
-  // The colour and slope stay continuous where the transparent water reveals the bottom.
-  function bedVertex(x, row) {
-    const north = edge(x, -1) + 1.5;
-    const south = edge(x, 1) - 1.5;
-    const side = row === 0 ? -1 : 1;
-    const middle = row === 1;
-    positions.push(x, middle ? -0.73 : bankRings[0][1], north + (south - north) * row / 2);
-    const color = new T.Color(middle ? '#54766b' : swatches[0]);
-    if (!middle) color.multiplyScalar(0.96 + 0.045 * Math.sin(x * 0.9) * Math.cos(x * 0.37 - side));
-    colors.push(color.r, color.g, color.b);
-  }
-  for (let x = -65; x < 65; x++) {
-    for (let row = 0; row < 2; row++) {
-      bedVertex(x, row); bedVertex(x, row + 1); bedVertex(x + 1, row);
-      bedVertex(x + 1, row); bedVertex(x, row + 1); bedVertex(x + 1, row + 1);
-    }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  g.computeVertexNormals();
-  return g;
-}
+export const PRINT_SHOP = BUILDINGS_V2.find((building) => building.id === 'press_house');
+const cabins = BUILDINGS_V2.filter((building) => building.region === 'lang');
+
 
 function harborGeometry() {
   const parts = [];
@@ -97,58 +39,14 @@ function harborGeometry() {
     parts.push(g);
   }
 
-  // Handcrafted bamboo/timber bridge planks with organic grain variation & iron pegs
-  const wood = ['#a87045', '#bb8654', '#9e6942', '#c39060', '#b27a4d', '#98633d'];
-  for (let i = 0; i < 40; i++) {
-    const z = -BRIDGE_END + 0.15 + i * 0.3;
-    const y = deckHeight(z);
-    const wVar = 2 * HALF_WIDTH + 0.055 * Math.sin(i * 2.7);
-    add('box', wood[i % wood.length], 0, y - 0.085, z, wVar, 0.17, 0.275, 0, 0.008 * Math.sin(i * 1.9), 0);
-    for (const x of [-1.02, 1.02]) {
-      add('round', '#513e30', x, y + 0.006, z, 0.054, 0.02, 0.054);
-    }
-  }
-
-  // Bridge under-beams, pilings, carved finials, and braided rope railings
-  for (const x of [-1.34, 1.34]) {
-    add('box', '#6e5038', x, 0.3, 0, 0.22, 0.4, 11.7);
-    add('box', '#5c412c', x * 0.56, 0.38, 0, 0.14, 0.26, 11.4);
-    for (let i = 0; i < 7; i++) {
-      const z = -5.7 + i * 1.9;
-      const y = deckHeight(z);
-      // Submerged dark-mossy lower piling + dry upper post
-      add('round', '#614a35', x, (y + 0.94) / 2 - 0.26, z, 0.185, y + 1.48, 0.185);
-      add('round', '#866744', x, y + 0.42, z, 0.165, 0.88, 0.165);
-      // Decorative lotus-bud wooden cap + bronze band
-      add('round', '#9c7a3c', x, y + 0.72, z, 0.19, 0.05, 0.19);
-      add('jar', '#d8c08c', x, y + 0.84, z, 0.21, 0.16, 0.21);
-      if (i === 6) continue;
-      for (let n = 0; n < 6; n++) {
-        const a = n / 6;
-        const b = (n + 1) / 6;
-        const yy = (t) => deckHeight(z + 1.9 * t) + 0.76 - 0.16 * Math.sin(Math.PI * t);
-        const dy = yy(b) - yy(a);
-        const dz = 1.9 / 6;
-        add('round', '#c8aa79', x, (yy(a) + yy(b)) / 2, z + 1.9 * ((a + b) / 2), 0.056, Math.hypot(dz, dy), 0.056, Math.PI / 2 - Math.atan2(dy, dz), 0, 0);
-      }
-    }
-  }
-
   // Mooring post for the sampan boat on the east bank
   add('round', '#6a4d36', MOORING.x, 0.25, MOORING.z, 0.17, 1.35, 0.17, 0.06, 0, -0.05);
   add('round', '#c8aa79', MOORING.x, 0.62, MOORING.z, 0.21, 0.09, 0.21);
 
   // Subtle flat stepping stones leading from north bridge end to the Print Shop
   const pathStones = [
-    [0, -6.5],
-    [-0.9, -6.9],
-    [-1.9, -7.2],
-    [-2.9, -7.4],
-    [-3.9, -7.3],
-    [-4.8, -7.1],
-    [0.2, 6.7],
-    [1.1, 7.3],
-    [2.2, 7.9],
+    [-6.2, -5.0], [-7.2, -5.3], [-8.2, -5.4], [-9.2, -5.4], [-10.4, -5.1],
+    [0.2, 7.2], [0.2, 8.3], [0.1, 9.4], [0, 10.5],
   ];
   pathStones.forEach(([sx, sz], idx) => {
     const sy = surface(sx, sz);
@@ -230,37 +128,26 @@ function harborGeometry() {
 
   // Ceramic water jars (chum sành) and stacked Giấy Dó sheets outside the print shop
   for (let j = 0; j < 3; j++) {
-    const jx = -7.9 + j * 0.68;
-    const jz = -8.7 + (j % 2) * 0.24;
+    const jx = PRINT_SHOP.x - 1.25 + j * 0.68;
+    const jz = PRINT_SHOP.z + 2.15 + (j % 2) * 0.24;
     const jy = surface(jx, jz);
     add('jar', j % 2 ? '#9c5d41' : '#aa6b4c', jx, jy + 0.34, jz, 0.58, 0.72, 0.58);
     add('round', '#7d4932', jx, jy + 0.72, jz, 0.36, 0.12, 0.36);
   }
+  const rackX = PRINT_SHOP.x + 2.45;
+  const rackZ = PRINT_SHOP.z + 1.35;
+  const rackY = surface(rackX, rackZ);
   for (let j = 0; j < 5; j++) {
-    add('box', j % 2 ? '#f1e7d2' : '#e5d6bc', -2.25, 0.79 + j * 0.075, -9, 0.78, 0.07, 1.12, 0, 0.045 * j);
+    add('box', j % 2 ? '#f1e7d2' : '#e5d6bc', rackX, rackY + 0.04 + j * 0.075, rackZ - 0.68, 0.78, 0.07, 1.12, 0, 0.045 * j);
   }
   // Wooden ink-drying rack next to the print shop
-  add('box', '#6d4c36', -2.25, 1.25, -7.6, 0.09, 1.05, 0.09);
-  add('box', '#6d4c36', -1.15, 1.25, -7.6, 0.09, 1.05, 0.09);
-  add('box', '#6d4c36', -1.7, 1.72, -7.6, 1.28, 0.08, 0.08);
-  add('box', '#f5efe4', -1.9, 1.44, -7.6, 0.36, 0.5, 0.025, 0.04, 0, 0.02);
-  add('box', '#8e191b', -1.45, 1.46, -7.6, 0.34, 0.46, 0.025, -0.04, 0, -0.02);
+  add('box', '#6d4c36', rackX - 0.55, rackY + 0.53, rackZ, 0.09, 1.05, 0.09);
+  add('box', '#6d4c36', rackX + 0.55, rackY + 0.53, rackZ, 0.09, 1.05, 0.09);
+  add('box', '#6d4c36', rackX, rackY + 1, rackZ, 1.28, 0.08, 0.08);
+  add('box', '#f5efe4', rackX - 0.20, rackY + 0.72, rackZ, 0.36, 0.5, 0.025, 0.04, 0, 0.02);
+  add('box', '#8e191b', rackX + 0.25, rackY + 0.74, rackZ, 0.36, 0.5, 0.025, -0.04, 0, -0.02);
 
-  // Sculpted river boulders & beach stones nestled along the shoreline
-  for (let i = 0; i < 34; i++) {
-    const x = ((i * 11.73) % 58) - 29;
-    const side = i % 2 ? 1 : -1;
-    const z = edge(x, side) + side * (0.35 + ((i * 1.43) % 3.4));
-    if (Math.abs(x) < 2.3) continue;
-    const y = surface(x, z);
-    const s = 0.55 + (i % 4) * 0.16;
-    add('stone', i % 3 ? '#8d9281' : '#7b8473', x, y + 0.08 * s, z, 0.9 * s, 0.52 * s, 0.76 * s, 0.1 * i, i * 1.2, 0.08);
-  }
-
-  for (const { x, z, r } of riverRocks) {
-    add('stone', '#76877e', x, -0.04, z, r * 2, r * 1.5, r * 2, 0, x, 0);
-  }
-  dressStorySites(add, surface);
+  dressStorySites(add, surface, STORY_SITES_V2);
   const merged = mergeGeometries(parts);
   parts.forEach((g) => g.dispose());
   Object.values(seeds).forEach((g) => g.dispose());
@@ -268,7 +155,7 @@ function harborGeometry() {
 }
 
 export default function Harbor({ moodRef }) {
-  const [shore, props] = useMemo(() => [bankMesh(), harborGeometry()], []);
+  const props = useMemo(harborGeometry, []);
   const windowMat = useMemo(
     () =>
       new T.MeshStandardMaterial({
@@ -282,11 +169,10 @@ export default function Harbor({ moodRef }) {
 
   useEffect(() => {
     return () => {
-      shore.dispose();
       props.dispose();
       windowMat.dispose();
     };
-  }, [shore, props, windowMat]);
+  }, [props, windowMat]);
 
   useFrame(() => {
     if (!moodRef?.current) return;
@@ -297,10 +183,6 @@ export default function Harbor({ moodRef }) {
 
   return (
     <>
-      <mesh receiveShadow>
-        <primitive object={shore} attach="geometry" />
-        <meshStandardMaterial vertexColors roughness={0.92} metalness={0.02} />
-      </mesh>
       <mesh castShadow receiveShadow>
         <primitive object={props} attach="geometry" />
         <meshStandardMaterial vertexColors flatShading roughness={0.86} metalness={0.04} />

@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as T from 'three';
-import { CHAPTERS, PRESS_STATION } from '../content/chapters';
-import { cabins, edge, surface, waveHeight } from '../world/ground';
+import { CHAPTERS } from '../content/chapters';
+import { PRINT_SHOP } from '../world/Harbor';
+import { PRESS_POSITION_V2 } from '../world/storySites';
+import { surface, waveHeight } from '../world/terrain';
 
 // Crisp canvas texture for the Vietverse Print Shop Lacquer Signboard
 function createSignTexture() {
@@ -68,7 +70,7 @@ function createBannerTexture() {
 
 // Vietverse Brand Signage + Swaying Silk Banners + Press Station Beacon at Xưởng In
 function VietverseBrandSignage({ readyCount, printedHanoi, onOpenPress }) {
-  const shop = cabins[0];
+  const shop = PRINT_SHOP;
   const shopY = useMemo(() => surface(shop.x, shop.z), [shop]);
   const signTex = useMemo(() => createSignTexture(), []);
   const bannerTex = useMemo(() => createBannerTexture(), []);
@@ -138,7 +140,7 @@ function VietverseBrandSignage({ readyCount, printedHanoi, onOpenPress }) {
 
       {/* Bàn Triện Rồng Vàng (Interactive Printing Press Table right at Print Shop porch) */}
       <group
-        position={[PRESS_STATION.x, surface(PRESS_STATION.x, PRESS_STATION.z), PRESS_STATION.z]}
+        position={[PRESS_POSITION_V2.x, surface(PRESS_POSITION_V2.x, PRESS_POSITION_V2.z), PRESS_POSITION_V2.z]}
         onClick={(e) => {
           e.stopPropagation();
           onOpenPress?.();
@@ -190,9 +192,11 @@ function VietverseBrandSignage({ readyCount, printedHanoi, onOpenPress }) {
 // Persistent 3D World Restoration unlocked as each chapter card is minted!
 function WorldRestoration({ printed, moodRef }) {
   const junkRef = useRef();
-  const hoaDangRefs = useRef([]);
-  const skyLanternRefs = useRef([]);
-  const shop = cabins[0];
+  const lotusBases = useRef();
+  const lotusLights = useRef();
+  const skyLanterns = useRef();
+  const transform = useMemo(() => new T.Object3D(), []);
+  const shop = PRINT_SHOP;
   const shopY = useMemo(() => surface(shop.x, shop.z), [shop]);
 
   const hoaDangSeeds = useMemo(
@@ -219,14 +223,23 @@ function WorldRestoration({ printed, moodRef }) {
 
   const allPrinted = Boolean(printed.hanoi && printed.danang && printed.saigon);
 
+  useEffect(() => {
+    if (!printed.saigon || !lotusBases.current) return;
+    const color = new T.Color();
+    for (let i = 0; i < hoaDangSeeds.length; i++) {
+      lotusBases.current.setColorAt(i, color.set(i % 2 === 0 ? '#f3d8b8' : '#e79aa2'));
+    }
+    if (lotusBases.current.instanceColor) lotusBases.current.instanceColor.needsUpdate = true;
+  }, [printed.saigon, hoaDangSeeds]);
+
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const nf = moodRef?.current?.nightFactor ?? 0;
 
-    // 1. Đà Nẵng restoration: Traditional Junk Sailboat gently bobbing in western river channel
+    // 1. Đà Nẵng restoration: Traditional junk sailboat gently bobbing off the east cove
     if (printed.danang && junkRef.current) {
-      const jx = -6.2 + Math.sin(t * 0.35) * 0.18;
-      const jz = 0.2 + Math.cos(t * 0.3) * 0.14;
+      const jx = 24.5 + Math.sin(t * 0.35) * 0.18;
+      const jz = 12.5 + Math.cos(t * 0.3) * 0.14;
       const hc = waveHeight(jx, jz, t);
       const hb = waveHeight(jx + 1.6, jz, t);
       const hs = waveHeight(jx - 1.6, jz, t);
@@ -236,31 +249,41 @@ function WorldRestoration({ printed, moodRef }) {
     }
 
     // 2. TP.HCM restoration: 12 Lotus Water Lanterns (Hoa Đăng) drifting gracefully along the river
-    if (printed.saigon) {
+    if (printed.saigon && lotusBases.current && lotusLights.current) {
       for (let i = 0; i < hoaDangSeeds.length; i++) {
-        const g = hoaDangRefs.current[i];
-        if (!g) continue;
         const s = hoaDangSeeds[i];
-        const x = ((s.baseX + t * s.speed + 18) % 36) - 18;
-        const midZ = (edge(x, -1) + edge(x, 1)) * 0.5 + s.zOff;
-        const y = waveHeight(x, midZ, t) + 0.06;
-        g.position.set(x, y, midZ);
-        g.rotation.y = t * 0.35 + s.phase;
-        g.scale.setScalar(0.95 + nf * 0.18);
+        const x = (s.baseX + t * s.speed + 18) % 36 - 18;
+        const z = 19.2 + s.zOff * 0.5;
+        const y = waveHeight(x, z, t) + 0.06;
+        const scale = 0.95 + nf * 0.18;
+        transform.position.set(x, y + 0.02 * scale, z);
+        transform.rotation.set(0, t * 0.35 + s.phase, 0);
+        transform.scale.setScalar(scale);
+        transform.updateMatrix();
+        lotusBases.current.setMatrixAt(i, transform.matrix);
+        transform.position.y = y + 0.09 * scale;
+        transform.updateMatrix();
+        lotusLights.current.setMatrixAt(i, transform.matrix);
       }
+      lotusBases.current.instanceMatrix.needsUpdate = true;
+      lotusLights.current.instanceMatrix.needsUpdate = true;
     }
 
     // 3. Full Harbor Restoration (3/3): Celebratory gentle sky lanterns ascending
-    if (allPrinted) {
+    if (allPrinted && skyLanterns.current) {
       for (let i = 0; i < skySeeds.length; i++) {
-        const g = skyLanternRefs.current[i];
-        if (!g) continue;
         const s = skySeeds[i];
         const cycle = (t * s.speed + s.phase) % 9.5;
-        g.position.set(s.x + Math.sin(t * 0.6 + s.phase) * 0.8, 2.2 + cycle * 0.95, s.z + Math.cos(t * 0.5 + s.phase) * 0.6);
-        const fade = cycle < 1.2 ? cycle / 1.2 : cycle > 8.2 ? Math.max(0, (9.5 - cycle) / 1.3) : 1;
-        g.scale.setScalar(0.85 * fade);
+        transform.position.set(
+          s.x + Math.sin(t * 0.6 + s.phase) * 0.8, 2.2 + cycle * 0.95, s.z + Math.cos(t * 0.5 + s.phase) * 0.6,
+        );
+        transform.rotation.set(0, 0, 0);
+        const scale = 0.85 * Math.min(1, cycle / 1.2, (9.5 - cycle) / 1.3);
+        transform.scale.set(scale, scale * 1.25, scale);
+        transform.updateMatrix();
+        skyLanterns.current.setMatrixAt(i, transform.matrix);
       }
+      skyLanterns.current.instanceMatrix.needsUpdate = true;
     }
   });
 
@@ -286,9 +309,9 @@ function WorldRestoration({ printed, moodRef }) {
         </group>
       )}
 
-      {/* Restoration 2 (Đà Nẵng): Handcrafted Wooden Junk Sailboat Moored West of Bridge */}
+      {/* Restoration 2 (Đà Nẵng): Handcrafted wooden junk sailboat */}
       {printed.danang && (
-        <group ref={junkRef} position={[-6.2, 0.16, 0.2]} rotation-y={0.22}>
+        <group ref={junkRef} position={[24.5, 0.16, 12.5]} rotation-y={0.22}>
           {/* Hull */}
           <mesh scale={[3.8, 0.62, 1.48]} castShadow receiveShadow>
             <sphereGeometry args={[0.5, 12, 8, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52]} />
@@ -330,54 +353,24 @@ function WorldRestoration({ printed, moodRef }) {
 
       {/* Restoration 3 (TP.HCM): Floating Lotus Water Lanterns (Hoa Đăng) */}
       {printed.saigon && (
-        <group>
-          {hoaDangSeeds.map((_, idx) => (
-            <group
-              key={idx}
-              ref={(el) => {
-                hoaDangRefs.current[idx] = el;
-              }}
-            >
-              <mesh position={[0, 0.02, 0]}>
-                <cylinderGeometry args={[0.2, 0.13, 0.08, 6]} />
-                <meshStandardMaterial
-                  color={idx % 2 === 0 ? '#f3d8b8' : '#e79aa2'}
-                  emissive="#e89a4c"
-                  emissiveIntensity={0.65}
-                  roughness={0.55}
-                />
-              </mesh>
-              <mesh position={[0, 0.09, 0]}>
-                <sphereGeometry args={[0.055, 6, 6]} />
-                <meshStandardMaterial color="#fff3d1" emissive="#f4b65c" emissiveIntensity={1.6} />
-              </mesh>
-            </group>
-          ))}
-        </group>
+        <>
+          <instancedMesh ref={lotusBases} args={[null, null, hoaDangSeeds.length]} frustumCulled={false}>
+            <cylinderGeometry args={[0.2, 0.13, 0.08, 6]} />
+            <meshStandardMaterial emissive="#e89a4c" emissiveIntensity={0.65} roughness={0.55} />
+          </instancedMesh>
+          <instancedMesh ref={lotusLights} args={[null, null, hoaDangSeeds.length]} frustumCulled={false}>
+            <sphereGeometry args={[0.055, 6, 6]} />
+            <meshStandardMaterial color="#fff3d1" emissive="#f4b65c" emissiveIntensity={1.6} />
+          </instancedMesh>
+        </>
       )}
 
       {/* Grand Finale (3/3): Ascending Warm Sky Lanterns */}
       {allPrinted && (
-        <group>
-          {skySeeds.map((_, idx) => (
-            <group
-              key={idx}
-              ref={(el) => {
-                skyLanternRefs.current[idx] = el;
-              }}
-            >
-              <mesh scale={[1, 1.25, 1]}>
-                <cylinderGeometry args={[0.16, 0.11, 0.26, 8]} />
-                <meshStandardMaterial
-                  color="#f5d59c"
-                  emissive="#eb9c48"
-                  emissiveIntensity={1.25}
-                  roughness={0.45}
-                />
-              </mesh>
-            </group>
-          ))}
-        </group>
+        <instancedMesh ref={skyLanterns} args={[null, null, skySeeds.length]} frustumCulled={false}>
+          <cylinderGeometry args={[0.16, 0.11, 0.26, 8]} />
+          <meshStandardMaterial color="#f5d59c" emissive="#eb9c48" emissiveIntensity={1.25} roughness={0.45} />
+        </instancedMesh>
       )}
     </group>
   );

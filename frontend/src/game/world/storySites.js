@@ -1,12 +1,28 @@
+import { getNpcAnchor } from '../content/npcAnchors.js';
+
 export const storySites = [
   { id:'hanoi', x:-4.6, z:-5.7, title:'Hà Nội · Sân ngói của An Nhiên' },
   { id:'danang', x:5.2, z:5.5, title:'Đà Nẵng · Bàn hải đồ của Hải An' },
   { id:'saigon', x:8.4, z:9, title:'Gia Định · Góc bưu ảnh của Minh Khang' },
 ];
 
+const siteAnchors = [
+  ['hill_gate', -1.35, -0.05],
+  ['east_cove', 1.35, 0.05],
+  ['south_market', 1.35, -0.05],
+];
+
+export const STORY_SITES_V2 = storySites.map((site, i) => {
+  const [anchorId, dx, dz] = siteAnchors[i];
+  const anchor = getNpcAnchor(anchorId, 'v2');
+  return { ...site, x: anchor.x + dx, z: anchor.z + dz };
+});
+
+export const PRESS_POSITION_V2 = { x: -10.4, z: -5.6 };
+
 // All pieces go into the harbor's existing baked geometry and shared material.
-export function dressStorySites(add, surface) {
-  for (const site of storySites) {
+export function dressStorySites(add, surface, sites = storySites) {
+  for (const site of sites) {
     const y=surface(site.x,site.z);
     const place=(kind,color,x,h,z,w,height,d,rx=0,ry=0,rz=0)=>
       add(kind,color,site.x+x,y+h,site.z+z,w,height,d,rx,ry,rz);

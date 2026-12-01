@@ -72,3 +72,25 @@
   - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `716 modules transformed`, `11.65s`).
   - Draw call V1 tại Cầu tre: chưa thay đổi cảnh 3D (không tăng draw calls so với T03 / giữ dưới baseline V1 **118 draw calls**).
 - **Ghi chú cho task tiếp theo (`T05`):** Dựng lưới địa hình 5 vùng đảo `Archipelago.jsx`, Quảng Trường Trống Đồng, Cầu Vòm Gỗ Cao đọc trực tiếp từ mảng `BRIDGES` của `terrain.js`, mở rộng `Water.jsx` (`220m × 220m`) dùng `terrainHeight` và đảm bảo `< 90 draw calls` ở cả 5 điểm `?debug&tp=`.
+
+---
+
+## 2026-12-01 15:43 · T05 — Lưới địa hình 5 vùng đảo, Quảng Trường Trống Đồng, Cầu Vòm Gỗ Cao & Water V2
+- **Tóm tắt:** Dựng lưới địa hình `140m × 140m` chia ô (`Archipelago.jsx`) tô màu đỉnh theo cao độ/độ dốc, dựng **Quảng Trường Trống Đồng Vietverse** có 7 hốc Mảnh Ấn tại `lang` và 2 **Cầu Vòm Gỗ Cao** + 2 cầu sàn gỗ đọc trực tiếp từ `BRIDGES` trong `terrain.js`. Nâng cấp `Water.jsx` (`220m × 220m`, chia ô để frustum-cull) lấy độ sâu thực từ `terrainHeight` để tạo màu ngọc & bọt ven bờ quanh cả 5 đảo. Đồng bộ `Harbor.jsx`, `LivingWorld.jsx`, `MemoryInk.jsx`, `StoryKeepers.jsx`, `NpcManager.jsx`, `Voyage.jsx`, `DebugOverlay.jsx`, `GameRoute.jsx` sang hệ tọa độ V2, gộp gỗ thuyền + dùng `InstancedMesh` cho cá koi, hoa đăng & đèn trời, giải phóng đủ geometry/material/texture khi unmount. Trong bước review đã sửa thêm: tọa độ `pointLight` ban đêm ở Cầu Vòm Nam & hiên Xưởng In V2, `boundingSphere` cho lau sậy `SwayingReeds` tránh biến mất ở rìa đảo, null guard cho `InstancedMesh` trong `LivingWorld.jsx`/`StoryKeepers.jsx`, đồng bộ `DEBUG_TELEPORT_SPOTS` với `TELEPORT_SPOTS_V2` và tên vùng khởi tạo `'Làng Bến'`.
+- **File chính:**
+  - `frontend/src/game/world/Archipelago.jsx` (tạo mới — địa hình 5 đảo, Quảng Trường Trống Đồng, Cầu Vòm Cao)
+  - `frontend/src/game/world/Water.jsx`, `Harbor.jsx`, `LivingWorld.jsx`, `MemoryInk.jsx`, `Voyage.jsx`, `storySites.js`
+  - `frontend/src/game/actors/NpcManager.jsx`, `StoryKeepers.jsx`, `GlbTravelers.jsx`
+  - `frontend/src/game/ui/DebugOverlay.jsx`, `frontend/src/game/GameRoute.jsx`
+- **Build & Kiểm thử:**
+  - `node scripts/verify-t02-registry.mjs` & `node scripts/verify-t04-terrain.mjs`: **PASS**.
+  - `npm --prefix frontend run build`: **PASS** (`0` lỗi, `716 modules transformed`, `10.57s`).
+  - Kiểm thử trình duyệt bản build production (`vite preview` + Chrome headless CDP 1280×800, DPR 1, SwiftShader — `0` lỗi WebGL/console; `/game3d` thường hiện đúng `Làng Bến` và ẩn bảng debug):
+    - `lang` (`0.0, 0.7, 3.5`): **64 draw calls** (`< 90`) · `91,5k` tam giác · `7 FPS` (SwiftShader)
+    - `doi-truc` (`0.0, 1.2, -26.5`): **61 draw calls** (`< 90`) · `80,2k` tam giác · `3–5 FPS` (SwiftShader)
+    - `hai-dang` (`35.5, 0.8, 2.0`): **64 draw calls** (`< 90`) · `96,6k` tam giác · `6 FPS` (SwiftShader)
+    - `cho-noi` (`-1.5, 0.7, 30.5`): **64 draw calls** (`< 90`) · `96,5k` tam giác · `10 FPS` (SwiftShader)
+    - `dao-suong-mu` (`-40.5, 1.5, 4.0`): **54 draw calls** (`< 90`) · `71,5k` tam giác · `6 FPS` (SwiftShader)
+- **Deploy bản thử nghiệm:** **THÀNH CÔNG** trên kênh preview `demo-react` (`firebase hosting:channel:deploy demo-react --expires 30d`, không đụng kênh live):
+  - URL preview: `https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d` (hết hạn `2026-12-31`)
+- **Ghi chú cho task tiếp theo (`T06`):** Trang trí kiến trúc đặc trưng 5 sinh cảnh (rừng trúc + cổng Cổ Thành + Đài Vọng Cảnh, Tháp Hải Đăng + xác thuyền + san hô, chợ nổi + rừng tràm, màn Sương Lãng Quên + cổng Miếu Cổ) bằng `mergeGeometries` + `InstancedMesh` để giữ `< 90 draw calls` (hiện còn khoảng `26–36` draw calls dự phòng ở các vùng). Lưu ý cập nhật lại `scripts/playtest-harbor.mjs` sang tọa độ V2 ở giai đoạn kiểm thử tổng (`T15`).

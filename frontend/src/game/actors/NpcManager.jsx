@@ -3,8 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { NPC_ANCHOR_BY_ID } from '../content/npcAnchors';
-import { surface } from '../world/ground';
+import { getNpcAnchor } from '../content/npcAnchors';
+import { surface } from '../world/terrain';
 
 const _mat = new T.Matrix4();
 const _worldMat = new T.Matrix4();
@@ -271,7 +271,7 @@ export default function NpcManager({ npcs = [], heroPosRef, progress, onSelectNp
   return (
     <>
       {npcs.map((npc) => {
-        const anchor = NPC_ANCHOR_BY_ID[npc.anchorId];
+        const anchor = getNpcAnchor(npc.anchorId, 'v2');
         if (!anchor) return null;
         const progressKey = npc.chapterId || npc.id;
         return (

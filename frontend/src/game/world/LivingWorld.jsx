@@ -1,10 +1,16 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { trees, edge, surface, deckHeight, waveHeight, cabins, SKIFF_START } from './ground';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PRINT_SHOP } from './Harbor';
+import { bridgeDeckHeight, isOnBridge, SKIFF_START_V2, surface, terrainHeight, waveHeight } from './terrain';
 
 const DUMMY = new T.Object3D();
 const COLOR = new T.Color();
+const trees = [
+  [-7.5, 4.9], [-9.2, 3.4], [-11.0, 1.0], [-7.2, -10.0], [-5.5, -11.9],
+  [4.3, -12.0], [5.8, -10.5], [7.5, 6.3], [5.5, 6.6], [-4.5, 8.3],
+];
 
 // The two batches share the same silhouettes, colours and wind pivots as the individual trees.
 function SwayingTrees() {
@@ -91,11 +97,15 @@ function SwayingReeds() {
   const blades = useMemo(() => {
     const arr = [];
     for (let i = 0; i < 42; i++) {
-      const cx = ((i * 11.17) % 56) - 28;
-      const side = i % 2 ? 1 : -1;
-      const cz = edge(cx, side) + side * (0.45 + ((i * 1.37) % 3.2));
-      if (Math.abs(cx) < 2.2) continue;
-      const cy = surface(cx, cz);
+      const bearing = i * Math.PI * 2 / 42;
+      const dx = Math.cos(bearing);
+      const dz = Math.sin(bearing);
+      let radius = 10;
+      while (radius < 19 && terrainHeight(dx * radius, dz * radius - 2) > 0.38) radius += 0.3;
+      const cx = dx * (radius - 0.6);
+      const cz = dz * (radius - 0.6) - 2;
+      const cy = terrainHeight(cx, cz);
+      if (cy < 0.20 || isOnBridge(cx, cz)) continue;
       for (let k = 0; k < 5; k++) {
         const ang = (k / 5) * Math.PI * 2 + i;
         arr.push({
@@ -120,6 +130,7 @@ function SwayingReeds() {
       inst.setColorAt(i, COLOR);
     });
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    inst.boundingSphere = new T.Sphere(new T.Vector3(0, 0.5, -2), 21);
   }, [blades]);
 
   useFrame(({ clock }) => {
@@ -146,6 +157,29 @@ function SwayingReeds() {
   );
 }
 
+function makeSampanWoodwork() {
+  const parts = [
+    [new T.BoxGeometry(2.1, 0.07, 0.72).translate(0, -0.02, 0), '#a6754d'],
+    ...[-1, 1].map((side) => [
+      new T.BoxGeometry(2.3, 0.07, 0.07).translate(0, 0.14, side * 0.48), '#5e3d28',
+    ]),
+    ...[-0.55, 0.35].map((x) => [
+      new T.BoxGeometry(0.28, 0.055, 0.88).translate(x, 0.10, 0), '#b98657',
+    ]),
+    [new T.CylinderGeometry(0.025, 0.032, 0.9, 6).rotateZ(-0.28).translate(1.18, 0.45, 0), '#5c3d29'],
+  ];
+  for (const [geometry, color] of parts) {
+    const tint = new T.Color(color);
+    const count = geometry.attributes.position.count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) tint.toArray(colors, i * 3);
+    geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
+  }
+  const geometry = mergeGeometries(parts.map(([part]) => part));
+  for (const [part] of parts) part.dispose();
+  return geometry;
+}
+
 // Buoyant handcrafted Vietnamese sampan boat gently rocking on the river waves
 function FloatingSampan({ boatPosRef, moodRef, skiff }) {
   const boatRef = useRef();
@@ -153,6 +187,8 @@ function FloatingSampan({ boatPosRef, moodRef, skiff }) {
   const lanternRef = useRef();
   const lanternMatRef = useRef();
   const lanternLightRef = useRef();
+  const woodwork = useMemo(makeSampanWoodwork, []);
+  useEffect(() => () => woodwork.dispose(), [woodwork]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -190,31 +226,15 @@ function FloatingSampan({ boatPosRef, moodRef, skiff }) {
   });
 
   return (
-    <group ref={boatRef} position={[SKIFF_START.x, 0.12, SKIFF_START.z]}>
+    <group ref={boatRef} name="Thuyền nan" position={[SKIFF_START_V2.x, 0.12, SKIFF_START_V2.z]}>
       {/* Curved wooden sampan hull */}
       <mesh position={[0, 0.05, 0]} scale={[2.8, 0.48, 1.12]} castShadow receiveShadow>
         <sphereGeometry args={[0.5, 12, 8, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52]} />
         <meshStandardMaterial color="#7b5237" roughness={0.86} flatShading side={T.DoubleSide} />
       </mesh>
-      {/* Inner floorboard */}
-      <mesh position={[0, -0.02, 0]} scale={[2.1, 0.07, 0.72]} receiveShadow>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#a6754d" roughness={0.9} />
+      <mesh geometry={woodwork} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.89} />
       </mesh>
-      {/* Gunwale wooden trim */}
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[0, 0.14, side * 0.48]} rotation={[0, 0, 0]} castShadow>
-          <boxGeometry args={[2.3, 0.07, 0.07]} />
-          <meshStandardMaterial color="#5e3d28" roughness={0.88} />
-        </mesh>
-      ))}
-      {/* Cross bench seats */}
-      {[-0.55, 0.35].map((sx, idx) => (
-        <mesh key={idx} position={[sx, 0.1, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.28, 0.055, 0.88]} />
-          <meshStandardMaterial color="#b98657" roughness={0.88} />
-        </mesh>
-      ))}
       {/* Bamboo woven canopy arch at stern */}
       <mesh position={[-0.45, 0.44, 0]} rotation={[0, 0, Math.PI / 2]} scale={[0.56, 0.92, 0.58]} castShadow>
         <cylinderGeometry args={[0.85, 0.85, 1, 10, 1, true, 0, Math.PI]} />
@@ -231,10 +251,6 @@ function FloatingSampan({ boatPosRef, moodRef, skiff }) {
         </mesh>
       </group>
       {/* Curved bow lantern pole + warm red-silk lantern */}
-      <mesh position={[1.18, 0.45, 0]} rotation={[0, 0, -0.28]} castShadow>
-        <cylinderGeometry args={[0.025, 0.032, 0.9, 6]} />
-        <meshStandardMaterial color="#5c3d29" roughness={0.9} />
-      </mesh>
       <group ref={lanternRef} position={[1.34, 0.84, 0]}>
         <mesh position={[0, -0.15, 0]}>
           <sphereGeometry args={[0.14, 10, 8]} />
@@ -267,15 +283,19 @@ function SwingingLanterns({ moodRef }) {
   const bridgeLightRef = useRef();
   const shopLightRef = useRef();
 
-  const anchors = useMemo(() => {
-    const shop = cabins[0];
+  const { anchors, bridgeLightPos, shopLightPos } = useMemo(() => {
+    const shop = PRINT_SHOP;
     const shopY = surface(shop.x, shop.z);
-    return [
-      { pos: [-1.34, deckHeight(-1.9) + 1.55, -1.9], armX: 0.22, color: '#be3428' },
-      { pos: [1.34, deckHeight(1.9) + 1.55, 1.9], armX: -0.22, color: '#e6c281' },
-      { pos: [shop.x - 1.32, shopY + 2.52, shop.z + shop.d * 0.56 + 0.14], armX: 0, color: '#be3428' },
-      { pos: [shop.x + 1.32, shopY + 2.52, shop.z + shop.d * 0.56 + 0.14], armX: 0, color: '#be3428' },
-    ];
+    return {
+      anchors: [
+        { pos: [-1.49, bridgeDeckHeight(-1.49, 18.13) + 1.55, 18.13], armX: 0.22, color: '#be3428' },
+        { pos: [1.49, bridgeDeckHeight(1.49, 19.67) + 1.55, 19.67], armX: -0.22, color: '#e6c281' },
+        { pos: [shop.x - 1.32, shopY + 2.52, shop.z + shop.d * 0.56 + 0.14], armX: 0, color: '#be3428' },
+        { pos: [shop.x + 1.32, shopY + 2.52, shop.z + shop.d * 0.56 + 0.14], armX: 0, color: '#be3428' },
+      ],
+      bridgeLightPos: [0, bridgeDeckHeight(0, 18.9) + 1.2, 18.9],
+      shopLightPos: [shop.x, shopY + 2.9, shop.z + shop.d * 0.56 + 0.4],
+    };
   }, []);
 
   useFrame(({ clock }) => {
@@ -341,75 +361,81 @@ function SwingingLanterns({ moodRef }) {
           </group>
         </group>
       ))}
-      {/* Warm atmospheric point lights on the bridge & print shop porch at night */}
-      <pointLight ref={bridgeLightRef} position={[0, 2.2, 0]} color="#f5b46b" distance={11} decay={2} intensity={0} />
-      <pointLight ref={shopLightRef} position={[-5, 2.9, -6.5]} color="#f4ad62" distance={10} decay={2} intensity={0} />
+      {/* Warm atmospheric point lights on the south arch bridge & print shop porch at night */}
+      <pointLight ref={bridgeLightRef} position={bridgeLightPos} color="#f5b46b" distance={11} decay={2} intensity={0} />
+      <pointLight ref={shopLightRef} position={shopLightPos} color="#f4ad62" distance={10} decay={2} intensity={0} />
     </group>
   );
 }
 
 // Graceful koi fish swimming visibly just beneath the shallow turquoise water
 function SwimmingFish() {
-  const fishRefs = useRef([]);
-  const tailRefs = useRef([]);
+  const bodyBatch = useRef();
+  const tailBatch = useRef();
+  const transform = useMemo(() => new T.Object3D(), []);
   const school = useMemo(
     () => [
-      { cx: -4.2, cz: 0.4, rx: 2.2, rz: 1.1, speed: 0.48, phase: 0.2, color: '#e56a3c', scale: 1.0 },
-      { cx: -5.1, cz: -0.7, rx: 1.8, rz: 0.9, speed: 0.56, phase: 2.1, color: '#f2e8d5', scale: 0.85 },
-      { cx: 3.1, cz: 1.4, rx: 1.7, rz: 0.8, speed: 0.52, phase: 1.1, color: '#d95734', scale: 0.92 },
-      { cx: 8.6, cz: -0.4, rx: 2.3, rz: 1.2, speed: 0.44, phase: 3.4, color: '#e8a855', scale: 1.05 },
-      { cx: -9.5, cz: -0.2, rx: 2.5, rz: 1.1, speed: 0.42, phase: 4.5, color: '#e56a3c', scale: 0.95 },
-      { cx: 2.6, cz: -1.6, rx: 1.5, rz: 0.7, speed: 0.6, phase: 5.2, color: '#f3e5cf', scale: 0.78 },
+      { cx: -4.2, cz: 16.0, rx: 2.2, rz: 1.1, speed: 0.48, phase: 0.2, color: '#e56a3c', scale: 1.0 },
+      { cx: -5.1, cz: 16.8, rx: 1.8, rz: 0.9, speed: 0.56, phase: 2.1, color: '#f2e8d5', scale: 0.85 },
+      { cx: 3.1, cz: 16.2, rx: 1.7, rz: 0.8, speed: 0.52, phase: 1.1, color: '#d95734', scale: 0.92 },
+      { cx: 8.6, cz: 15.2, rx: 2.3, rz: 1.2, speed: 0.44, phase: 3.4, color: '#e8a855', scale: 1.05 },
+      { cx: -9.5, cz: 14.7, rx: 2.5, rz: 1.1, speed: 0.42, phase: 4.5, color: '#e56a3c', scale: 0.95 },
+      { cx: 13.7, cz: 11.6, rx: 1.5, rz: 0.7, speed: 0.6, phase: 5.2, color: '#f3e5cf', scale: 0.78 },
     ],
     []
   );
 
+  useEffect(() => {
+    if (!bodyBatch.current || !tailBatch.current) return;
+    school.forEach((fish, i) => {
+      COLOR.set(fish.color);
+      bodyBatch.current.setColorAt(i, COLOR);
+      tailBatch.current.setColorAt(i, COLOR);
+    });
+    if (bodyBatch.current.instanceColor) bodyBatch.current.instanceColor.needsUpdate = true;
+    if (tailBatch.current.instanceColor) tailBatch.current.instanceColor.needsUpdate = true;
+  }, [school]);
+
   useFrame(({ clock }) => {
+    if (!bodyBatch.current || !tailBatch.current) return;
     const t = clock.elapsedTime;
     for (let i = 0; i < school.length; i++) {
       const f = school[i];
-      const g = fishRefs.current[i];
-      if (!g) continue;
       const a = t * f.speed + f.phase;
       // Smooth figure-8 path in the channel
       const x = f.cx + Math.sin(a) * f.rx;
       const z = f.cz + Math.sin(a * 2) * 0.5 * f.rz;
       const vx = Math.cos(a) * f.rx * f.speed;
       const vz = Math.cos(a * 2) * f.rz * f.speed;
-      g.position.set(x, -0.09 + 0.02 * Math.sin(t * 2 + i), z);
-      g.rotation.y = Math.atan2(vx, vz);
-      const tail = tailRefs.current[i];
-      if (tail) tail.rotation.y = 0.42 * Math.sin(t * 9.5 + i * 1.7);
+      const yaw = Math.atan2(vx, vz);
+      const y = -0.09 + 0.02 * Math.sin(t * 2 + i);
+      transform.position.set(x, y, z);
+      transform.rotation.set(0, yaw, 0);
+      transform.scale.set(f.scale * 0.13, f.scale * 0.1, f.scale * 0.36);
+      transform.updateMatrix();
+      bodyBatch.current.setMatrixAt(i, transform.matrix);
+      const tailOffset = f.scale * 0.2;
+      transform.position.set(x - Math.sin(yaw) * tailOffset, y, z - Math.cos(yaw) * tailOffset);
+      transform.rotation.set(Math.PI / 2, yaw + 0.42 * Math.sin(t * 9.5 + i * 1.7), 0, 'YXZ');
+      transform.scale.setScalar(f.scale);
+      transform.updateMatrix();
+      tailBatch.current.setMatrixAt(i, transform.matrix);
     }
+    bodyBatch.current.instanceMatrix.needsUpdate = true;
+    tailBatch.current.instanceMatrix.needsUpdate = true;
   });
 
   return (
-    <group>
-      {school.map((f, idx) => (
-        <group
-          key={idx}
-          ref={(el) => {
-            fishRefs.current[idx] = el;
-          }}
-          scale={f.scale}
-        >
-          <mesh scale={[0.13, 0.1, 0.36]}>
-            <sphereGeometry args={[0.5, 8, 6]} />
-            <meshStandardMaterial color={f.color} roughness={0.5} />
-          </mesh>
-          <mesh
-            ref={(el) => {
-              tailRefs.current[idx] = el;
-            }}
-            position={[0, 0, -0.2]}
-            rotation={[Math.PI / 2, 0, 0]}
-          >
-            <coneGeometry args={[0.09, 0.18, 4]} />
-            <meshStandardMaterial color={f.color} roughness={0.55} />
-          </mesh>
-        </group>
-      ))}
-    </group>
+    <>
+      <instancedMesh ref={bodyBatch} args={[null, null, school.length]} frustumCulled={false}>
+        <sphereGeometry args={[0.5, 8, 6]} />
+        <meshStandardMaterial roughness={0.5} />
+      </instancedMesh>
+      <instancedMesh ref={tailBatch} args={[null, null, school.length]} frustumCulled={false}>
+        <coneGeometry args={[0.09, 0.18, 4]} />
+        <meshStandardMaterial roughness={0.55} />
+      </instancedMesh>
+    </>
   );
 }
 
