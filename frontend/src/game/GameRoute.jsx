@@ -1,5 +1,5 @@
-import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Canvas } from '@react-three/fiber';
 import { PCFSoftShadowMap } from 'three';
 import Voyage from './world/Voyage';
@@ -10,6 +10,7 @@ import { useHarborProgress } from './progress/useHarborProgress';
 import ChallengeModal from './ui/ChallengeModal';
 import StampRitualModal from './ui/StampRitualModal';
 import AtlasDeckModal from './ui/AtlasDeckModal';
+import DebugOverlay, { parseDebugQuery } from './ui/DebugOverlay';
 import './game.css';
 
 class CanvasBoundary extends Component {
@@ -118,6 +119,45 @@ export default function GameRoute() {
   const [pressChapterId, setPressChapterId] = useState(null);
   const [atlasTab, setAtlasTab] = useState(null); // null | 'deck' | 'atlas'
   const [celebrateSeq, setCelebrateSeq] = useState(0);
+
+  // V2 Debug Telemetry & Fast Teleport (?debug & ?debug&tp=<region>)
+  const location = useLocation();
+  const debugQuery = useMemo(() => parseDebugQuery(location.search), [location.search]);
+  const debugEnabled = debugQuery.debug;
+  const [debugStats, setDebugStats] = useState(null);
+  const [activeTp, setActiveTp] = useState(() => debugQuery.tp);
+  const [teleportCommand, setTeleportCommand] = useState(() =>
+    debugQuery.tp ? { id: debugQuery.tp, seq: 1 } : null
+  );
+  const lastUrlTpRef = useRef(debugQuery.tp);
+
+  useEffect(() => {
+    if (!debugEnabled) {
+      setDebugStats(null);
+      setActiveTp(null);
+      lastUrlTpRef.current = null;
+      return;
+    }
+    if (debugQuery.tp && debugQuery.tp !== lastUrlTpRef.current) {
+      lastUrlTpRef.current = debugQuery.tp;
+      setActiveTp(debugQuery.tp);
+      setTeleportCommand({ id: debugQuery.tp, seq: Date.now() + Math.random() });
+    }
+  }, [debugEnabled, debugQuery.tp]);
+
+  const handleTeleport = useCallback((id) => {
+    lastUrlTpRef.current = id;
+    setActiveTp(id);
+    setTeleportCommand({ id, seq: Date.now() + Math.random() });
+    try {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has('debug')) url.searchParams.set('debug', '');
+      url.searchParams.set('tp', id);
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore history errors in restricted browser contexts
+    }
+  }, []);
 
   const currentMood = MOODS[moodIdx];
   const { enabled, toggle, play } = useHarborSound(currentMood.id);
@@ -264,9 +304,21 @@ export default function GameRoute() {
             onNearAction={setNearAction}
             modalOpen={modalOpen}
             celebrateSeq={celebrateSeq}
+            debugEnabled={debugEnabled}
+            onDebugStats={setDebugStats}
+            teleportCommand={teleportCommand}
           />
         </Canvas>
       </CanvasBoundary>
+
+      {debugEnabled && (
+        <DebugOverlay
+          stats={debugStats}
+          region={region}
+          activeTp={activeTp}
+          onTeleport={handleTeleport}
+        />
+      )}
 
       {/* Top-Left Brand Title, Current Zone & Compact Quest Bar */}
       <header className="harbor-heading">

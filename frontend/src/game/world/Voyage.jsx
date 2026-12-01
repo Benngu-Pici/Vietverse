@@ -11,6 +11,7 @@ import StoryKeepers from '../actors/StoryKeepers';
 import { CHAPTERS, PRESS_STATION } from '../content/chapters';
 import { Explorer, LittleDragon } from '../actors/GlbTravelers';
 import { usePlayerLook } from '../actors/usePlayerLook';
+import { DEBUG_TELEPORT_BY_ID } from '../ui/DebugOverlay';
 import { CAMERA_ANGLE, SPAWN, SKIFF_START, canRow, landingFor, waveHeight,
   surface, walkable, routeTo, isWading, isOnBridge } from './ground';
 
@@ -100,6 +101,9 @@ export default function Voyage({
   onNearAction,
   modalOpen = false,
   celebrateSeq = 0,
+  debugEnabled = false,
+  onDebugStats,
+  teleportCommand = null,
 }) {
   const look = usePlayerLook();
   const heroGroup = useRef();
@@ -161,8 +165,26 @@ export default function Voyage({
   // Camera state
   const focus = useMemo(() => new T.Vector3(SPAWN.x, 1, SPAWN.z), []);
   const targetFocus = useMemo(() => new T.Vector3(), []);
+  const initialHeroPos = useMemo(() => [SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z], []);
+  const initialDragonPos = useMemo(() => [SPAWN.x + 1.5, 2.3, SPAWN.z - 1.2], []);
   const zoomTarget = useRef(size.width < size.height ? 18.5 : 20.5);
   const zoomCurrent = useRef(size.width < size.height ? 18.5 : 20.5);
+
+  const onDebugStatsRef = useRef(onDebugStats);
+  useEffect(() => {
+    onDebugStatsRef.current = onDebugStats;
+  }, [onDebugStats]);
+
+  const debugPerfRef = useRef({ frames: 0, elapsed: 0, avgFps: 0, forceReport: false });
+  useEffect(() => {
+    if (!debugEnabled) {
+      debugPerfRef.current.frames = 0;
+      debugPerfRef.current.elapsed = 0;
+      debugPerfRef.current.avgFps = 0;
+      debugPerfRef.current.forceReport = false;
+    }
+  }, [debugEnabled]);
+  const lastTeleportSeqRef = useRef(null);
 
   // Player locomotion & expressive state
   const phys = useRef({
@@ -325,6 +347,60 @@ export default function Voyage({
   useLayoutEffect(() => {
     frameCamera();
   }, [camera]);
+
+  useLayoutEffect(() => {
+    if (!teleportCommand || teleportCommand.seq === lastTeleportSeqRef.current) return;
+    const spot = DEBUG_TELEPORT_BY_ID[teleportCommand.id];
+    if (!spot || !heroGroup.current) return;
+    lastTeleportSeqRef.current = teleportCommand.seq;
+
+    const ps = phys.current;
+    const craft = skiff.current;
+    const dai = dragonAI.current;
+    const y = surface(spot.x, spot.z);
+
+    if (craft.aboard) {
+      craft.aboard = false;
+      craft.rowing = false;
+      craft.action = '';
+      onSkiffAction?.('');
+    }
+    helm.current.path = [];
+    helm.current.jumpQueued = false;
+    helm.current.useQueued = false;
+
+    ps.vx = 0;
+    ps.vz = 0;
+    ps.vy = 0;
+    ps.jumpY = 0;
+    ps.grounded = true;
+    ps.squash = 0;
+    ps.facing = spot.facing ?? 0.45;
+    ps.previousRegion = '';
+
+    heroGroup.current.position.set(spot.x, y, spot.z);
+    heroGroup.current.rotation.y = ps.facing;
+    heroPosRef.current.set(spot.x, y, spot.z);
+
+    dai.pos.set(spot.x + 1.5, Math.max(2.3, y + 1.55), spot.z - 1.2);
+    dai.vel.set(0, 0, 0);
+    dai.yaw = ps.facing;
+    if (dragonGroup.current) {
+      dragonGroup.current.position.copy(dai.pos);
+      dragonGroup.current.rotation.y = dai.yaw;
+    }
+
+    if (emoteState.current.active) {
+      emoteState.current.active = null;
+      emoteState.current.time = 0;
+      onEmoteEnd?.();
+    }
+
+    focus.set(spot.x, y + 0.78, spot.z);
+    targetFocus.copy(focus);
+    frameCamera();
+    debugPerfRef.current.forceReport = true;
+  }, [teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd]);
 
   useLayoutEffect(() => {
     gl.toneMapping = T.ACESFilmicToneMapping;
@@ -1043,6 +1119,34 @@ export default function Voyage({
       ps.previousRegion = region;
       onRegion(region);
     }
+
+    // 8. Debug Telemetry Sampling (zero work unless ?debug is active)
+    if (debugEnabled && onDebugStatsRef.current) {
+      const perf = debugPerfRef.current;
+      const frameSec = Math.min(Math.max(elapsed, 0.0001), 0.5);
+      perf.frames += 1;
+      perf.elapsed += frameSec;
+      if (perf.elapsed >= 0.25 || perf.forceReport) {
+        const fps = perf.elapsed >= 0.08
+          ? Math.round(perf.frames / perf.elapsed)
+          : Math.round(perf.avgFps || (1 / frameSec));
+        if (perf.elapsed >= 0.25) {
+          perf.avgFps = perf.avgFps === 0 ? fps : perf.avgFps * 0.8 + fps * 0.2;
+          perf.frames = 0;
+          perf.elapsed = 0;
+        }
+        perf.forceReport = false;
+        onDebugStatsRef.current({
+          fps,
+          avgFps: Math.round(perf.avgFps || fps),
+          calls: gl.info.render.calls,
+          triangles: gl.info.render.triangles,
+          x: p.x,
+          y: p.y,
+          z: p.z,
+        });
+      }
+    }
   });
 
   return (
@@ -1082,11 +1186,11 @@ export default function Voyage({
       />
       <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
 
-      <group ref={heroGroup} name="Nhà khám phá" position={[SPAWN.x, surface(SPAWN.x, SPAWN.z), SPAWN.z]} rotation-y={0.45}>
+      <group ref={heroGroup} name="Nhà khám phá" position={initialHeroPos} rotation-y={0.45}>
         <Explorer look={look} rig={heroRig} bubble={heroBubble} />
       </group>
 
-      <group ref={dragonGroup} name="Rồng Hồng" position={[SPAWN.x + 1.5, 2.3, SPAWN.z - 1.2]}>
+      <group ref={dragonGroup} name="Rồng Hồng" position={initialDragonPos}>
         <LittleDragon rig={dragonRig} bubble={dragonBubble} onBoop={handleDragonBoop} />
       </group>
 

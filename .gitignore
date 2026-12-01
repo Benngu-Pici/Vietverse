@@ -35,3 +35,6 @@ Thumbs.db
 
 # Dataconnect
 .dataconnect
+
+HANDOFF.md
+logs/
