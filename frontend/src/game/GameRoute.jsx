@@ -24,7 +24,12 @@ import FishingBar, { FishingJournal } from './ui/FishingBar';
 import ShopModal from './ui/ShopModal';
 import PassportModal from './ui/PassportModal';
 import { regionMetaAt, SKIFF_START_V2, SPAWN_V2, TELEPORT_SPOTS_V2 } from './world/terrain';
+import { usePlayerLook } from './actors/usePlayerLook';
+// Online (T29/T20): hook nhỏ import tĩnh; transport + firebaseStore chỉ nạp động bên trong useOnline.
+import { useOnline } from '../online/hooks/useOnline';
 import './game.css';
+
+const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
 
 class CanvasBoundary extends Component {
   state = { failed: false };
@@ -180,6 +185,8 @@ export default function GameRoute() {
   const [passportOpen, setPassportOpen] = useState(false);
   const [festivalStart, setFestivalStart] = useState(null);
   const [celebrateSeq, setCelebrateSeq] = useState(0);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [incomingCount, setIncomingCount] = useState(0);
 
   // V2 Debug Telemetry & Fast Teleport (?debug & ?debug&tp=<region>)
   const location = useLocation();
@@ -262,6 +269,27 @@ export default function GameRoute() {
     spendHint,
     pushNotice,
   } = useHarborProgress();
+  // T29: hiện diện online. Chờ ví (players/{uid}) tải xong để có tên thật trước khi tạo hồ sơ công khai.
+  const playerLook = usePlayerLook();
+  const onlineUid = userInfo.wallet === 'loading' ? null : userInfo.uid;
+  const {
+    online,
+    status: onlineStatus,
+    reason: onlineReason,
+    enabled: onlineEnabled,
+    setEnabled: setOnlineEnabled,
+  } = useOnline({ uid: onlineUid, name: userInfo.name, look: playerLook, playing: true });
+  const onlineReady = onlineStatus === 'ready' && Boolean(online);
+
+  useEffect(() => {
+    setIncomingCount(0);
+    if (!onlineReady) {
+      setFriendsOpen(false);
+      return undefined;
+    }
+    return online.friends.watch((s) => setIncomingCount(Object.keys(s.incoming).length));
+  }, [online, onlineReady]);
+
   const mistUnlocked = canAccessMistIsland(progress);
   const festivalActive = progress.placedSeals[MIST_SHRINE_SEAL] === true;
   const festivalStartedAt = festivalStart?.uid === userInfo.uid ? festivalStart.time : null;
@@ -298,7 +326,7 @@ export default function GameRoute() {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -421,6 +449,7 @@ export default function GameRoute() {
         setFishingJournalOpen(false);
         setShopOpen(false);
         setPassportOpen(false);
+        setFriendsOpen(false);
         if (fishingCast) helm.current.cancelFishing = true;
       }
     };
@@ -677,6 +706,47 @@ export default function GameRoute() {
 
       {/* Bottom-Left Controls / Touch Joystick */}
       <div className="harbor-controls">
+        {/* T29/T20 · cụm Trực tuyến & Bạn bè: đặt riêng ở góc dưới-trái để không đổi bố cục thanh HUD trên */}
+        {userInfo.wallet !== 'loading' && (
+          <div className="harbor-online-bar">
+            {onlineReason === 'guest' ? (
+              <Link to="/profile" className="harbor-home harbor-online-pill is-guest" aria-label="Đăng nhập để chơi cùng bạn">
+                <span className="harbor-online-dot" aria-hidden="true" />
+                <span className="harbor-online-long">Đăng nhập để chơi cùng bạn</span>
+                <span className="harbor-online-short" aria-hidden="true">Chơi cùng bạn</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={`harbor-home harbor-online-pill is-${onlineStatus}`}
+                onClick={() => setOnlineEnabled(!onlineEnabled)}
+                disabled={onlineReason === 'offline_param' || onlineReason === 'kill_switch'}
+                aria-pressed={onlineReady}
+                title={
+                  onlineReason === 'offline_param' ? 'Đang chơi ngoại tuyến (?offline)'
+                    : onlineReason === 'kill_switch' ? 'Chế độ trực tuyến đang tạm nghỉ'
+                      : onlineStatus === 'error' ? 'Chưa kết nối được. Bấm để tắt, bấm lần nữa để thử lại'
+                        : onlineReady ? 'Bấm để chơi ngoại tuyến' : 'Bấm để bật trực tuyến'
+                }
+              >
+                <span className="harbor-online-dot" aria-hidden="true" />
+                {onlineReady ? 'Trực tuyến' : onlineStatus === 'connecting' ? 'Đang kết nối…' : 'Ngoại tuyến'}
+              </button>
+            )}
+            {onlineReady && (
+              <button
+                type="button"
+                className="harbor-home harbor-friends-trigger"
+                onClick={() => setFriendsOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={incomingCount > 0 ? `Bạn bè, ${incomingCount} lời mời mới` : 'Bạn bè'}
+              >
+                Bạn bè
+                {incomingCount > 0 && <span className="harbor-friends-badge" aria-hidden="true">{incomingCount}</span>}
+              </button>
+            )}
+          </div>
+        )}
         <Joystick helm={helm} />
         <p className="harbor-keys">
           <kbd>W A S D</kbd> Đi <i /> <kbd>E</kbd> Tương tác <i /> <kbd>F</kbd> Khám phá <i /> <kbd>Space</kbd> Nhảy
@@ -763,6 +833,16 @@ export default function GameRoute() {
           placedSeals={progress.placedSeals}
           onClose={() => setPassportOpen(false)}
         />
+      )}
+      {friendsOpen && onlineReady && (
+        <React.Suspense fallback={null}>
+          <FriendsPanel
+            online={online}
+            me={{ uid: userInfo.uid, name: userInfo.name }}
+            variant="game"
+            onClose={() => setFriendsOpen(false)}
+          />
+        </React.Suspense>
       )}
     </main>
   );

@@ -12,9 +12,23 @@ import { get, onValue, ref, set, update } from 'firebase/database';
 import { auth, googleProvider, rtdb } from '../config/firebase';
 import VV from '../utils/vvLearn';
 import Navbar from '../components/Navbar';
+// Dừng presence trước khi đăng xuất (nạp lười, dùng chung instance với useOnline; không vào chunk trang chủ).
+async function stopOnlineThenSignOut() {
+  try {
+    const { shutdownOnline } = await import('../online/shutdown.js');
+    await shutdownOnline();
+  } catch {
+    // Không tải được module dọn dẹp: vẫn đăng xuất bình thường.
+  }
+  return signOut(auth);
+}
 import './ProfilePage.css';
 
 const Wardrobe = React.lazy(() => import('../adventure/Wardrobe'));
+// T20: mục Bạn bè Vietverse (online nạp lười, không vào chunk trang chủ).
+const ProfileFriends = React.lazy(() =>
+  import('../components/online/FriendsPanel.jsx').then((m) => ({ default: m.ProfileFriendsSection }))
+);
 
 const SKIN_DATA = [
   { color: 'blue', name: 'Xanh Dương', price: 0, spriteY: 0 },
@@ -298,7 +312,7 @@ export default function ProfilePage() {
                   Bạn bè &amp; Minigame
                   {friendReqCount > 0 && <span className="nav-badge">{friendReqCount}</span>}
                 </Link>
-                <button className="action-pill danger" type="button" onClick={() => signOut(auth)}>
+                <button className="action-pill danger" type="button" onClick={stopOnlineThenSignOut}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
                     <polyline points="16 17 21 12 16 7" />
@@ -429,6 +443,11 @@ export default function ProfilePage() {
                 </div>
               </section>
             </div>
+
+            {playerData && <React.Suspense fallback={<p>Đang mở danh bạ…</p>}>
+              <ProfileFriends key={user.uid} uid={user.uid} name={playerData.name || ''}
+                color={playerData.color} look={playerData.adventureLook} />
+            </React.Suspense>}
           </main>
         </>
       )}

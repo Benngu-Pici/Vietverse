@@ -1,0 +1,153 @@
+{
+  "rules": {
+    "online": {
+      "config": {
+        ".read": true,
+        ".write": false
+      },
+      "profiles": {
+        ".read": "auth != null",
+        ".indexOn": ["nameKey"],
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['name', 'nameKey', 'friendCode', 'updatedAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+          },
+          "nameKey": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "friendCode": {
+            ".validate": "newData.isString() && newData.val().matches(/^[2-9A-HJKMNP-Z]{6}$/) && (root.child('online/friendCodes/' + newData.val()).val() == $uid || newData.parent().parent().parent().child('friendCodes/' + newData.val()).val() == $uid)"
+          },
+          "avatar": {
+            "color": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "look": {
+              "$k": {
+                ".validate": "newData.isString() && newData.val().length <= 32"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : newData.val() == now)"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "friendCodes": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && $code.matches(/^[2-9A-HJKMNP-Z]{6}$/) && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists()))",
+          ".validate": "newData.isString()"
+        }
+      },
+      "presence": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid == $uid || root.child('online/friends/' + $uid + '/' + auth.uid).exists())",
+          ".write": "auth != null && auth.uid == $uid",
+          "connections": {
+            "$connId": {
+              ".validate": "newData.hasChildren(['at', 'playing'])",
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "playing": {
+                ".validate": "newData.isBoolean()"
+              },
+              "roomId": {
+                ".validate": "newData.isString() && newData.val().length <= 32 && newData.val().matches(/^[a-z0-9-]+$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "lastSeen": {
+            ".validate": "newData.isNumber() && newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "friendRequests": {
+        "$to": {
+          ".read": "auth != null && auth.uid == $to",
+          "$from": {
+            ".read": "auth != null && (auth.uid == $to || auth.uid == $from)",
+            ".write": "auth != null && ((auth.uid == $from && $from != $to && !data.exists() && newData.exists() && !root.child('online/blocks/' + $to + '/' + $from).exists() && !root.child('online/friends/' + $to + '/' + $from).exists()) || (!newData.exists() && (auth.uid == $to || auth.uid == $from)))",
+            ".validate": "newData.hasChildren(['name', 'at'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "friendRequestsSent": {
+        "$from": {
+          ".read": "auth != null && auth.uid == $from",
+          "$to": {
+            ".write": "auth != null && ((auth.uid == $from && !data.exists() && newData.exists() && newData.parent().parent().parent().child('friendRequests/' + $to + '/' + $from).exists()) || (!newData.exists() && (auth.uid == $from || auth.uid == $to)))",
+            ".validate": "newData.hasChildren(['at'])",
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "friends": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          "$f": {
+            ".write": "auth != null && ((!newData.exists() && (auth.uid == $uid || auth.uid == $f)) || (newData.exists() && !data.exists() && ((auth.uid == $uid && (root.child('online/friendRequests/' + $uid + '/' + $f).exists() || root.child('online/friends/' + $f + '/' + $uid).exists() || (root.child('friends/' + $uid + '/' + $f).exists() && root.child('friends/' + $f + '/' + $uid).exists()))) || (auth.uid == $f && root.child('online/friendRequests/' + $f + '/' + $uid).exists()) || (auth.uid == $f && root.child('friends/' + $uid + '/' + $f).exists() && root.child('friends/' + $f + '/' + $uid).exists()))))",
+            ".validate": "newData.hasChildren(['since'])",
+            "since": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "blocks": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
+          "$b": {
+            ".validate": "newData.hasChildren(['at'])",
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "$legacy": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

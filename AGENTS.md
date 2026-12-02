@@ -6,14 +6,40 @@
 
 ## 0. Phân Vai Agent
 
-| Agent | Vai trò | Prompt | Được chạy git? |
-|---|---|---|---|
-| **Claude Code** (`claude`) | Viết code cho các task trong lô, tự build kiểm tra, ghi `HANDOFF.md` | `prompts/claude.md` | Không (khi chạy tự động) |
-| **Antigravity** (`agy`) | Duyệt tổng quan, build, playtest, đánh dấu `TASKS.md`, ghi `LOG.md`, commit, push, deploy kênh preview | `prompts/agy.md` | Có |
-| Codex (`codex`) | Agent viết code cũ, đã ngừng dùng (hết gói). Chỉ dùng lại khi chạy `orchestrator.ps1 -Coder codex` | `prompts/codex.md` (giữ để tham khảo) | Không |
+| # | Agent | Chạy bằng | Model (AGY) | Định nghĩa | Đầu ra | Được sửa |
+|---|---|---|---|---|---|---|
+| 1 | **Architect / Orchestrator** | Claude Code | — | `.claude/agents/architect.md` | Task trong `TASKS.md` + spec interface/schema `docs/specs/Txx.md` | `TASKS.md`, `docs/specs/` |
+| 2 | **Builder / Coder** | Claude Code | — | `.claude/agents/builder.md` + skill `.claude/skills/vietverse-game3d` hoặc `vietverse-web` | Code + `HANDOFF.md` | Code trong phạm vi task |
+| 3 | **QA / Tester** (TDD) | Antigravity | `Orchestrator (Neon)` (`gemini-pro-orchestrator-neon` → executor `Gemini 4 Hydrogen`; subagent tier: `flash`) | `.agents/agents/qa-tester.md` | Test `frontend/tests/Txx*.test.mjs` (trước khi code) + `QA_REPORT.md` PASS/FAIL (sau khi code) | Chỉ file test |
+| 4 | **Reviewer / Auditor** | Antigravity | `Claude Opus 5.5 (High)` (`claude-opus-5-5-high`; subagent tier: `pro`) | `.agents/agents/reviewer.md` | Báo cáo + `VERDICT: PASS/FAIL` (in ra log) | Không sửa gì (chỉ đọc) |
 
-- `prompts/agy-code.md` là phương án dự phòng để Antigravity tự viết code một task.
-- Chạy tự động: `start-autopilot.bat` → `orchestrator.ps1` (mặc định `-Coder claude`). Tạo file `STOP` ở thư mục gốc để dừng an toàn.
+### Quy tắc định tuyến model Antigravity (Model Routing)
+- **Tác vụ lớn / cần tốc độ (test, build, quét nhiều file):** Dùng `Orchestrator (Neon)` (`gemini-pro-orchestrator-neon`) để lập kế hoạch/chia việc và tự động giao phần viết/chạy test nhanh cho `Gemini 4 Hydrogen` (mặc định của `qa-tester`, cài trong `agy-settings.json`, `orchestrator.ps1`, `agent.ps1`).
+- **Kiến trúc / thuật toán phức tạp / UI / refactor / rà lỗi bảo mật & hiệu năng / terminal phức tạp:** Dùng `Claude Opus 5.5 (High)` (`claude-opus-5-5-high`) để đạt độ chính xác cao hơn (mặc định của `reviewer`, cài trong `agy-settings-review.json`, `orchestrator.ps1`, `agent.ps1`).
+- Có thể ghi đè model khi chạy: `orchestrator.ps1 -QaModel gemini-4-hydrogen-high -ReviewModel claude-opus-5-5-medium` hoặc `.\agent.ps1 qa "..." -Model ...`.
+
+**Luồng một lô** (`orchestrator.ps1`): Architect viết spec còn thiếu → QA viết test (đỏ) → Builder code tới khi test + build xanh → QA kiểm thử (headless) → Reviewer rà. Nếu QA hoặc Reviewer `FAIL`: Builder sửa theo `QA_REPORT.md`/`REVIEW.md`, tối đa 2 vòng. Khi cả hai `PASS`, **chính script** (không phải agent) đánh dấu `[x]`, ghi `LOG.md`, deploy kênh preview `demo-react`, commit và push `demo-react`.
+
+- **Không agent nào chạy git ghi hay deploy.** Quyền lệnh của Antigravity nằm ở `agy-settings.json` (QA) và `agy-settings-review.json` (Reviewer), truyền qua `--settings` cho từng phiên.
+- **Skill tách theo loại task:** task ghi `Skill: game` chỉ dùng `vietverse-game3d` (vòng lặp cập nhật, bộ nhớ, draw call); `Skill: web` chỉ dùng `vietverse-web` (đồng bộ dữ liệu, SEO, tải trang).
+- **Lệnh chạy:**
+  - Chạy các lô sẵn sàng: `start-autopilot.bat` (hoặc `orchestrator.ps1`).
+  - Lên kế hoạch tính năng mới rồi dừng để duyệt: `orchestrator.ps1 -Feature "mô tả" -PlanOnly`.
+  - Không deploy: thêm `-NoDeploy`. Dừng an toàn: tạo file `STOP` ở thư mục gốc.
+- Luồng cũ (Codex/Claude viết code, Antigravity duyệt rồi tự commit/push) giữ ở `orchestrator-legacy.ps1`, `prompts/claude.md`, `prompts/codex.md`, `prompts/agy.md`, `prompts/agy-code.md` để tham khảo.
+
+### Định dạng task trong `TASKS.md` (Architect viết)
+```
+- [ ] Txx — Tiêu đề ngắn
+  - **Skill:** game | web
+  - **Spec:** `docs/specs/Txx.md`
+  - **Phạm vi:** các file tạo/sửa
+  - **Tiêu chí hoàn thành:** điều kiện đo được
+```
+Mỗi `## Pha …` là một lô. Task chờ người dùng quyết định để `- [~]`.
+
+### Kiểm thử
+`node --test frontend/tests/` (dùng `node:test` có sẵn, không cài thư viện). Logic game đặt ở file `.js` thuần để test mô phỏng headless; giao diện và cảnh 3D kiểm bằng `scripts/playtest-harbor.mjs` trên Chrome headless.
 
 ---
 

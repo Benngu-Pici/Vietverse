@@ -1,0 +1,37 @@
+{
+  "model": "Orchestrator (Neon)",
+  "permissions": {
+    "allow": [
+      "command(npm --prefix frontend run build)",
+      "command(npm --prefix frontend run preview)",
+      "command(node --test)",
+      "command(node scripts/)",
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "command(git show)",
+      "command(git ls-files)",
+      "command(git check-ignore)",
+      "command(git rev-parse)",
+      "command(graphify query)",
+      "command(graphify explain)",
+      "command(graphify path)",
+      "command(graphify section)",
+      "command(graphify update)"
+    ],
+    "deny": [
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(git checkout)",
+      "command(git reset)",
+      "command(git stash)",
+      "command(git rm)",
+      "command(git clean)",
+      "command(firebase)",
+      "command(npm install)",
+      "command(npm i )",
+      "command(npm --prefix frontend install)"
+    ]
+  }
+}

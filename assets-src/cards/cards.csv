@@ -1,41 +1,59 @@
-id,so,mau,ten
-do-0,0,do,Nhà tù Côn Đảo
-do-1,1,do,Dinh Độc Lập
-do-2,2,do,Chợ nổi
-do-3,3,do,Đờn ca tài tử
-do-4,4,do,Cơm tấm
-do-5,5,do,Hát bội
-do-6,6,do,Chợ Bến Thành
-do-7,7,do,Địa đạo Củ Chi
-do-8,8,do,Lễ hội Nghinh Ông
-do-9,9,do,Chùa Bà Đen
-vang-0,0,vang,Hoa đào
-vang-1,1,vang,Phở
-vang-2,2,vang,Dân ca quan họ
-vang-3,3,vang,Chùa Một Cột
-vang-4,4,vang,Bánh chưng
-vang-5,5,vang,Hồ Hoàn Kiếm
-vang-6,6,vang,Lăng Bác
-vang-7,7,vang,Ca trù
-vang-8,8,vang,Làng gốm Bát Tràng
-vang-9,9,vang,Tò he
-xanhduong-0,0,xanhduong,Thả đèn
-xanhduong-1,1,xanhduong,Nón lá
-xanhduong-2,2,xanhduong,Cố đô Huế
-xanhduong-3,3,xanhduong,Phố cổ Hội An
-xanhduong-4,4,xanhduong,Bột lọc
-xanhduong-5,5,xanhduong,Mì Quảng
-xanhduong-6,6,xanhduong,Nhật Bình
-xanhduong-7,7,xanhduong,Phong Nha – Kẻ Bàng
-xanhduong-8,8,xanhduong,Đua ghe
-xanhduong-9,9,xanhduong,Hát bài chòi
-xanhla-0,0,xanhla,Áo bà ba
-xanhla-1,1,xanhla,Lễ hội voi
-xanhla-2,2,xanhla,Nhà rông
-xanhla-3,3,xanhla,Diễn Dù Kê
-xanhla-4,4,xanhla,Kẹo dừa
-xanhla-5,5,xanhla,Hầu đồng
-xanhla-6,6,xanhla,Thánh Gióng
-xanhla-7,7,xanhla,Giỗ Tổ Hùng Vương
-xanhla-8,8,xanhla,Ok Om Bok
-xanhla-9,9,xanhla,Múa xòe
+id,so,mau,ten,loai,moTa
+do-0,0,do,Nhà tù Côn Đảo,thuong,"Chứng nhân lịch sử hào hùng, nơi giam giữ những chiến sĩ cách mạng kiên trung."
+do-1,1,do,Dinh Độc Lập,thuong,"Biểu tượng của ngày thống nhất đất nước, mang đậm dấu ấn lịch sử Việt Nam."
+do-2,2,do,Chợ nổi,thuong,"Những phiên chợ lênh đênh trên sông, rộn ràng tiếng gọi và màu sắc."
+do-3,3,do,Đờn ca tài tử,thuong,"Giai điệu ngọt ngào, sâu lắng, mang tâm hồn người Nam Bộ chân chất."
+do-4,4,do,Cơm tấm,thuong,"Món ăn bình dị nhưng đậm đà, thơm mùi sườn nướng và nước mắm tỏi ớt."
+do-5,5,do,Hát bội,thuong,"Nghệ thuật sân khấu cổ truyền, rực rỡ phục trang và điệu bộ tinh tế."
+do-6,6,do,Chợ Bến Thành,thuong,"Biểu tượng Sài Gòn, nơi hội tụ hương vị, sắc màu và con người thân thiện."
+do-7,7,do,Địa đạo Củ Chi,thuong,"Mê cung lòng đất minh chứng cho ý chí quật cường thời kháng chiến."
+do-8,8,do,Lễ hội Nghinh Ông,thuong,"Lễ hội cầu ngư linh thiêng của ngư dân, tạ ơn biển cả bao dung."
+do-9,9,do,Chùa Bà Đen,thuong,"Ngôi chùa linh thiêng trên núi cao, gắn liền tín ngưỡng dân gian miền Nam."
+vang-0,0,vang,Hoa đào,thuong,"Biểu tượng Tết Bắc Bộ, khoe sắc hồng rực rỡ báo xuân về."
+vang-1,1,vang,Phở,thuong,"Tô phở thơm nồng nước dùng, linh hồn ẩm thực Việt Nam."
+vang-2,2,vang,Dân ca quan họ,thuong,"Lời ca mượt mà, tình tứ của liền anh liền chị Kinh Bắc."
+vang-3,3,vang,Chùa Một Cột,thuong,"Công trình kiến trúc độc đáo vươn mình giữa hồ sen tĩnh lặng."
+vang-4,4,vang,Bánh chưng,thuong,"Biểu tượng của Tết cổ truyền, vuông tròn nghĩa tình đất trời."
+vang-5,5,vang,Hồ Hoàn Kiếm,thuong,"Trái tim Thăng Long, soi bóng Tháp Rùa và truyền thuyết gươm thiêng."
+vang-6,6,vang,Lăng Bác,thuong,"Nơi an nghỉ của vị cha già dân tộc, nơi hội tụ lòng thành kính của muôn dân."
+vang-7,7,vang,Ca trù,thuong,"Âm nhạc bác học cổ xưa, ngân nga tiếng phách, giọng hát kiêu sa."
+vang-8,8,vang,Làng gốm Bát Tràng,thuong,"Làng nghề lâu đời tạo nên những sản phẩm tinh xảo, bền đẹp."
+vang-9,9,vang,Tò he,thuong,"Đồ chơi dân gian ngộ nghĩnh nặn từ bột gạo, gắn liền tuổi thơ Việt."
+xanhduong-0,0,xanhduong,Thả đèn,thuong,"Đêm phố cổ lung linh ánh đèn hoa đăng, ước nguyện bình an."
+xanhduong-1,1,xanhduong,Nón lá,thuong,"Biểu tượng dịu dàng của người con gái Việt, che nắng che mưa trên đồng quê."
+xanhduong-2,2,xanhduong,Cố đô Huế,thuong,"Kinh thành cổ kính, lưu giữ hồn văn hóa triều Nguyễn."
+xanhduong-3,3,xanhduong,Phố cổ Hội An,thuong,"Phố nhỏ yên bình, vàng rực tường vôi và ánh đèn lồng đêm rằm."
+xanhduong-4,4,xanhduong,Bánh bột lọc,thuong,"Trong suốt, dai mềm, gói gọn hương vị Huế mộc mạc."
+xanhduong-5,5,xanhduong,Mì Quảng,thuong,"Món ăn đặc trưng xứ Quảng, đậm đà vị tôm thịt và rau sống."
+xanhduong-6,6,xanhduong,Nhật Bình,thuong,"Trang phục cung đình Huế, tinh xảo từng đường thêu hoa văn rồng phượng."
+xanhduong-7,7,xanhduong,Phong Nha – Kẻ Bàng,thuong,"Kỳ quan thiên nhiên hùng vĩ với hang động tráng lệ giữa núi rừng."
+xanhduong-8,8,xanhduong,Đua ghe,thuong,"Môn thể thao dân gian sôi động, thể hiện tinh thần đoàn kết miền Trung."
+xanhduong-9,9,xanhduong,Hát bài chòi,thuong,"Trò chơi dân gian kết hợp âm nhạc, tiếng hô hát vui nhộn ngày xuân."
+xanhla-0,0,xanhla,Áo bà ba,thuong,"Trang phục giản dị, mềm mại, gắn liền hình ảnh người dân Nam Bộ."
+xanhla-1,1,xanhla,Lễ hội voi,thuong,"Lễ hội hùng tráng của núi rừng, tôn vinh sức mạnh và sự gắn bó với voi."
+xanhla-2,2,xanhla,Nhà rông,thuong,"Biểu tượng cộng đồng Tây Nguyên, mái cao vút giữa đại ngàn."
+xanhla-3,3,xanhla,Diễn Dù Kê,thuong,"Nghệ thuật sân khấu Khmer, hòa quyện ca hát, múa và kể chuyện dân gian."
+xanhla-4,4,xanhla,Kẹo dừa,thuong,"Đặc sản ngọt ngào từ xứ dừa, dẻo thơm hương vị miền Tây."
+xanhla-5,5,xanhla,Hầu đồng,thuong,"Nghi lễ tín ngưỡng hầu Thánh rực rỡ sắc màu và âm nhạc linh thiêng."
+xanhla-6,6,xanhla,Thánh Gióng,thuong,"Hào khí dân tộc, người anh hùng cưỡi ngựa sắt đánh tan giặc Ân."
+xanhla-7,7,xanhla,Giỗ Tổ Hùng Vương,thuong,"Ngày hội tưởng nhớ công ơn dựng nước của các vua Hùng."
+xanhla-8,8,xanhla,Ok Om Bok,thuong,"Lễ hội cúng trăng của người Khmer, cầu mùa màng bội thu."
+xanhla-9,9,xanhla,Múa xòe Thái,thuong,"Điệu múa vòng tròn đoàn kết, biểu trưng cho niềm vui và tình bạn."
+phep-do-hoasen,,do,Hoa Sen,phep,
+phep-do-luagao,,do,Lúa Gạo,phep,
+phep-do-rongviet,,do,Rồng Việt,phep,
+phep-do-trongdong,,do,Trống Đồng,phep,
+phep-vang-hoasen,,vang,Hoa Sen,phep,
+phep-vang-luagao,,vang,Lúa Gạo,phep,
+phep-vang-rongviet,,vang,Rồng Việt,phep,
+phep-vang-trongdong,,vang,Trống Đồng,phep,
+phep-xanhduong-hoasen,,xanhduong,Hoa Sen,phep,
+phep-xanhduong-luagao,,xanhduong,Lúa Gạo,phep,
+phep-xanhduong-rongviet,,xanhduong,Rồng Việt,phep,
+phep-xanhduong-trongdong,,xanhduong,Trống Đồng,phep,
+phep-xanhla-hoasen,,xanhla,Hoa Sen,phep,
+phep-xanhla-luagao,,xanhla,Lúa Gạo,phep,
+phep-xanhla-rongviet,,xanhla,Rồng Việt,phep,
+phep-xanhla-trongdong,,xanhla,Trống Đồng,phep,
+dacbiet-saoviet,,,Sao Việt,dacbiet,
+dacbiet-muaroinuoc,,,Múa Rối Nước,dacbiet,

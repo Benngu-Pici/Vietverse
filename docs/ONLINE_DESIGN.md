@@ -105,3 +105,52 @@ Ví dụ một phòng có `12 × 11 × 10 × 3.600 × 30` lượt cập nhật t
 | **T27 · Hoàn thiện** | Rà rules từng collection/nhánh và lưu file trong repo để duyệt. Chạy Emulator, thử ba tài khoản và tải đủ 12 người, đo lại cả 5 vùng, kiểm tra thoát/vào và quay về solo khi tắt online. |
 
 **Điểm chốt trước T19.** Duyệt kiến trúc Firebase + Colyseus, giới hạn ghế và cấu hình pilot, phạm vi hồ sơ công khai, thời hạn lưu chat/báo cáo, cùng phương án chuyển dữ liệu bạn bè và ví Xu/EXP. T19 bắt đầu sau khi có quyết định duyệt.
+
+---
+
+## Phương án 0 đồng (đã duyệt 02/12/2026)
+
+Người dùng chốt làm T19–T27 **không tốn thêm tiền** (brief: `docs/briefs/online-0-dong.md`). Mục này **thay thế** các phần cần máy chủ ở trên; các phần còn lại (quyền theo UID, giữ chơi solo, ngân sách draw call) vẫn áp dụng.
+
+### Ràng buộc
+- Chỉ Firebase **Spark**: Auth, Realtime Database (RTDB), Hosting. Không Cloud Functions, không Admin SDK, không Colyseus, không thư viện npm mới.
+- **Toàn bộ dữ liệu online nằm trong RTDB dưới nhánh `online/`** (không dùng Firestore cho phần online). Lý do: một ngôn ngữ rules, `onDisconnect` sẵn có, rules RTDB đọc được `root`/`newData`/`now` để kiểm khóa cặp UID, giới hạn ghế và hạn giờ; tránh hạn mức 50k đọc/ngày của Firestore với listener chat/phòng.
+- Rules viết thành file `database.rules.json` trong repo; **người dùng tự duyệt và deploy** (`firebase deploy --only database`). Orchestrator chỉ deploy kênh hosting `demo-react`, không đụng rules.
+- Nhánh dữ liệu cũ (`players/`, `friends/`, `friendRequests/`, `friendRequestsSent/`…) giữ nguyên hành vi; phần online chỉ đọc `players/{uid}` của chính mình.
+
+### Bảng thay thế
+| Phần trong T18 | Thay bằng (0 đồng) | Task |
+|---|---|---|
+| API Admin SDK kiểm quyền ghi | Security Rules kiểm `auth.uid`, schema, độ dài, khóa cặp UID, ghế `0..7` | T19→T27 |
+| Hiện diện qua dịch vụ tổng hợp | `online/presence/{uid}/connections/{connId}` + `onDisconnect` + `.info/connected`; client tự gộp nhiều tab (`summarizePresence`) | T29 |
+| Firestore hồ sơ/mã bạn/quan hệ | RTDB `online/profiles`, `online/friendCodes` (giữ chỗ bằng transaction + rule `!data.exists()`), `online/friends`, `online/friendRequests`, `online/blocks` | T19, T20 |
+| Chat lọc/giới hạn phía server | Rules: ≤ 240 ký tự, `from == auth.uid`, `at == now`, cách tin trước ≥ 2 s qua `online/chatMeta/{uid}/lastMessageAt`; lọc từ cấm ở client; chỉ đọc `limitToLast(30)` | T21, T31 |
+| Colyseus 10 Hz | `online/rooms/{roomId}/players/{uid}`, gửi **4 Hz và chỉ khi di chuyển**, tọa độ làm tròn 2 chữ số, client nội suy đệm 180 ms; phòng tối đa **8** người (ghế `seats/0..7`) | T22, T32 |
+| Máy chủ trọng tài minigame/hợp tác | "Chủ phòng" = người vào sớm nhất (`joinedAt` nhỏ nhất, hòa thì UID nhỏ hơn); câu hỏi sinh tất định từ `seed`; rules chặn trả lời quá hạn và nhận thưởng trùng (`online/rewardClaims/{uid}/{claimId}` ghi một lần — schema chi tiết ở `docs/specs/T24.md`, `T25.md`) | T24, T25, T26 |
+
+### Lớp giao tiếp thay được
+```
+frontend/src/online/
+  config.js              hằng số + dựng đường dẫn
+  store/firebaseStore.js bộ chuyển RTDB (get/set/update/push/transaction/subscribe/onDisconnect)
+  store/memoryStore.js   bộ chuyển trong bộ nhớ cho node --test (nhiều client chung 1 "server")
+  transport/*Service.js  dịch vụ theo miền: profile, presence, friends, chat, rooms, teams, matches
+  transport/index.js     createOnline({ store }) → { profile, presence, friends, chat, rooms, teams, matches }
+  logic/*.js             logic thuần: mã bạn, gộp hiện diện, lọc từ, giới hạn tốc độ, nội suy, chọn chủ phòng, chấm quiz…
+  hooks/*.js             hook React dùng dịch vụ
+```
+Game và trang chỉ gọi dịch vụ trong `transport/`. Khi có máy chủ Colyseus (Oracle Cloud Always Free), chỉ thay `rooms`/`matches` service, không viết lại game.
+
+### Ước tính băng thông (hạn Spark 10 GB tải xuống/tháng, 100 kết nối đồng thời)
+Giả định mỗi cập nhật vị trí nhận được tốn **~150 byte** (JSON ~55 byte + khung giao thức/TLS). Phòng 8 người, 4 Hz:
+- Mọi người cùng di chuyển: mỗi client nhận `7 × 4 × 150 = 4,2 kB/s`; cả phòng `33,6 kB/s ≈ 121 MB/giờ`.
+- Thực tế ~50% thời gian đứng yên/đọc hội thoại (không gửi): **≈ 60 MB/giờ phòng đầy**.
+- 10 GB/tháng ≈ **170 giờ phòng đầy/tháng ≈ 5,5 giờ/ngày** (hoặc ~85 giờ nếu mọi người chạy liên tục).
+- Chat vùng: mỗi lần mở kênh tải 30 tin × ~200 byte = 6 kB; vài tin/phút → không đáng kể. Hiện diện bạn bè: vài trăm byte/lần đổi trạng thái.
+- Kết nối: mỗi tab đăng nhập = 1 kết nối RTDB (đã có sẵn do `useHarborProgress`). Trần 100 → tối đa ~12 phòng đầy; đặt `MAX_ROOMS = 10` để chừa chỗ cho trang khác.
+- Ghi: 8 người × 4 Hz = 32 ghi/s/phòng, xa mốc ~1.000 ghi/s.
+
+**Công tắc khẩn:** `online/config` (`enabled`, `maxRoomSize`, `positionHz`) do người dùng sửa trên console; client đọc một lần khi vào. `enabled: false` → mọi người chơi solo. Người dùng theo dõi Usage trong Firebase console; Spark vượt hạn mức thì RTDB tạm dừng tới tháng sau (không phát sinh tiền).
+
+### Rủi ro chấp nhận ở quy mô demo/cuộc thi
+Client có quyền nhiều hơn mô hình máy chủ: có thể sửa vị trí của chính mình (rules chỉ kiểm biên bản đồ), biết trước đáp án quiz (sinh từ `seed` công khai), tự khai điểm xếp hạng trong trần hợp lệ, xem bố cục lá bài trong ghép thẻ. Rules vẫn chặn: ghi hộ người khác, nhận thưởng trùng, trả lời quá hạn, vượt 8 ghế, nhắn cho người đã chặn mình, spam nhanh hơn 1 tin/2 s. Bảng xếp hạng ghi rõ "thử nghiệm".

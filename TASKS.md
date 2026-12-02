@@ -108,28 +108,120 @@
 
 - [x] T16 — Âm thanh: mở rộng hệ thống âm thanh hiện có (`useHarborSound`/`soundscape`) cho V2: tiếng môi trường theo vùng, tiếng sự kiện đã gọi `play(...)` (radar, đào, mở rương, câu cá, hoàn thành câu đố, nhận Mảnh Ấn), nút bật/tắt và chỉnh âm lượng, nhớ lựa chọn. Không phát tiếng trước khi người chơi tương tác lần đầu. Build 0 lỗi.
 
-- [~] T17 — Thẻ bài 40 lá chủ chốt (CHỜ: mình xuất ảnh PNG từ Canva vào `assets-src/cards/` và đưa `cards.csv`): chuyển PNG sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; hoàn thiện `content/cardCatalog.js` đủ 40 lá chủ chốt từ `cards.csv`; thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
+- [x] T17 — Thẻ bài phần 1 · ảnh & dữ liệu: chuyển ảnh PNG gốc trong `assets-src/cards/Cards/Final` sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; mở rộng `cards.csv` thành 58 lá (40 thường + 16 phép + 2 đặc biệt) kèm mô tả; sinh `content/deckCards.js` và nối vào `content/cardCatalog.js` mà không đổi API cũ `the1–the7`; ảnh gốc không đưa lên git. Build 0 lỗi, dữ liệu bộ bài không vào chunk trang chủ.
+
+- [~] T28 — Thẻ bài phần 2 · thay ảnh trên các trang (CHỜ: mình chốt 7 Mảnh Ấn ứng với lá nào trong bộ mới, tác dụng lá phép/đặc biệt và số lượng mỗi lá): thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar` bằng `DECK_CARDS`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
 
 ---
 
-## Pha 7 · Trực Tuyến (Online), Bạn Bè, Lập Đội & Minigame Nhiều Người
+## Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè
 
 - [x] T18 — Thiết kế online (CHỈ VIẾT TÀI LIỆU `docs/ONLINE_DESIGN.md`, không viết code): so sánh Firebase RTDB/Firestore với một server thời gian thực riêng (Colyseus hoặc Socket.io) cho: vị trí người chơi trong thế giới 3D, chat, bạn bè, đội, minigame. Nêu chi phí ước tính, số người tối đa mỗi phòng, rủi ro, đề xuất chọn cái nào và lý do, kế hoạch triển khai từng bước. Mình sẽ duyệt và chốt trước khi làm T19.
 
-- [~] T19 — Hồ sơ & trạng thái online (CHỜ: mình chốt T18): hồ sơ người chơi công khai (tên hiển thị, avatar, mã bạn bè), trạng thái online/offline/đang chơi, tách riêng dữ liệu công khai và riêng tư.
+> **Online theo phương án 0 đồng** (brief `docs/briefs/online-0-dong.md`, mục "Phương án 0 đồng" trong `docs/ONLINE_DESIGN.md`): chỉ Firebase Spark, mọi dữ liệu online ở RTDB nhánh `online/`, rules viết vào `database.rules.json` và **không deploy** (người dùng tự deploy). Kiến trúc chung, schema và quy ước test: `docs/specs/T19.md` mục 1–4.
 
-- [~] T20 — Kết bạn (CHỜ T19): tìm theo tên hoặc mã bạn, gửi/nhận/chấp nhận/từ chối lời mời, danh sách bạn kèm trạng thái, chặn người dùng, UI trong game và trên `/profile`.
+- [x] T19 — Lớp giao tiếp online (store + transport) và hồ sơ công khai + mã bạn
+  - **Skill:** web
+  - **Spec:** `docs/specs/T19.md`
+  - **Phạm vi:** tạo `frontend/src/online/config.js`, `online/store/firebaseStore.js`, `online/store/memoryStore.js`, `online/transport/index.js`, `online/transport/profileService.js`, `online/logic/friendCode.js`, `online/logic/names.js`; tạo `database.rules.json` (nhánh `online/config`, `online/profiles`, `online/friendCodes` + khối dữ liệu cũ).
+  - **Tiêu chí hoàn thành:** `npm --prefix frontend run build` 0 lỗi; `node --test frontend/tests/` xanh gồm `T19-*.test.mjs` (mã bạn, chuẩn hóa tên, ensureProfile qua memoryStore, giữ chỗ mã trùng); `database.rules.json` là JSON hợp lệ; chunk trang chủ không đổi kích thước quá 1% (online chỉ được import động).
 
-- [~] T21 — Nhắn tin & chat (CHỜ T20): nhắn riêng 1-1, kênh chat chung theo vùng đảo, giới hạn tốc độ gửi, lọc từ cấm cơ bản, báo cáo tin nhắn, chặn.
+- [x] T29 — Hiện diện online/offline/đang chơi nhiều tab + công tắc online
+  - **Skill:** web
+  - **Spec:** `docs/specs/T29.md`
+  - **Phạm vi:** tạo `online/logic/presence.js`, `online/transport/presenceService.js`, `online/hooks/useOnline.js`; sửa `online/transport/index.js`, `frontend/src/game/GameRoute.jsx` (khởi động online + nút bật/tắt), `game.css`, `database.rules.json` (nhánh `online/presence`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T29-*.test.mjs` xanh (gộp 2 tab, đóng 1 tab vẫn online, đóng cả 2 → offline, `playing` ưu tiên); `/game3d?offline` và khách chưa đăng nhập chơi solo không lỗi console; draw calls không đổi so với trước task tại `?debug&tp=lang`.
 
-- [~] T22 — Nhiều người trong thế giới 3D (CHỜ T19 và hoàn tất T04-T07): thấy người chơi khác di chuyển (gửi vị trí ~10 lần/giây, nội suy mượt), nhãn tên, bong bóng chat; tối đa 12 người hiển thị mỗi phòng; avatar người khác dùng instancing hoặc mô hình nhẹ, không làm vượt ngân sách draw call; phòng/kênh theo phiên.
+- [x] T20 — Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ (trong game và `/profile`)
+  - **Skill:** web
+  - **Spec:** `docs/specs/T20.md`
+  - **Phạm vi:** tạo `online/logic/friends.js`, `online/transport/friendsService.js`, `online/hooks/useFriends.js`, `frontend/src/components/online/FriendsPanel.jsx`, `frontend/src/components/online/online.css`; sửa `online/transport/index.js`, `pages/ProfilePage.jsx`, `game/GameRoute.jsx`, `database.rules.json` (nhánh `online/friends*`, `online/blocks`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T20-*.test.mjs` xanh (gửi/nhận/chấp nhận/từ chối/hủy/xóa bạn qua memoryStore 2 client, chặn chặn được lời mời, nhập bạn cũ chỉ lấy quan hệ hai chiều); `/profile` và `/game3d` mở được bảng Bạn bè không lỗi console.
 
-- [~] T23 — Lập đội (CHỜ T21): tạo/mời/rời đội, đội trưởng, chat đội, hiển thị đồng đội trên minimap.
+---
 
-- [~] T24 — Thử thách đội (CHỜ T23 và T09-T10): ít nhất 2 thử thách hợp tác trong thế giới (ví dụ thắp 3 Trụ Đèn Đá cùng lúc bởi 3 người; rương cần 2 người mở), thưởng Xu/EXP chia cho cả đội.
+## Pha 8 · Online · Chat & Nhiều Người Trong Thế Giới 3D
 
-- [~] T25 — Khung minigame (CHỜ T23): sảnh chờ, vào phòng, bắt đầu cùng lúc, kết quả, bảng xếp hạng; kèm 1 minigame mẫu hoàn chỉnh (đố vui thời gian thực về các lá bài).
+- [ ] T21 — Chat (logic + dịch vụ): nhắn riêng 1-1 giữa bạn bè, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo
+  - **Skill:** web
+  - **Spec:** `docs/specs/T21.md`
+  - **Phạm vi:** tạo `online/logic/chatFilter.js`, `online/logic/bannedWords.js`, `online/logic/rateLimit.js`, `online/transport/chatService.js`; sửa `online/transport/index.js`, `database.rules.json` (nhánh `online/chat`, `online/dm`, `online/chatMeta`, `online/reports`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T21-*.test.mjs` xanh (cắt 240 ký tự, chặn tin < 2 s, che từ cấm có/không dấu, ẩn tin người bị chặn, chỉ lấy 30 tin mới nhất, báo cáo lưu bản sao tin); rules có kiểm `from == auth.uid`, `at == now`, độ dài và khoảng cách 2 s.
 
-- [~] T26 — Thêm 2 minigame (CHỜ T25): ví dụ đua Thuyền Hoa Đăng nhiều người và ghép thẻ bài đối kháng, dùng chung khung minigame.
+- [ ] T31 — Giao diện chat trong `/game3d` (kênh Vùng / Bạn bè, báo cáo, chặn)
+  - **Skill:** web
+  - **Spec:** `docs/specs/T31.md`
+  - **Phạm vi:** tạo `frontend/src/components/online/ChatPanel.jsx`, `online/logic/chatView.js`, `online/hooks/useChat.js`; sửa `components/online/online.css`, `game/GameRoute.jsx`.
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T31-*.test.mjs` xanh (reducer `chatView`: đổi kênh theo vùng, đếm chưa đọc, giữ nháp theo kênh); gõ chữ W/A/S/D trong ô chat không làm nhân vật đi; panel thu gọn không che joystick cảm ứng ở 390×844; draw calls không đổi.
 
-- [~] T27 — Hoàn thiện & an toàn online (CHỜ T21-T26): Firebase security rules cho từng collection (viết thành file, KHÔNG tự deploy), giới hạn tốc độ, nút báo cáo/chặn, kiểm thử bằng 3 tài khoản thử, kiểm tra hiệu năng khi 12 người cùng phòng.
+- [ ] T22 — Phòng khám phá & đồng bộ vị trí (logic + dịch vụ): ghế 0..7, chọn phòng, chủ phòng, 4 Hz khi di chuyển, nội suy
+  - **Skill:** game
+  - **Spec:** `docs/specs/T22.md`
+  - **Phạm vi:** tạo `online/logic/positionCodec.js`, `online/logic/interpolation.js`, `online/logic/roomPick.js`, `online/logic/hostElection.js`, `online/transport/roomService.js`; sửa `online/transport/index.js`, `database.rules.json` (nhánh `online/rooms`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T22-*.test.mjs` xanh (chọn phòng còn ghế, phòng 8 người từ chối người thứ 9, chủ phòng chuyển giao khi rời, đứng yên không gửi, nội suy/ngoại suy ≤ 250 ms, dịch chuyển > 8 m thì nhảy thẳng, onDisconnect giải phóng ghế).
+
+- [ ] T32 — Hiển thị người chơi khác trong cảnh 3D (InstancedMesh, nhãn tên, bong bóng chat) + `?debug&bots=N`
+  - **Skill:** game
+  - **Spec:** `docs/specs/T32.md`
+  - **Phạm vi:** tạo `frontend/src/game/actors/RemotePlayers.jsx`, `frontend/src/game/ui/RemoteLabels.jsx`, `online/logic/bots.js`, `online/hooks/useRoom.js`; sửa `game/world/Voyage.jsx`, `game/GameRoute.jsx`, `game.css`.
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T32-*.test.mjs` xanh (bot tất định theo seed, đi trên ô `walkable`); đo `/game3d?debug&bots=7&tp=<vùng>` cả 5 vùng đều `< 90` draw calls và tăng tối đa +3 so với không bot (ghi số đo vào HANDOFF); rời `/game3d` không rò geometry (`gl.info.memory.geometries` trở về mức cũ).
+
+---
+
+## Pha 9 · Online · Lập Đội & Thử Thách Hợp Tác
+
+- [ ] T23 — Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game
+  - **Skill:** web
+  - **Spec:** `docs/specs/T23.md`
+  - **Phạm vi:** tạo `online/logic/teams.js`, `online/transport/teamService.js`, `online/hooks/useTeam.js`, `frontend/src/components/online/TeamPanel.jsx`; sửa `online/transport/index.js`, `game/GameRoute.jsx`, `components/online/online.css`, `database.rules.json` (nhánh `online/teams`, `online/teamOf`, `online/teamInbox`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T23-*.test.mjs` xanh (đội trưởng rời → người vào sớm nhất lên thay, người thứ 5 bị từ chối, lời mời quá 5 phút hết hạn, hai lời mời cùng lúc chỉ vào được 1 đội); mời bạn từ bảng Bạn bè hoạt động.
+
+- [ ] T33 — Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội
+  - **Skill:** game
+  - **Spec:** `docs/specs/T33.md`
+  - **Phạm vi:** sửa `online/transport/chatService.js` (kênh `team`), `components/online/ChatPanel.jsx` (tab Đội), `game/ui/MinimapHud.jsx` (prop `teammatesRef`), `online/hooks/useRoom.js` (truyền `preferRoomIds` = phòng của đồng đội), `online/logic/teams.js` (thêm `teammateDots`), `game/GameRoute.jsx`, `database.rules.json` (nhánh `online/chat/team`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T33-*.test.mjs` xanh (`chatService` từ chối mở/gửi kênh đội khi không là thành viên, ưu tiên phòng đồng đội khi còn ghế, lọc chấm minimap chỉ đồng đội cùng phòng); minimap hiện chấm đồng đội cùng phòng, draw calls WebGL không đổi.
+
+- [ ] T24 — Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người), biên nhận thưởng một lần
+  - **Skill:** game
+  - **Spec:** `docs/specs/T24.md`
+  - **Phạm vi:** tạo `online/logic/coop.js`, `online/transport/coopService.js`, `frontend/src/game/world/CoopSites.jsx`; sửa `online/transport/index.js`, `game/world/Voyage.jsx`, `game/GameRoute.jsx`, `game/progress/useHarborProgress.js` (thêm `grantOnlineReward`), `database.rules.json` (nhánh `online/coop`, `online/rewardClaims`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T24-*.test.mjs` xanh (đủ 3 người trong cửa sổ 10 s → thành công, 1 người bấm 3 trụ → thất bại, nhận thưởng lần 2 cùng `claimId` bị từ chối, `grantOnlineReward` không cộng hai lần); chơi solo các câu đố T10 không đổi; draw calls `?debug&tp=doi-truc` và `?debug&tp=lang` `< 90`.
+
+---
+
+## Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người
+
+- [ ] T25 — Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao
+  - **Skill:** web
+  - **Spec:** `docs/specs/T25.md`
+  - **Phạm vi:** tạo `online/logic/matchMachine.js`, `online/transport/matchService.js`, `online/hooks/useMatch.js`, `frontend/src/components/online/MatchLobby.jsx`; sửa `online/config.js` (paths), `online/transport/index.js`, `game/GameRoute.jsx`, `components/online/online.css`, `database.rules.json` (nhánh `online/matches`, `online/lobbies`, `online/leaderboards`, `online/rewardClaims` loại `match`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T25-*.test.mjs` xanh (lobby → countdown → playing → result theo thời gian, hủy khi < 2 người, người đến muộn không vào được trận đang chạy, chủ trận rời giữa chừng → người kế tiếp chốt kết quả, xếp hạng chỉ tăng).
+
+- [ ] T34 — Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)
+  - **Skill:** web
+  - **Spec:** `docs/specs/T34.md`
+  - **Phạm vi:** tạo `online/logic/quiz.js`, `frontend/src/components/online/QuizGame.jsx`; sửa `components/online/MatchLobby.jsx` (đăng ký loại `quiz`), `online/transport/matchService.js` (gửi đáp án), `database.rules.json` (nhánh `online/matches/$id/answers`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T34-*.test.mjs` xanh (cùng seed → cùng bộ câu trên mọi client, 4 đáp án không trùng, chấm điểm theo tốc độ, trả lời sau hạn = 0 điểm, chỉ tính lần trả lời đầu); ảnh lá bài tải lazy dạng `thumb`, dữ liệu bộ bài không vào chunk trang chủ.
+
+- [ ] T26 — Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)
+  - **Skill:** game
+  - **Spec:** `docs/specs/T26.md`
+  - **Phạm vi:** tạo `online/logic/raceMatch.js`, `frontend/src/components/online/RaceMatchHud.jsx`; sửa `game/world/Voyage.jsx` (prop `mpRace`, tốc độ công bằng), `game/world/BoatRace.jsx` (chỉ nếu cần), `game/GameRoute.jsx` (dựng `mpRace`, `?debug&mprace`), `online/logic/matchMachine.js` (bật `race`), `components/online/MatchLobby.jsx` (loại `race`), `database.rules.json` (`.validate` của `online/matches/$match/scores` cho loại race — không tạo nhánh mới).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T26-*.test.mjs` xanh (xếp hạng theo số cổng rồi thời gian, cổng sai thứ tự không tính, số cổng chỉ tăng, bỏ nâng cấp tốc độ Sạp trong trận, 8 ô xuất phát đều `canRow`); đua solo T12 không đổi; `?debug&tp=cho-noi&bots=7` và thêm `&mprace` đều `< 90` draw calls.
+
+---
+
+## Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn
+
+- [~] T35 — Minigame Ghép Thẻ đối kháng 2 người (CHỜ: chốt luật chơi, số cặp, thời gian lượt, cách tính hòa, lá nên loại — câu hỏi Q1–Q5 trong `docs/specs/T35.md` mục 7; đề xuất "lật cặp" 8 cặp lá thường từ `DECK_CARDS`, lượt luân phiên 20 s)
+  - **Skill:** web
+  - **Spec:** `docs/specs/T35.md`
+  - **Phạm vi:** tạo `online/logic/cardDuel.js`, `frontend/src/components/online/CardDuelGame.jsx`; sửa `online/logic/matchMachine.js` (bật `duel`), `components/online/MatchLobby.jsx` (loại `duel`), `online/transport/matchService.js` (`submitDuelMove`), `database.rules.json` (nhánh `online/matches/$match/duel`).
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `T35-*.test.mjs` xanh (bố cục tất định theo seed, lật trúng được lượt tiếp, lượt sai người bị từ chối, hết cặp → kết quả).
+
+- [ ] T27 — Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người
+  - **Skill:** web
+  - **Spec:** `docs/specs/T27.md`
+  - **Phạm vi:** sửa `database.rules.json`, `firebase.json` (thêm `database.rules`, không deploy); tạo `scripts/check-rules.mjs`, `docs/ONLINE_TEST_CHECKLIST.md`; sửa `scripts/playtest-harbor.mjs` (cờ `--online-perf`: đo `?debug&bots=7` cả 5 vùng, rò bộ nhớ, `?offline` không gọi `online/`); sửa tối thiểu `components/online/FriendsPanel.jsx`, `ChatPanel.jsx`, `MatchLobby.jsx`, `game/ui/RemoteLabels.jsx` chỉ khi thiếu nút Báo cáo/Chặn.
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `node scripts/check-rules.mjs` thoát mã 0; `T27-*.test.mjs` xanh; playtest đo 5 vùng với 7 bot đều `< 90` draw calls; `/game3d?offline` chơi solo đầy đủ; mọi nút Báo cáo/Chặn có mặt ở Bạn bè, Chat, nhãn người chơi.

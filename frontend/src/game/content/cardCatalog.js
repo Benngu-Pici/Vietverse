@@ -1,5 +1,14 @@
-// Minimal card catalog for currently active cards (the1-the7).
-// T17 will expand this file from assets-src/cards/cards.csv without changing existing APIs.
+// Card catalog.
+// - CARD_CATALOG: 7 lá Mảnh Ấn cũ (the1–the7), giữ nguyên cho đến khi chốt ánh xạ sang bộ bài mới.
+// - DECK_CARDS: bộ bài mới 58 lá, sinh từ assets-src/cards/cards.csv (xem scripts/cards/build-deck.mjs).
+import { DECK_CARDS } from './deckCards.js';
+
+export { DECK_CARDS };
+export const DECK_CARD_BY_ID = Object.fromEntries(DECK_CARDS.map((card) => [card.id, card]));
+
+export function getDeckCard(cardId) {
+  return (cardId && DECK_CARD_BY_ID[cardId]) || null;
+}
 
 export const CARD_CATALOG = [
   {

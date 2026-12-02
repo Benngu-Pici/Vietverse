@@ -1,0 +1,38 @@
+{
+  "model": "Claude Opus 5.5 (High)",
+  "permissions": {
+    "allow": [
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "command(git show)",
+      "command(git ls-files)",
+      "command(git rev-parse)",
+      "command(node --test)",
+      "command(npm --prefix frontend run build)",
+      "command(graphify query)",
+      "command(graphify explain)",
+      "command(graphify path)",
+      "command(graphify section)"
+    ],
+    "deny": [
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(git checkout)",
+      "command(git reset)",
+      "command(git stash)",
+      "command(git rm)",
+      "command(git clean)",
+      "command(firebase)",
+      "command(npm install)",
+      "command(npm i )",
+      "command(npm --prefix frontend install)",
+      "command(Remove-Item)",
+      "command(Set-Content)",
+      "command(Out-File)",
+      "command(del )",
+      "command(rm )"
+    ]
+  }
+}

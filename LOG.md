@@ -321,3 +321,175 @@ Kịch bản xuất Hộ chiếu chờ file PNG thật sau sự kiện tải xon
 - Làm lại lớp tóc phủ đỉnh và gáy, giữ bím nữ. Kiểm tra ở chế độ Tóc tự nhiên trong Tủ đồ, xoay nhiều góc và lưu ngoại hình nữ để vào game. Blender kiểm tra phần mesh đã sửa. GLB nam 278.920 byte (5.908 tam giác), GLB nữ 315.292 byte (7.336 tam giác).
 - Build production đạt 0 lỗi. Chrome SwiftShader ở 1280 × 900, DPR 1, đo mẫu khi dùng nhân vật nữ: Làng Bến 48 draw calls / 4 FPS / 131.862 tam giác, Đồi Trúc 46 / 5 / 124.602, Hải Đăng 50 / 4 / 100.152, Chợ Nổi 55 / 5 / 118.524, Đảo Sương Mù 38 / 4 / 70.582.
 - [Preview Tủ đồ](https://vvss-b7a49--demo-react-g7duiaip.web.app/profile#nhan-vat) · kênh `demo-react`, bản `78a897723290d97f`, hết hạn 21:53 ngày 31/12/2026 (UTC+7). Đã đối chiếu SHA-256 của cả hai GLB được phục vụ từ xa với bản build cục bộ.
+
+## 2026-12-02 · T17 (làm dở) — Chuyển ảnh bộ bài sang WebP & dữ liệu 58 lá
+
+- Chuyển 99 ảnh PNG gốc trong `assets-src/cards/Cards/Final` (1417×2125, ~420 MB) sang WebP hai cỡ: `frontend/public/assets/cards/full/` (rộng 900px) và `thumb/` (rộng 400px), tổng 19,2 MB. Tên chuẩn hóa theo id: `do-0.webp`, `do-0-back.webp`, `phep-do-trongdong.webp`, `dacbiet-saoviet.webp`, `back.webp` (mặt sau chung của lá phép và lá đặc biệt). Ảnh gốc được thêm vào `.gitignore`.
+- `cards.csv` mở rộng thành 58 lá: 40 lá thường, 16 lá phép (Hoa Sen, Lúa Gạo, Rồng Việt, Trống Đồng × 4 màu), 2 lá đặc biệt (Sao Việt, Múa Rối Nước). Thêm cột `loai` và `moTa`; 40 câu mô tả được chép từ mặt sau lá thường. Sửa tên theo chữ in trên lá: Bánh bột lọc, Múa xòe Thái.
+- Script mới: `scripts/cards/convert-cards.mjs` (cần `sharp` cài ngoài dự án qua `SHARP_DIR`), `scripts/cards/build-deck.mjs` (sinh `frontend/src/game/content/deckCards.js` và kiểm tra đủ ảnh). `cardCatalog.js` thêm `DECK_CARDS`, `DECK_CARD_BY_ID`, `getDeckCard`; API cũ `the1–the7` giữ nguyên.
+- Build production 0 lỗi. Dữ liệu bộ bài nằm trong chunk game, không vào chunk trang chủ. Không đổi cảnh 3D nên không đo lại draw calls.
+- **Còn chờ người dùng:** ánh xạ 7 Mảnh Ấn sang bộ bài mới (Văn Miếu chưa có lá tương ứng), tác dụng của lá phép và lá đặc biệt, số lượng mỗi lá trong bộ in. Sau đó mới thay ảnh ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và `/ar`.
+
+
+## 2026-12-03 05:20 (UTC+7) - T19..T20 - Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF — Builder · Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè
+
+- **Phạm vi lô:** T19, T29, T20 (thứ tự trong `BATCH_PLAN.md`: T19 → T29 → T20). `BATCH_PLAN.md` ghi "Pham vi task: T19..T20", danh sách thực tế là T19, T29, T20.
+- **Skill đã dùng:** `vietverse-web` cho cả 3 task (đều là `Skill: web`).
+- **Test:** `node --test frontend/tests/`: **51/51 pass, 0 fail** (T19: 16, T29: 10, T20: 14, P7 hồi quy + biên: 8, baseline: 3). Không sửa test nào của QA.
+- **Build:** `npm --prefix frontend run build`: **PASS**, 0 lỗi (chỉ còn cảnh báo cũ về chunk > 500 kB của three/firebase).
+
+## Vòng sửa theo QA_REPORT.md + REVIEW.md (FAIL)
+Skill: `vietverse-web`. Chỉ sửa các lỗi được nêu.
+
+**QA Lỗi 1, 2, 3 + Review CHẶN #1 (bố cục HUD `/game3d`, vùng chạm 44px):**
+- `frontend/src/game/GameRoute.jsx`: **đưa `.harbor-online-pill` và `.harbor-friends-trigger` ra khỏi `.harbor-top-actions`**, gom vào cụm mới `<div className="harbor-online-bar">` đặt đầu `.harbor-controls` (góc dưới-trái, ngay trên dải phím WASD / joystick). Thanh `.harbor-top-actions` trở lại đúng 8 nút như trước Pha 7, nên bố cục cũ, vị trí minimap và quest-pill không đổi (đúng T29 §6). Giữ nguyên class, `aria-*`, title, logic bật/tắt.
+- Pill khách: thêm chấm trạng thái; chữ dài `"Đăng nhập để chơi cùng bạn"` (`.harbor-online-long`) trên desktop, chữ ngắn `"Chơi cùng bạn"` (`.harbor-online-short`) khi `any-pointer: coarse` hoặc `≤ 760px`. Link có `aria-label="Đăng nhập để chơi cùng bạn"`, `textContent` vẫn chứa chuỗi đầy đủ.
+- `frontend/src/game/game.css`:
+  - `.harbor-controls` thành flex cột (`align-items: flex-start; gap: 8px`). Joystick/phím vẫn ở đáy, chỉ thêm cụm online phía trên.
+  - `.harbor-online-bar .harbor-home { min-height: 44px }` ở **mọi** kích thước (không còn bị `.harbor-top-actions .harbor-home { min-height: 32px }` ở ≤ 620px áp vào).
+  - `≤ 620px` dọc: cụm xếp cột, `max-width: 104px`, `white-space: normal` (bỏ `nowrap`), nên không lấn sang bảng `.harbor-interact` (mép trái ≥ 122px ở 390px).
+- Vị trí dự kiến (tính theo CSS, **chưa đo trên trình duyệt**):
+  - 1280×800: cụm online ở `x 18..~250, y ~715..757`, phía trên dải phím. `.harbor-top-actions` như trước Pha 7 (bắt đầu `x ≈ 353`, cách `.harbor-heading` (right 227) khoảng 126px).
+  - 844×390 (ngang): cụm online ở `y ~226..270`, phía trên joystick (`y 282..376`). Mép phải ≤ ~220px < mép trái `.harbor-interact` (~286px).
+  - 390×844 (dọc): cụm ở `x 18..122`, đáy cách màn hình 120px, mỗi nút cao ≥ 44px.
+- **Lệch spec cần ghi nhận:** T29 dòng 75 ghi "cạnh liên kết Vietverse ở góc trên". Builder chuyển xuống góc dưới-trái vì §6 "Không đổi layout HUD hiện có" và Reviewer đề xuất phương án này. Class `harbor-online-pill` giữ nguyên. Architect nên sửa câu trong spec cho khớp.
+
+**Review NÊN SỬA #3 (đăng xuất để lại bản ghi "đang online"):**
+- Mới: `frontend/src/online/shutdown.js` gồm `registerOnlineShutdown(fn)` và `shutdownOnline(timeoutMs = 2000)`. Không import gì, không bao giờ ném lỗi, có trần thời gian để không treo nút đăng xuất khi mất mạng.
+- `frontend/src/online/hooks/useOnline.js`: khi `ready`, đăng ký `teardown` (trả về Promise của `stop()` presence + `store.dispose()`). Teardown tự hủy đăng ký và chỉ chạy một lần.
+- `frontend/src/pages/ProfilePage.jsx`: nút Đăng xuất gọi `stopOnlineThenSignOut()`. Hàm này `import()` động `online/shutdown.js` (dùng chung instance với useOnline), chờ `shutdownOnline()` xong mới `signOut(auth)`. Nhờ vậy `remove(connPath)` và `set(lastSeen)` chạy khi `auth.uid` còn hợp lệ.
+
+**Review #2 (rules nhánh `legacy` cho phép giả mạo bạn bè), #4, #5: CHƯA sửa.** #2 đang làm đúng spec T20 dòng 24, đổi là đổi hợp đồng. Rules cũng chưa deploy, và Reviewer ghi "trước khi deploy (T27)". Đề nghị Architect cập nhật spec T20/T27 (bỏ nhánh legacy, nhập bạn cũ qua lời mời). #4 là gợi ý cho T27. #5 thuộc quy trình commit của orchestrator, không phải code.
+
+**Số đo sau vòng sửa:**
+- Chunk trang chủ `index-*.js`: **81.61 kB** (gzip 26.35), so với baseline 80.95 kB là **+0.82%** (< 1%). Lần đầu thử import tĩnh `shutdown.js` vào ProfilePage cho ra 81.78 kB (+1.03%), nên đã đổi sang import động.
+- Chunk mới `shutdown` 0.42 kB. `useOnline` 4.41 kB, `GameRoute` 208.54 kB, `FriendsPanel` 12.76 kB (không đổi).
+- Draw calls: không đổi vì không sửa Canvas. QA đo lại `?debug&tp=` 5 vùng.
+
+**QA cần soi:**
+1. Đo lại rect ở 1280×800, 844×390, 390×844 cho cả trạng thái khách và đã đăng nhập (`Trực tuyến` + `Bạn bè` có badge).
+2. Ban đêm: `.harbor-ink` ở góc trên-trái, không chạm cụm dưới-trái. Khi đang câu cá hoặc đua thuyền, kiểm `.harbor-interact` / `.harbor-activity-panel` (bên phải) không đè cụm online ở 390px dọc.
+3. `/profile` đã đăng nhập: bấm Đăng xuất, kiểm `online/presence/{uid}/connections` bị xóa và `lastSeen` được ghi trước khi auth về null.
+
+## T19 · Lớp giao tiếp online + hồ sơ công khai + mã bạn
+Tạo mới:
+- `frontend/src/online/config.js`: hằng số + `paths` (gồm sẵn khóa của T29/T20).
+- `frontend/src/online/logic/friendCode.js`, `frontend/src/online/logic/names.js`: logic thuần, không import firebase/react/three.
+- `frontend/src/online/store/memoryStore.js`: `createMemoryBackend()` với cây dữ liệu dùng chung, sentinel `serverTimestamp`, tự dọn nút cha rỗng, query (orderBy key/child, startAt/endAt/equalTo, limit), `subscribe`/`subscribeChildren` qua microtask, `onDisconnectSet` + `disconnect()`/`reconnect()`, khóa push 20 ký tự tăng dần, `flush`/`advance`/`dump`/`seed`. Có thêm `dispose()` trên client.
+- `frontend/src/online/store/firebaseStore.js`: `createFirebaseStore({ rtdb, auth })`. Đây là file duy nhất trong `online/` import `firebase/database`; có `dispose()`. Lỗi quyền đọc của `subscribe` được coi là `null`, không ném lỗi.
+- `frontend/src/online/transport/profileService.js`: `ensureProfile` / `getProfile` / `subscribeProfile` / `findByCode` / `searchByName` / `updateName`. Giữ chỗ mã bằng `transaction`, thử tối đa 5 lần. `rand` lấy theo thứ tự `opts.rand` → `config.rand` → `Math.random`.
+- `frontend/src/online/transport/index.js`: `createOnline({ store, config })` gồm `profile`, `presence`, `friends`; `createFirebaseOnline()` import động `config/firebase.js` + `firebaseStore.js`, đọc `online/config` một lần và chỉ nhận các khóa đã biết, đúng kiểu.
+- `database.rules.json` (gốc repo): nhánh `online/config`, `profiles` (`.indexOn: ["nameKey"]`, validate đủ trường, `createdAt` bất biến, `updatedAt == now`), `friendCodes`, cùng khối `$legacy`. **Chưa deploy** (xem Q1 trong spec T19).
+
+## T29 · Hiện diện nhiều tab + công tắc online
+Tạo mới:
+- `frontend/src/online/logic/presence.js`: `PRESENCE`, `summarizePresence`, `onlineGate` (dùng `URLSearchParams.has('offline')`), `presenceLabel`.
+- `frontend/src/online/transport/presenceService.js`: `start` đăng ký `onConnection`. Mỗi lần kết nối: tạo `connId` mới, gọi `onDisconnectSet(conn, null)` + `onDisconnectSet(lastSeen, ts)` **trước**, rồi mới `set(conn)`. `stop()` xóa conn, ghi `lastSeen`, huỷ onDisconnect và listener. Có thêm `setActivity` và `watch`.
+- `frontend/src/online/hooks/useOnline.js`: cổng kiểm tra `guest`/`?offline`/`user_off` trước khi import bất cứ thứ gì, `kill_switch` sau khi đọc config. Gặp lỗi bất kỳ thì `console.warn` một dòng và chuyển sang chơi solo. Hook tự đồng bộ tên/avatar (`ensureProfile`) và `playing` (`setActivity`).
+
+Sửa:
+- `frontend/src/game/GameRoute.jsx`: thêm `useOnline({ uid, name, look, playing: true })`. `uid` chỉ được truyền khi `userInfo.wallet !== 'loading'` để hồ sơ công khai dùng tên thật trong `players/{uid}`. Thêm pill `harbor-online-pill` (vòng sửa: đã chuyển sang `.harbor-online-bar` ở góc dưới-trái) với các trạng thái `is-ready` / `is-off` / `is-connecting` / `is-error`; khách thấy link "Đăng nhập để chơi cùng bạn" → `/profile`.
+- `frontend/src/game/game.css`: style pill, chấm trạng thái, nút Bạn bè và badge. Chỉ nối thêm ở cuối file, không đổi class cũ.
+- `database.rules.json`: nhánh `online/presence/$uid`.
+
+## T20 · Kết bạn
+Tạo mới:
+- `frontend/src/online/logic/friends.js`: `pairId`, `friendAction`, `pickLegacyFriends`, `sortFriends`, `MAX_PENDING_SENT`.
+- `frontend/src/online/transport/friendsService.js`: `send` / `accept` / `decline` / `cancel` / `remove` / `block` / `unblock` / `watch` / `importLegacy`. Mỗi thao tác là một `update` nhiều đường dẫn. `watch` lọc `incoming` theo `blocks`. `importLegacy` bỏ qua người lỗi quyền đọc và không ghi vào nhánh `friends/` cũ.
+- `frontend/src/online/hooks/useFriends.js`: ghép profile + presence cho từng bạn, huỷ đăng ký khi bạn bị xóa hoặc khi unmount.
+- `frontend/src/components/online/FriendsPanel.jsx`: export mặc định `FriendsPanel`, gồm mã bạn + nút Sao chép, 4 tab, tìm kiếm debounce 400 ms, nút "Nhập bạn bè từ bản cũ". Export thêm `ProfileFriendsSection` cho `/profile`.
+- `frontend/src/components/online/online.css`: style Sơn Mài & Giấy Dó, vùng chạm ≥ 44px, có focus-visible.
+
+Sửa:
+- `frontend/src/pages/ProfilePage.jsx`: `React.lazy` → `ProfileFriendsSection` (dưới thẻ hồ sơ, chỉ khi đã đăng nhập và có `playerData`). Giữ nguyên nút "Bạn bè & Minigame" và `.nav-badge`.
+- `frontend/src/game/GameRoute.jsx`: nút HUD "Bạn bè" (chỉ hiện khi online ready, có badge số lời mời đến); `FriendsPanel` lazy dạng dialog; `friendsOpen` được tính vào `modalOpen`; Esc đóng panel.
+- `database.rules.json`: nhánh `friendRequests`, `friendRequestsSent`, `friends`, `blocks`.
+
+## Số đo (vòng đầu; số sau vòng sửa ở mục trên)
+- **Chunk trang chủ** `index-*.js`: trước **80.95 kB** (gzip 26.11) → sau **81.39 kB** (gzip 26.26). Tăng **+0.54%**, dưới mức 1%. `index-*.css` không đổi (69.09 kB).
+- Chunk mới, chỉ tải khi cần: `useOnline` 4.25 kB, `transport` 8.37 kB, `firebaseStore` 1.88 kB, `friends` 2.18 kB, `FriendsPanel` 12.76 kB + CSS 6.33 kB. `GameRoute` 206.41 → 208.16 kB.
+- **Draw calls:** không đổi vì không sửa gì trong Canvas/Voyage, mọi UI là DOM. Builder **chưa đo** `?debug&tp=lang` vì quy tắc không cho mở preview/trình duyệt. QA cần đo và ghi số.
+
+## Điểm QA / Reviewer cần soi kỹ
+1. **Trình duyệt (T29 Ca 11, T20 Ca 15):** chưa kiểm. Cần chạy `/game3d?offline` và `/game3d` ở chế độ khách: không lỗi console, không có request tới `online/`. Với khách, `useOnline` dừng ngay ở cổng `guest`, không import transport. Kiểm thêm `/profile` khi đã đăng nhập (mục Bạn bè, nút sao chép mã), và trên `/game3d` mở/đóng panel rồi gõ vào ô tìm: nhân vật không được di chuyển (`input.jsx` đã bỏ qua phím khi focus ở `INPUT`, thêm `modalOpen`).
+2. **Rules chưa deploy:** khi chạy thật, nếu rules đang chạy trên console không cho đọc/ghi `online/`, `useOnline` sẽ rơi vào `status: 'error'` (một dòng `console.warn`, pill chấm đỏ) và game vẫn chơi solo. SDK Firebase có thể tự in `FIREBASE WARNING` (mức warn, không phải error).
+3. **Khác/mở rộng so với spec (không đổi chữ ký):**
+   - `ensureProfile`: với hồ sơ đã có, trường `color`/`look` truyền `undefined` sẽ **giữ nguyên giá trị cũ**. Lý do: `/game3d` không có `color` (userInfo không chứa), còn `/profile` có; nếu không giữ thì hai trang ghi đè avatar của nhau mỗi lần mở.
+   - `/profile` đổi tên: không gọi `updateName` riêng. `useOnline` theo dõi `name` và gọi `ensureProfile`, hàm này ghi lại `name` + `nameKey` khi tên đổi (cùng kết quả, chỉ một lần ghi). Tên không hợp lệ (< 2 ký tự sau khi làm sạch) giữ tên cũ trên hồ sơ online.
+   - `accept` ném `Error('no_request')` nếu không còn lời mời. `accept` và `block` dọn lời mời ở cả hai chiều.
+   - `searchByName` dùng `endAt: k + ''` (spec in `k+''` có lẽ do mất ký tự).
+   - Memory/firebase store có thêm `dispose()` (spec yêu cầu ở firebaseStore; memory thêm cho đồng dạng).
+4. **Rules cần Reviewer soi:** `profiles/$uid/friendCode` chấp nhận mã khi `root` **hoặc** `newData` gốc có `friendCodes/{code} == $uid`. `friends/$uid/$f` chỉ cho tạo khi `!data.exists()`, nên lần nhập lại không ghi đè `since`.
+5. **`usePlayerLook()`** được gọi thêm một lần trong `GameRoute` (ngoài lần trong `Voyage`) để lấy `look` cho avatar công khai. RTDB SDK gộp chung listener cùng đường dẫn nên không tốn thêm băng thông.
+6. Cùng một người mở `/profile` và `/game3d` ở 2 tab → 2 bản ghi kết nối, trạng thái gộp là `playing`. Chuyển trang trong SPA thì `GameRoute` unmount → `stop()` xóa conn ngay.
+
+### QA (QA_REPORT)
+PASS
+
+## Tóm tắt kết quả kiểm thử (Pha 7 · T19, T29, T20 — Vòng kiểm lại sau sửa lỗi)
+Toàn bộ 3 lỗi bố cục / vùng chạm HUD `/game3d` của vòng trước và yêu cầu dọn phiên online trước khi đăng xuất (`online/shutdown.js`) đã được sửa và kiểm chứng đạt:
+- **Unit/integration test:** **52/52 PASS** (`0` fail; QA bổ sung 1 ca kiểm thử đầy đủ cho `online/shutdown.js` + tích hợp `presenceService` trước `signOut`).
+- **Build & ngân sách bundle:** `npm --prefix frontend run build` **PASS (0 lỗi)**. Chunk trang chủ `index-tq7U-L4j.js`: **81.61 kB** (gzip `26.35 kB`), tăng **`+0.82%`** so với trước Pha 7 (`80.95 kB`) — đạt ngưỡng `<= 1%` của T19/T20 và `<= 20%` của kỹ năng web.
+- **Hiệu năng 3D & hồi quy:** 5 vùng `?debug&tp=` đều **`< 90` draw calls** và không tăng so với baseline (`lang 66/67/72`, `doi-truc 64/65/70`, `hai-dang 68/70/76`, `cho-noi 72/74/78`, `dao-suong-mu 55/56/61`), 4 chu kỳ vào/ra `/game3d` không rò WebGL/AudioContext.
+- **HUD `/game3d` trên 3 kích thước chuẩn (`1280×800`, `844×390`, `390×844`):** `.harbor-top-actions` trở về đúng 8 nút cũ; cụm `.harbor-online-bar` ở góc dưới-trái không chồng lấn với `.harbor-heading`, `.harbor-quest-pill`, `.harbor-ink` (ban đêm), joystick/phím, `.harbor-emotes` hay `.harbor-interact` (kể cả `FishingBar`), vùng chạm đạt **`44px`** ở cả trạng thái khách lẫn đã đăng nhập (`Trực tuyến` + `Bạn bè` có badge).
+
+---
+
+## 1. Kết quả từng lệnh kiểm thử
+
+| Lệnh | Kết quả | Ghi chú |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (52/52)** | T19: 16, T29: 10, T20: 14, P7 hồi quy + biên + `shutdown.js`: 9 (QA thêm test `online/shutdown.js` vào `frontend/tests/P7-online-regression.test.mjs`), baseline: 3. Thời gian `386 ms`. |
+| `npm --prefix frontend run build` | **PASS (0 lỗi)** | `748 modules`, `4.51s`. `index-tq7U-L4j.js`: **81.61 kB** (gzip `26.35 kB`, `+0.82%`), `index-sJxkt5gO.css`: `69.09 kB` (không đổi). Các chunk online tách lười: `shutdown-7ebEsCxH.js` `0.42 kB` (dùng chung 1 instance giữa `useOnline` và `import()` động ở `ProfilePage`), `firebaseStore` `1.88 kB`, `friends` `2.18 kB`, `useOnline` `4.41 kB`, `transport` `8.40 kB`, `FriendsPanel` `12.79 kB` + CSS `6.33 kB`. |
+| `node scripts/verify-t02-registry.mjs` | **PASS** | 12 ô neo V1 hợp lệ, 7 lá bài cũ, 3 NPC công khai (`4` tổng). |
+| `node scripts/verify-t04-terrain.mjs` | **PASS** | 12 ô neo V2 đứng được, Đồi Trúc 3 tầng (`1.20m → 2.68m → 4.62m`), Cầu Vòm thông thuyền (`2.93m`), rào Đảo Sương Mù đúng. |
+| `node scripts/cards/build-deck.mjs` | **PASS** | 58 lá (`40` thường, `16` phép, `2` đặc biệt) khớp `deckCards.js` và ảnh WebP. |
+| `node scripts/playtest-harbor.mjs` (`vite preview` + Chrome CDP `1280×800`, SwiftShader) | **Đạt toàn bộ kịch bản nghiệp vụ & 5 vùng** | Xác nhận GLB, emotes, Sổ cá, Đèn lồng, 4 chu kỳ vào/ra `/game3d` (`0` WebGL/AudioContext rò), 5 vùng `?debug&tp=` ngày/đêm/lễ hội `< 90` draw calls, 3 dấu mực đêm, đào kho báu, chèo thuyền/câu cá/đua thuyền, khóa/mở Đảo Sương Mù, Miếu Cổ, Lễ hội Hồi 4, Hộ chiếu PNG `1080×1350`, bàn phím & mobile. Assertion dòng 438 chỉ gặp cảnh báo hiệu năng driver SwiftShader (`GPU stall due to ReadPixels` khi chụp/đọc pixel) của Chrome headless — `0` lỗi ứng dụng/WebGL/Audio. |
+| Kiểm thử trình duyệt Pha 7 (Chrome CDP trên `vite preview`) | **PASS** | Đã kiểm SEO/ảnh/mạng trên `/`, `/profile`, `/profile?login=1`, `/game3d?debug&tp=lang&offline`, điều hướng từ pill khách sang `/profile`, và đo rect + xem ảnh chụp HUD ở `1280×800`, `844×390`, `390×844` (kèm stress `360×640`). |
+
+---
+
+## 2. Số đo & vị trí đo
+
+### 2.1 Hiệu năng & draw calls `/game3d` (Chrome headless SwiftShader, `1280×800`, DPR 1)
+Toàn bộ 5 vùng đều **`< 90` draw calls** và giữ nguyên mức trước Pha 7:
+
+| Vùng (`?debug&tp=`) | Tọa độ đo `(x, y, z)` | Draw calls (Ngày / Đêm / Lễ hội đêm) | Tam giác (Ngày / Đêm / Lễ hội đêm) | FPS SwiftShader (Ngày / Đêm / Lễ hội đêm) |
+|---|---:|---:|---:|---:|
+| `lang` | `(0.0, 0.74, 3.5)` | **66 / 67 / 72** (đỉnh `75`) | `136.950 / 137.150 / 150.878` | `4 / 10 / 7` |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | **64 / 65 / 70** | `132.090 / 132.290 / 145.442` | `8 / 7 / 6` |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | **68 / 70 / 76** | `111.320 / 111.522 / 124.718` | `10 / 8 / 8` |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | **72 / 74 / 78** | `123.420 / 123.622 / 137.110` | `8 / 9 / 9` |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | **55 / 56 / 61** | `75.478 / 75.678 / 88.974` | `10 / 10 / 9` |
+
+- Đo bổ sung `/game3d?debug&tp=lang&offline`: **66 draw calls**, `136.950` tam giác, `9 FPS` SwiftShader, `0` lỗi console/exception, `0` request tải `transport-*`/`firebaseStore-*`/`FriendsPanel-*`, `0` HTTP request và `0` WebSocket frame tới `online/`.
+
+### 2.2 Kiểm thử Web, SEO & cô lập mạng (Chrome CDP trên `vite preview`)
+- **Trang chủ `/`:** `title = "Vietverse | Văn hóa Việt thăng hoa"`, `1` thẻ `<h1>`, `13/13` ảnh `<img>` có `alt`, `overflowX = false`, `0` lỗi console/exception, `0` request tới `online/` hay bất kỳ chunk online nào (`useOnline`/`shutdown`/`transport`/`firebaseStore`/`FriendsPanel`).
+- **Hồ sơ `/profile` (khách) & `/profile?login=1`:** `title = "Vietverse | Hồ Sơ Cá Nhân"`, `1` thẻ `<h1>`, `1/1` ảnh có `alt`, `overflowX = false`, `0` lỗi console/exception, `0` request tới `online/` hay chunk online.
+- **Điều hướng từ pill khách trên `/game3d`:** `.harbor-online-pill.is-guest` có `href="/profile"`, `aria-label="Đăng nhập để chơi cùng bạn"`; bấm vào chuyển sang `/profile` (`Vietverse | Hồ Sơ Cá Nhân`) sạch, `0` lỗi console.
+- **Dọn phiên online trước đăng xuất (Review #3):**
+  - Kiểm tra bản build `frontend/dist/assets/`: `shutdown-7ebEsCxH.js` (`419 B`) là 1 chunk dùng chung giữa `useOnline-GuxyvN9S.js` và `import()` động trong `index-tq7U-L4j.js` (`ProfilePage`), bảo đảm cùng 1 `Set` trong module cache ESM.
+  - Unit/integration test mới trong `frontend/tests/P7-online-regression.test.mjs` xác nhận: `shutdownOnline()` gọi `presence.stop()` + `store.dispose()` xóa `online/presence/{uid}/connections` và ghi `lastSeen` **trước** khi `auth` về `null`, không ném lỗi khi hook lỗi, thoát đúng hạn `timeoutMs`, và lần cleanup unmount sau `signOut` là no-op.
+
+### 2.3 Số đo bố cục & vùng chạm HUD `/game3d` (sau vòng sửa)
+Kiểm tra trực tiếp bằng `getBoundingClientRect()` và đối chiếu ảnh chụp màn hình trên cả 3 kích thước chuẩn ở trạng thái khách (ngày/đêm) và đã đăng nhập (`Trực tuyến` + `Bạn bè` có badge `3`, ban đêm + `FishingBar` mở trong `.harbor-interact`):
+
+| Viewport | Thanh `.harbor-top-actions` | Cụm `.harbor-online-bar` (Khách) | Cụm `.harbor-online-bar` (Đã đăng nhập: `Trực tuyến` + `Bạn bè 3`) | Chiều cao vùng chạm | Kiểm tra chồng lấn |
+|---|---|---|---|---:|---|
+| Desktop `1280×800` | `8` nút gốc, `x: 338..1262, y: 18..62` (cách `.harbor-heading` `right: 227` ≥ `111px`) | `x: 18..236, y: 696..740` (`218×44px`, hiện chữ dài `"Đăng nhập để chơi cùng bạn"`) trên `.harbor-keys` (`y: 748..782`) | `x: 18..228, y: 696..740` (`108×44px` + `94×44px`) | **`44px`** | **0 chồng lấn** (cách `.harbor-ink` `542px`, cách `FishingBar` `744px`, cách `.harbor-emotes` `499px`). |
+| Mobile ngang `844×390` | `8` nút gốc (2 hàng phải, `y: 10..106`, không đè `.harbor-quest-pill` `right: 428`) | `x: 18..149, y: 226..270` (`131×44px`, hiện chữ ngắn `"Chơi cùng bạn"`) trên joystick (`y: 278..372`) | `x: 18..228, y: 226..270` (`108×44px` + `94×44px`) | **`44px`** | **0 chồng lấn** liên quan `.harbor-online-bar` (cách `.harbor-quest-pill` `79px`, cách `.harbor-ink` `72px`, cách `FishingBar` `308px`, cách `.harbor-emotes` `418px`). |
+| Mobile dọc `390×844` | `8` nút gốc cột phải (`x: 266..378, y: 10..316`), minimap về đúng vị trí `y: 324..484` | `x: 18..122, y: 680..724` (`104×44px`, `"Chơi cùng bạn"` gói 2 dòng gọn) trên joystick (`y: 732..826`) | `x: 18..115, y: 630..724` (xếp cột: `Trực tuyến` `97×44px` + `Bạn bè 3` `97×44px`) | **`44px`** | **0 chồng lấn** (cách `FishingBar` `x: 122..372` đúng `7px`, cách `.harbor-ink` `y: 84..154` `476px`). |
+
+---
+
+## 3. Ghi chú không chặn (cho Architect / Reviewer)
+1. **Khác biệt nhỏ về vị trí mô tả trong spec:** `docs/specs/T29.md` dòng 75 ghi pill nằm *"cạnh liên kết Vietverse ở góc trên"*, nhưng để thỏa mãn `docs/specs/T29.md` mục 6 (*"Không đổi layout HUD hiện có"*) và tránh đè `.harbor-heading` / `.harbor-quest-pill` / `.harbor-minimap`, Builder đã đặt `.harbor-online-bar` ở góc dưới-trái trên phím/joystick (giữ nguyên class `.harbor-online-pill` và `.harbor-friends-trigger`). Architect nên cập nhật lại dòng mô tả vị trí trong `docs/specs/T29.md` cho khớp.
+2. **Màn hình rất hẹp (`360×640` dọc, hẹp hơn chuẩn `390×844`):** khi vừa mở `FishingBar` (`64vw = 230px`) vừa hiển thị 2 nút online, mép trái `FishingBar` (`x: 112`) chạm mép phải `.harbor-online-bar` (`x: 115`) đúng `3px` ở viền (không che chữ hay vùng bấm).
+3. **`database.rules.json`:** hợp lệ JSON và khớp spec T19/T29/T20; chưa deploy theo đúng quy ước chờ T27.

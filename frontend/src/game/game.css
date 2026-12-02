@@ -132,6 +132,10 @@
   position: absolute;
   bottom: max(18px, env(safe-area-inset-bottom));
   left: max(18px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .harbor-keys {
@@ -1827,4 +1831,110 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* T29 · Nút Trực tuyến / Ngoại tuyến & T20 · nút Bạn bè (DOM, không thêm draw call).
+   Cụm riêng ở góc dưới-trái (trên phím/joystick) để không đổi bố cục .harbor-top-actions. */
+.harbor-online-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: min(340px, calc(100vw - 36px));
+}
+
+.harbor-online-bar .harbor-home {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.harbor-online-pill {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.harbor-online-short {
+  display: none;
+}
+
+@media (any-pointer: coarse), (max-width: 760px) {
+  .harbor-online-long {
+    display: none;
+  }
+  .harbor-online-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 620px) and (orientation: portrait) {
+  .harbor-online-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    max-width: 104px;
+  }
+  .harbor-online-bar .harbor-home {
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .harbor-online-pill {
+    white-space: normal;
+  }
+}
+
+.harbor-online-pill:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.harbor-online-pill.is-guest {
+  font-weight: 500;
+}
+
+.harbor-online-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--vv-ink-muted);
+  opacity: 0.6;
+}
+
+.harbor-online-pill.is-ready .harbor-online-dot {
+  background: var(--vv-jade);
+  opacity: 1;
+}
+
+.harbor-online-pill.is-connecting .harbor-online-dot {
+  background: var(--vv-bronze);
+  opacity: 1;
+}
+
+.harbor-online-pill.is-error .harbor-online-dot {
+  background: var(--vv-lacquer);
+  opacity: 1;
+}
+
+.harbor-friends-trigger {
+  cursor: pointer;
+}
+
+.harbor-friends-badge {
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: var(--vv-radius-pill);
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.harbor-online-pill:focus-visible,
+.harbor-friends-trigger:focus-visible {
+  outline: 2px solid var(--vv-jade);
+  outline-offset: 2px;
 }

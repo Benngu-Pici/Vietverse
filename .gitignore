@@ -29,7 +29,9 @@ backend/.env
 
 # Editor & OS
 .vscode/
-.agents/
+.agents/*
+!.agents/agents/
+.claude/settings.local.json
 .DS_Store
 Thumbs.db
 
@@ -37,4 +39,14 @@ Thumbs.db
 .dataconnect
 
 HANDOFF.md
+QA_REPORT.md
+REVIEW.md
+BATCH_PLAN.md
 logs/
+
+# Ảnh PNG gốc bộ bài (~420 MB) — chỉ commit bản WebP trong frontend/public/assets/cards/
+assets-src/cards/Cards/
+
+# graphify AST cache (tai tao duoc)
+graphify-out/cache/ast/
+graphify-out/cache/hook_sessions/
