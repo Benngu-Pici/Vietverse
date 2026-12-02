@@ -5,7 +5,9 @@
   [int]$StepTimeoutMin = 60,
   [int]$IdleTimeoutMin = 15,
   [string]$AgyFlags = "",
-  [string]$NtfyTopic = ""
+  [string]$NtfyTopic = "",
+  [ValidateSet('claude', 'codex')]
+  [string]$Coder = "claude"
 )
 
 $ErrorActionPreference = "Continue"
@@ -16,7 +18,7 @@ $env:GIT_TERMINAL_PROMPT = "0"
 $env:CI = "1"
 
 $QuotaRegex = '(?i)(usage limit|rate limit|quota|limit reached|too many requests|try again (at|in|later)|429)'
-$CodexBlockedUntil = Get-Date '2000-01-01'
+$CoderBlockedUntil = Get-Date '2000-01-01'
 
 function Notify([string]$msg) {
   $line = "{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
@@ -51,6 +53,21 @@ function Resolve-CodexCmd {
     if ($rootHelp -match '--full-auto') { return "codex --full-auto exec $prompt" }
   } catch {}
   return "codex exec $prompt"
+}
+
+# Claude Code chay headless: tu sua file, chi duoc chay build va script kiem thu, cam git/deploy/cai goi.
+function Resolve-ClaudeCmd {
+  $null = (cmd.exe /c "where claude < NUL 2>&1")
+  if ($LASTEXITCODE -ne 0) { return $null }
+  $prompt = '"Doc prompts/claude.md va lam theo"'
+  $allow = '"Bash(npm --prefix frontend run build)" "Bash(npm --prefix frontend run build*)" "Bash(node scripts/*)"'
+  $deny = '"Bash(git *)" "Bash(firebase *)" "Bash(npm install*)" "Bash(npm --prefix frontend install*)"'
+  return "claude -p $prompt --permission-mode acceptEdits --allowedTools $allow --disallowedTools $deny"
+}
+
+function Resolve-CoderCmd {
+  if ($Coder -eq 'codex') { return Resolve-CodexCmd }
+  return Resolve-ClaudeCmd
 }
 
 function Smart-Sleep([int]$totalSeconds) {
@@ -231,7 +248,12 @@ public class PowerState {
 
 try {
   $AgyFlags = Resolve-AgyFlags $AgyFlags
-  $CodexCmd = Resolve-CodexCmd
+  $CoderCmd = Resolve-CoderCmd
+  if (-not $CoderCmd) {
+    Notify "Dung: khong tim thay lenh '$Coder' trong PATH. Cai Claude Code CLI hoac chay voi -Coder codex"
+    exit 1
+  }
+  Notify "Agent viet code: $Coder"
 
   if ($StartAt) {
     $t = [datetime]::ParseExact($StartAt, 'HH:mm', $null)
@@ -267,7 +289,7 @@ try {
     Notify "Bat dau lo $($batch.Label) [$($batch.Pha)] (lan $($fails + 1))"
     $stamp = Get-Date -Format 'MMdd-HHmmss'
 
-    # BƯỚC 1: CODEX CODE TRỌN GÓI CẢ LÔ
+    # BƯỚC 1: AGENT VIẾT CODE (Claude mặc định, Codex nếu -Coder codex) CODE TRỌN GÓI CẢ LÔ
     $hasHandoff = Test-Path HANDOFF.md
     $failed = $hasHandoff -and ((Get-Content HANDOFF.md -Raw -ErrorAction SilentlyContinue) -match '(?m)^.*\bFAIL\b')
     $readyForReview = $hasHandoff -and -not $failed
@@ -277,26 +299,26 @@ try {
         Remove-TempFile "HANDOFF.md"
       }
 
-      if ((Get-Date) -lt $CodexBlockedUntil) {
-        $waitSec = [int]($CodexBlockedUntil - (Get-Date)).TotalSeconds
+      if ((Get-Date) -lt $CoderBlockedUntil) {
+        $waitSec = [int]($CoderBlockedUntil - (Get-Date)).TotalSeconds
         if ($waitSec -gt 0) {
-          Notify "Codex tam het quota, cho $waitSec giay de hoi lai..."
+          Notify "$Coder tam het quota, cho $waitSec giay de hoi lai..."
           if (-not (Smart-Sleep $waitSec)) { Notify "Dung: thay file STOP"; break }
         }
         continue
       }
 
-      $res = Run-Agent $CodexCmd "logs\$stamp-$($batch.Start)-$($batch.End)-codex.txt"
+      $res = Run-Agent $CoderCmd "logs\$stamp-$($batch.Start)-$($batch.End)-$Coder.txt"
       if ($res -eq 'STOPPED') { Notify "Dung: thay file STOP"; break }
       if ($res -eq 'QUOTA') {
-        $CodexBlockedUntil = (Get-Date).AddHours(5)
-        Notify "Codex het quota giua lo $($batch.Label), tam nghi 5h roi code tiep"
+        $CoderBlockedUntil = (Get-Date).AddHours(5)
+        Notify "$Coder het quota giua lo $($batch.Label), tam nghi 5h roi code tiep"
         continue
       }
       if ($res -ne 'OK') {
         $fails++
-        Notify "Codex loi ($res) o lo $($batch.Label). Cho 15 phut thu lai (lan $fails/3)"
-        if ($fails -ge 3) { Notify "Dung: Codex loi lien tuc o lo $($batch.Label)"; break }
+        Notify "$Coder loi ($res) o lo $($batch.Label). Cho 15 phut thu lai (lan $fails/3)"
+        if ($fails -ge 3) { Notify "Dung: $Coder loi lien tuc o lo $($batch.Label)"; break }
         if (-not (Smart-Sleep 900)) { Notify "Dung: thay file STOP"; break }
         continue
       }

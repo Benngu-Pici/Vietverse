@@ -29,4 +29,4 @@ Nếu `git status --porcelain` rỗng thì dừng ngay, không làm gì.
 
 ### NẾU FAIL (sau tối đa 2 lần tự sửa vẫn lỗi)
 - KHÔNG đánh dấu `[x]` trong `TASKS.md`, KHÔNG commit, KHÔNG push, KHÔNG deploy.
-- Ghi đè `HANDOFF.md` với chữ `FAIL` ở dòng đầu tiên kèm nguyên nhân chi tiết theo từng task lỗi để Codex sửa ở vòng lặp sau.
+- Ghi đè `HANDOFF.md` với chữ `FAIL` ở dòng đầu tiên kèm nguyên nhân chi tiết theo từng task lỗi để Claude (agent viết code) sửa ở vòng lặp sau.
