@@ -186,6 +186,12 @@ export default function FriendsPanel({ online, me, variant = 'page', onMessage, 
                           onClick={() => run(`rm-${f.uid}`, () => actions.remove(f.uid), `Đã xóa ${f.name} khỏi danh bạ.`)}>
                           Xóa bạn
                         </button>
+                        <button type="button" disabled={busy === `rp-${f.uid}` || !online?.chat?.report}
+                          onClick={() => run(`rp-${f.uid}`, () => online.chat.report({
+                            target: f.uid, channel: 'friends', text: String(f.name || '').slice(0, 240), reason: 'other',
+                          }), `Đã gửi báo cáo về ${f.name}. Cảm ơn bạn.`)}>
+                          Báo cáo
+                        </button>
                         <button type="button" className="is-danger" disabled={busy === `bl-${f.uid}`}
                           onClick={() => run(`bl-${f.uid}`, () => actions.block(f.uid), `Đã chặn ${f.name}.`)}>
                           Chặn

@@ -7,7 +7,10 @@ import { CAMERA_ANGLE, SPAWN_V2, TELEPORT_SPOTS_V2, surface } from '../frontend/
 import { STORY_SITES_V2 } from '../frontend/src/game/world/storySites.js';
 
 // Use an isolated guest context in a dedicated Chrome CDP session and a Vite preview.
-const [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot] = process.argv.slice(2);
+// T27: cờ --online-perf (lọc khỏi tham số vị trí) chạy thêm bước đo 5 vùng ± 7 bot, rò bộ nhớ và ?offline.
+const cliArgs = process.argv.slice(2);
+const onlinePerf = cliArgs.includes('--online-perf');
+const [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot] = cliArgs.filter((arg) => !arg.startsWith('--'));
 const cdp = `http://127.0.0.1:${port}`;
 const { webSocketDebuggerUrl } = await (await fetch(`${cdp}/json/version`)).json();
 const socket = new WebSocket(webSocketDebuggerUrl);
@@ -31,6 +34,9 @@ let sessionId;
 let browserContextId;
 let downloadDir;
 let downloadPath;
+// T27 · bước ?offline: ghi lại mọi URL/frame mạng và exception trong lúc theo dõi.
+const netWatch = { active: false, hits: [], exceptions: [] };
+const touchesOnline = (text) => typeof text === 'string' && (text.includes('"online/') || text.includes('/online/'));
 
 socket.addEventListener('message', ({ data }) => {
   const message = JSON.parse(data);
@@ -40,6 +46,19 @@ socket.addEventListener('message', ({ data }) => {
     return;
   }
   const { method, params } = message;
+  if (netWatch.active) {
+    if (method === 'Network.requestWillBeSent') {
+      const { url, postData } = params.request || {};
+      if (touchesOnline(url) || touchesOnline(postData)) netWatch.hits.push(`request ${url}`);
+    } else if (method === 'Network.webSocketCreated') {
+      if (touchesOnline(params.url)) netWatch.hits.push(`websocket ${params.url}`);
+    } else if (method === 'Network.webSocketFrameSent') {
+      const payload = params.response?.payloadData;
+      if (touchesOnline(payload)) netWatch.hits.push(`frame ${String(payload).slice(0, 160)}`);
+    } else if (method === 'Runtime.exceptionThrown') {
+      netWatch.exceptions.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+    }
+  }
   if (method === 'Browser.downloadWillBegin') {
     downloads.set(params.guid, params);
   } else if (method === 'Browser.downloadProgress') {
@@ -287,6 +306,103 @@ async function screenshot(path) {
   if (path) await writeFile(path, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 }
 
+// ---------- T27 · --online-perf ----------
+const ONLINE_PERF_REGIONS = ['lang', 'doi-truc', 'hai-dang', 'cho-noi', 'dao-suong-mu'];
+
+/** Mở `/game3d<search>`, chờ ổn định 3 s rồi lấy đỉnh draw calls qua 4 mẫu. */
+async function settledStats(search) {
+  await start(search);
+  await pause(3000);
+  let peak = 0;
+  let sample;
+  for (let i = 0; i < 4; i++) {
+    sample = await stats();
+    peak = Math.max(peak, sample.calls);
+    await pause(400);
+  }
+  return { search, calls: peak, triangles: sample.triangles, fps: sample.fps, avgFps: sample.avgFps };
+}
+
+async function verifyOnlinePerf() {
+  const rows = [];
+  for (const tp of ONLINE_PERF_REGIONS) {
+    const solo = await settledStats(`?debug&tp=${tp}`);
+    const bots = await settledStats(`?debug&tp=${tp}&bots=7`);
+    rows.push({ tp, solo, bots });
+  }
+  const race = await settledStats('?debug&tp=cho-noi&bots=7&mprace');
+
+  console.log('\n### T27 · Hiệu năng 8 người (7 bot + 1)\n');
+  console.log('| Vùng | Calls 0 bot | Calls 7 bot | Chênh | Tam giác 0 / 7 bot | FPS 0 / 7 bot |');
+  console.log('|---|---|---|---|---|---|');
+  for (const { tp, solo, bots } of rows) {
+    console.log(`| ${tp} | ${solo.calls} | ${bots.calls} | ${bots.calls - solo.calls} | ${solo.triangles} / ${bots.triangles} | ${solo.fps} / ${bots.fps} |`);
+  }
+  console.log(`| cho-noi · bots=7 · mprace | — | ${race.calls} | — | ${race.triangles} | ${race.fps} |\n`);
+
+  for (const { tp, solo, bots } of rows) {
+    assert.ok(solo.calls < 90, `Online perf · ${tp} · 0 bot · ${solo.calls}/90 draw calls`);
+    assert.ok(bots.calls < 90, `Online perf · ${tp} · 7 bot · ${bots.calls}/90 draw calls`);
+    assert.ok(bots.calls - solo.calls <= 3, `Online perf · ${tp} · chênh có/không bot ${bots.calls - solo.calls} > 3`);
+  }
+  assert.ok(race.calls < 90, `Online perf · cho-noi&bots=7&mprace · ${race.calls}/90 draw calls`);
+}
+
+/** Vào/ra `/game3d?debug&bots=7` 3 lần; số GL buffer sống (≈ geometry) lần 3 ≤ lần 1 + 8 (~2 geometry × 4 thuộc tính). */
+async function verifyOnlineMemory() {
+  const counts = [];
+  await start('?debug&bots=7');
+  for (let cycle = 0; cycle < 3; cycle++) {
+    if (cycle > 0) {
+      // Điều hướng SPA (không tải lại tài liệu) để rò rỉ JS/GPU giữa các lần vào còn nhìn thấy được.
+      await click('.harbor-home[href="/"]');
+      await until("!document.querySelector('.harbor-game') && liveGL() === 0");
+      await evaluate('history.back()');
+      await until(`${query(heading)} && liveGL() === 1 && Number(${query(overlay)}?.dataset.calls) > 0`);
+    }
+    await pause(3000);
+    counts.push({ cycle: cycle + 1, liveBuffers: await evaluate('liveBuffers()'), calls: (await stats()).calls });
+  }
+  console.log('T27 · Rò bộ nhớ (GL buffer sống / geometry) sau 3 vòng ra/vào ?debug&bots=7');
+  console.table(counts);
+  assert.ok(counts[2].liveBuffers <= counts[0].liveBuffers + 8,
+    `GL buffer lần 3 (${counts[2].liveBuffers}) > lần 1 (${counts[0].liveBuffers}) + 8 — nghi rò geometry`);
+}
+
+/** `/game3d?offline`: không frame/request nào chạm `online/`, không exception; luồng solo chính vẫn chạy. */
+async function verifyOfflineSolo() {
+  await send('Network.enable');
+  netWatch.active = true;
+  netWatch.hits.length = 0;
+  netWatch.exceptions.length = 0;
+  try {
+    await navigate('/game3d?offline');
+    await until(`${query(heading)} && window.liveGL?.() === 1`);
+    assert.equal(await evaluate(`${query(heading)}.textContent`), 'Làng Bến');
+    await start('?offline&debug');
+    await at(SPAWN_V2, 0.15);
+    await clickGround(SPAWN_V2, plaza);
+    await at(plaza);
+    await until("document.querySelector('.harbor-interact')?.textContent.includes('Hốc Mảnh Ấn')");
+    const waypoint = { x: -5, z: -2.6 };
+    await clickGround(plaza, waypoint);
+    await at(waypoint, 1.1);
+    const press = { x: -8.9, z: -4.6 };
+    await clickGround(await stats(), press);
+    await until("document.querySelector('.harbor-interact')?.textContent.includes('Bàn Triện')");
+    await tap('KeyE');
+    await until("document.getElementById('harbor-seal-title')?.textContent.includes('Bàn Triện')");
+    await closeWithEscape();
+    await pause(1500);
+  } finally {
+    netWatch.active = false;
+    await send('Network.disable').catch(() => {});
+  }
+  console.log(`T27 · ?offline: ${netWatch.hits.length} frame/request tới online/, ${netWatch.exceptions.length} exception`);
+  assert.deepEqual(netWatch.hits, [], '?offline không được gửi frame/request nào tới online/');
+  assert.deepEqual(netWatch.exceptions, [], '?offline không được có Runtime.exceptionThrown');
+}
+
 try {
   ({ browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true }, false));
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId }, false);
@@ -303,10 +419,17 @@ try {
     const contexts = new Set(), original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(...args) {
       const context = original.apply(this,args);
-      if (context && args[0] === 'webgl2') contexts.add(context);
+      if (context && args[0] === 'webgl2' && !contexts.has(context)) {
+        contexts.add(context);
+        context.__liveBuffers = 0;
+        const create = context.createBuffer, remove = context.deleteBuffer;
+        context.createBuffer = function(...a) { const b = create.apply(this, a); if (b) this.__liveBuffers++; return b; };
+        context.deleteBuffer = function(b) { if (b) this.__liveBuffers--; return remove.call(this, b); };
+      }
       return context;
     };
     window.liveGL = () => [...contexts].filter(gl => !gl.isContextLost()).length;
+    window.liveBuffers = () => [...contexts].filter(gl => !gl.isContextLost()).reduce((sum, gl) => sum + gl.__liveBuffers, 0);
     const sessions = [], Audio = window.AudioContext || window.webkitAudioContext;
     window.AudioContext = class extends Audio { constructor(...args) { super(...args); sessions.push(this); } };
     window.activeAudio = () => sessions.filter(context => context.state !== 'closed').length;
@@ -437,6 +560,16 @@ try {
   await until("document.querySelector('.exp-action') && liveGL() === 1");
   assert.deepEqual(errors, []);
   console.log('Legacy Three.js adventure rendered. No WebGL/Audio errors or uncaught exceptions.');
+
+  if (onlinePerf) {
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await verifyOnlinePerf();
+    await verifyOnlineMemory();
+    await verifyOfflineSolo();
+    assert.deepEqual(errors, []);
+    console.log('T27 · --online-perf: 5 vùng ± 7 bot, mprace, rò bộ nhớ và ?offline đều đạt.');
+  }
 } finally {
   try {
     if (browserContextId) await send('Target.disposeBrowserContext', { browserContextId }, false);

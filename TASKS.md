@@ -224,7 +224,7 @@
   - **Phạm vi:** tạo `online/logic/cardDuel.js`, `frontend/src/components/online/CardDuelGame.jsx`; sửa `online/logic/matchMachine.js` (bật `duel`), `components/online/MatchLobby.jsx` (loại `duel`), `online/transport/matchService.js` (`submitDuelMove`), `database.rules.json` (nhánh `online/matches/$match/duel`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T35-*.test.mjs` xanh (bố cục tất định theo seed, lật trúng được lượt tiếp, lượt sai người bị từ chối, hết cặp → kết quả).
 
-- [ ] T27 — Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người
+- [x] T27 — Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người
   - **Skill:** web
   - **Spec:** `docs/specs/T27.md`
   - **Phạm vi:** sửa `database.rules.json`, `firebase.json` (thêm `database.rules`, không deploy); tạo `scripts/check-rules.mjs`, `docs/ONLINE_TEST_CHECKLIST.md`; sửa `scripts/playtest-harbor.mjs` (cờ `--online-perf`: đo `?debug&bots=7` cả 5 vùng, rò bộ nhớ, `?offline` không gọi `online/`); sửa tối thiểu `components/online/FriendsPanel.jsx`, `ChatPanel.jsx`, `MatchLobby.jsx`, `game/ui/RemoteLabels.jsx` chỉ khi thiếu nút Báo cáo/Chặn.

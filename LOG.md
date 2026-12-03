@@ -1106,3 +1106,185 @@ PASS
   - Mở rộng `Ca 20b` thêm bộ đánh giá biểu thức rules Firebase RTDB nghiêm ngặt cho kịch bản host cuối rời sảnh rồi người khác gọi `open()`.
   - Mở rộng `Ca 21b` xác minh `actions.join()` sau `actions.leave()` gỡ `dismissedRef` và vào lại trận bình thường.
 - Preview server (`127.0.0.1:5195`) và phiên Chrome CDP (`127.0.0.1:9338`) đã được tắt sạch trước khi kết thúc.
+
+## 2026-12-03 12:17 (UTC+7) - T27 - Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF — Pha 11 · lô T27
+
+- **Phạm vi lô:** `T27` (T35 vẫn `[~]`, không làm)
+- **Skill dùng:** `web` (`.claude/skills/vietverse-web/SKILL.md`)
+
+## T27 — Hoàn thiện & an toàn online
+
+### Tóm tắt
+Đã viết bộ kiểm tĩnh rules `scripts/check-rules.mjs` (mã R01–R10, W01–W02) và siết `database.rules.json` tới **0 lỗi** (còn 1 cảnh báo `W01` vì chưa có `database.rules.legacy.json`). Đã thêm khóa `database` vào `firebase.json` (không deploy), viết bảng kiểm thử 3 tài khoản `docs/ONLINE_TEST_CHECKLIST.md`, thêm nút **Báo cáo** vào menu bạn bè trong `FriendsPanel`, và thêm cờ `--online-perf` vào `scripts/playtest-harbor.mjs`.
+
+### File tạo / sửa
+| File | Loại | Nội dung |
+|---|---|---|
+| `scripts/check-rules.mjs` | tạo | `checkRules(rules)`, `walkRules(node, fn, path)`, `EXPECTED_PATHS` (30 đường). Chỉ import `node:fs`, `node:path`, `node:url`. CLI chỉ chạy khi gọi trực tiếp; thoát 1 nếu có lỗi, `--strict` coi cảnh báo là lỗi. Nhánh `online/matches/$match/duel` chỉ được kiểm khi đã có. |
+| `database.rules.json` | sửa | Chỉ siết rules, không đổi đường dẫn dữ liệu (chi tiết ở bảng dưới) |
+| `firebase.json` | sửa | Thêm `"database": { "rules": "database.rules.json" }`, phần `hosting` giữ nguyên |
+| `docs/ONLINE_TEST_CHECKLIST.md` | tạo | Mục 0 về deploy (`firebase deploy --only database`, cảnh báo `$legacy`) + 8 nhóm kiểm thử + mục 9 ánh xạ mối đe dọa → biểu thức rules. Nhóm 7 có đoạn lệnh Console mẫu, kỳ vọng `PERMISSION_DENIED`. |
+| `frontend/src/components/online/FriendsPanel.jsx` | sửa | Thêm nút "Báo cáo" trong menu "…" của mỗi bạn: gọi `online.chat.report({ target, channel:'friends', text:name, reason:'other' })`. Các `actions.*` cũ giữ nguyên. |
+| `scripts/playtest-harbor.mjs` | sửa | Lọc các cờ `--*` ra khỏi tham số vị trí. Nếu không có cờ thì luồng cũ chạy y hệt (chỉ thêm bộ đếm `createBuffer`/`deleteBuffer` vào script khởi tạo). Có `--online-perf` thì chạy thêm 3 bước sau luồng cũ: `verifyOnlinePerf`, `verifyOnlineMemory`, `verifyOfflineSolo`. |
+
+`ChatPanel.jsx`, `MatchLobby.jsx`, `RemoteLabels.jsx` đã có đủ Báo cáo/Chặn nên **không sửa**.
+
+### Các sửa trong `database.rules.json` (đường dẫn · trước → sau · lý do)
+| Đường dẫn | Trước | Sau | Lý do |
+|---|---|---|---|
+| `online/profiles/$uid/friendCode` | `isString() && matches(...)` | thêm `length == 6` | R07 |
+| `online/friendCodes/$code` | `newData.isString()` | thêm `length <= 128` | R07 |
+| `online/presence/$uid/connections/$connId/at` | `isNumber()` | `isNumber() && newData.val() == now` | R06. Service đã ghi `serverTimestamp()` nên không vỡ |
+| `chat/region/$region/$msg/from`, `chat/team/$team/$msg/from`, `dm/$pair/$msg/from`, `dmIndex/.../from`, `teams/$team/invites/$u/from`, `teamInbox/$uid/$team/from`, `matches/$match/result/by` | `isString() && == auth.uid` | thêm `length <= 128` | R07 |
+| `online/dmIndex/$uid/$other` (biến) + con `$other2` | `$other` / `$other2: false` | biến đổi tên thành `$peer` (cập nhật `.write`); con thành `$other: { .validate: false }` | R05. Chỉ đổi tên biến rules, không đổi schema dữ liệu |
+| `online/reports/$uid/$reportId/reason` | `isString() && matches` | thêm `length <= 16` | R07 |
+| `online/teams/$team/leader`, `matches/$match/host` | `isString() && …exists()` | thêm `length <= 128` | R07 |
+| `teams/.../members/$m/room`, `matches/$match/room`, `rewardClaims/.../room` | `isString() && matches(kp-…)` | thêm `length <= 8` | R07 |
+| `lobbies/$room/$type`, `leaderboards/$type/$uid/last`, `rewardClaims/.../match` | `isString() && matches({20})` | thêm `length == 20` | R07 |
+| `matches/$match/type`, `rewardClaims/.../type`, `rewardClaims/.../kind` | `isString() && matches` | thêm `length <= 8` | R07 |
+| `matches/$match/phase` | `isString() && (...)` | thêm `length <= 16` | R07 |
+| `matches/$match/cancelReason` | `isString() && matches` | thêm `length <= 24` | R07 |
+| `matches/$match/answers/$uid/$q/at` | `isNumber()` | `isNumber() && newData.val() == now` | R06. Nút cha vốn đã kiểm `at == now` |
+| `rewardClaims/.../challenge` · `day` | `isString() && matches` | thêm `length <= 48` · `length == 10` | R07 |
+
+`$legacy` vẫn giữ vì chưa có `database.rules.legacy.json`, nên `check-rules` báo `W01` và thoát 0.
+
+### Kết quả
+- `node scripts/check-rules.mjs` → `0 lỗi · 1 cảnh báo (W01)`, **thoát 0**.
+- **Test:** `node --test frontend/tests/` → **1 fail**, mọi test khác pass (gồm `P7`–`P11`, `T19`–`T34` và các ca T27 1–7, 9–12b). Ca bị đỏ là **T27 Ca 8**: lỗi nằm ở test, xem mục "Lỗi test" bên dưới.
+- **Build:** `npm --prefix frontend run build` → **PASS** (0 lỗi, 780 modules, 4.59 s).
+
+### Lỗi test (QA cần sửa) — T27 Ca 8 (R10) tự mâu thuẫn
+Ca này đòi có issue R10 với `path.includes('unanchored')`, đồng thời **không** có issue R10 nào với `path.includes('anchored')`. Nhưng chuỗi `"online/unanchored/.read"` chứa chuỗi con `"anchored"`, nên hai điều kiện không thể cùng đúng với `path: string` (spec mục 1 quy định `path:string`). Bộ kiểm hoạt động đúng: nút `anchored` (`/^kp-[1-9]$/`) **không** bị báo. Đề nghị QA đổi tên khóa trong test, ví dụ `good` thay cho `anchored`, hoặc so sánh bằng `i.path.split('/').includes('anchored')`. Tôi không sửa test và không lách bằng kiểu `path` khác `string`.
+
+### Số đo
+- **Chunk trang chủ** `index-Ma5Dayx1.js`: **82.60 kB** (gzip 26.90 kB). Trước T27 cũng là 82.60 kB (LOG Pha 10), nên **T27 không làm tăng**. So với mốc trước Pha 7 (80.95 kB) là **+2.04%**, vượt tiêu chí 16 (≤ 1%). Phần tăng đến từ T28 (dữ liệu `sealCards` hiển thị trên trang chủ: 81.75 → 82.57 kB), không phải từ code online. Architect/người dùng cần quyết định có chấp nhận hay không. `index-*.css` 69.00 kB.
+- `FriendsPanel-*.js` (chunk lười): 10.89 kB.
+- **Draw calls / bot / offline (ca 14–15):** **chưa đo**. Builder không được mở preview server hay trình duyệt, nên QA cần chạy:
+  `npm --prefix frontend run preview` + Chrome CDP rồi `node scripts/playtest-harbor.mjs <base> <port> --online-perf`.
+  Lệnh sẽ in bảng Markdown "T27 · Hiệu năng 8 người", gồm 5 vùng × (0 bot, 7 bot) và `cho-noi&bots=7&mprace`, kèm bảng rò bộ nhớ và dòng kết quả `?offline`.
+
+### Điểm QA / Reviewer cần soi kỹ
+1. **Chưa chạy được `node --check scripts/playtest-harbor.mjs`** (lệnh bị chặn quyền trong phiên Builder). Cần QA chạy cả luồng cũ (không cờ) lẫn `--online-perf` để xác nhận cú pháp và hành vi.
+2. **Rò bộ nhớ:** spec yêu cầu đo `gl.info.memory.geometries`, nhưng `DebugOverlay` (ngoài phạm vi) không xuất giá trị này. Tôi đo thay bằng **số GL buffer đang sống** (vá `createBuffer`/`deleteBuffer` trên context webgl2). Vòng ra/vào dùng điều hướng SPA (`.harbor-home` → `history.back()`). Ngưỡng là lần 3 ≤ lần 1 + 8 (≈ 2 geometry × 4 thuộc tính). Nếu muốn đo đúng `geometries`, cần mở task cho `DebugOverlay` thêm `data-geometries`.
+3. **Bước `?offline`:** đi từ spawn → plaza → điểm trung gian `(-5,-2.6)` → gần Bàn Triện `(-8.9,-4.6)`, rồi chờ nhãn "Bàn Triện", nhấn E, chờ `#harbor-seal-title`. Tọa độ điểm trung gian/đích chưa được chạy thử trên trình duyệt. Nếu `clickGround` báo "Ground target must be on screen" hoặc bị vật cản chặn, chỉnh 2 tọa độ này. Bối cảnh V2 không còn "Cầu tre" riêng, nên tôi coi plaza + Bàn Triện là "luồng solo chính".
+4. Bước `?offline` chạy trong browser context khách (chưa đăng nhập), nên điều kiện "0 frame tới `online/`" gần như chắc chắn đạt. Muốn kiểm khi đã đăng nhập phải theo bảng thủ công, nhóm 1.2.
+5. `dmIndex`: đổi tên biến rules `$other` thành `$peer`. Cần soi `.write` mới: `auth.uid == $peer && root.child('online/friends/' + $uid + '/' + $peer)`.
+6. Mỗi giới hạn `length` mới đều ≥ độ dài dữ liệu thật mà service ghi (uid ≤ 128, id trận 20, `kp-20` 5 ký tự, `coop-ruong-dong-tam` 19 ký tự, ngày `YYYY-MM-DD` 10 ký tự).
+7. `check-rules` cũng tính R01 (kích thước) trong `checkRules()` bằng `JSON.stringify` (UTF-8). CLI kiểm thêm byte thật của file.
+
+### Câu hỏi chờ người dùng (không chặn task)
+- **Q1:** Cần `database.rules.legacy.json` (rules RTDB đang chạy trên console). Khi chưa có thì **đừng deploy** `database.rules.json`, vì khối `$legacy` cho mọi người đã đăng nhập đọc/ghi dữ liệu cũ.
+- **Q2:** Có mở task chuyển email ra khỏi `players/{uid}` không?
+- **Q3:** UID admin để xem báo cáo (`online/admins/{uid}: true`, tự thêm trên console).
+- Có chấp nhận chunk trang chủ +2.04% so với trước Pha 7 không? Phần tăng do T28, không phải T27.
+
+### QA (QA_REPORT)
+PASS
+
+# Báo Cáo QA (VERIFY) — Pha 11 · Hoàn Thiện & An Toàn Online (`T27`)
+
+- **Lô kiểm thử:** Pha 11 (`T27`, `Skill: web`; `T35` đang `[~]` chờ duyệt nên không nằm trong lô) theo `BATCH_PLAN.md` và `HANDOFF.md`
+- **Spec đối chiếu:** `docs/specs/T27.md`
+- **Kết luận:** **PASS** — Toàn bộ **238/238** unit/integration test (gồm sửa lỗi tự mâu thuẫn ở `T27 Ca 8` và bổ sung `Ca 13`), `node scripts/check-rules.mjs` (0 lỗi, 1 cảnh báo `W01`), build production (`0` lỗi), 3 script hồi quy, `scripts/playtest-harbor.mjs` cả luồng mặc định lẫn cờ `--online-perf` (5 vùng ± 7 bot, `mprace`, rò bộ nhớ 3 vòng SPA, `?offline` qua CDP) và kiểm thử 5 trang web trên Chrome 158 headless CDP đều đạt. Không sửa bất kỳ file nào trong `frontend/src/`.
+
+---
+
+## 1. Kết Quả Từng Lệnh Kiểm Thử
+
+| Lệnh | Kết quả | Chi tiết |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (`238/238`, `0` fail)** | 48 suites (`901 ms`). Đã sửa lỗi tự mâu thuẫn của test QA ở `T27 Ca 8` (`"online/unanchored/.read".includes("anchored")`) sang so khớp phân đoạn `path.split('/').includes(...)` và bổ sung `Ca 13` (toàn vẹn 206 biểu thức & biến `$` của `database.rules.json`, nhánh tùy chọn `duel`, payload `report` từ `FriendsPanel`). |
+| `node scripts/check-rules.mjs` | **PASS (exit `0`)** | `database.rules.json` (`44,232 B` = `43.20 KB < 256 KB`) · `0` lỗi · `1` cảnh báo (`W01 $legacy` do chưa có `database.rules.legacy.json`). |
+| `node scripts/check-rules.mjs --strict` | **Đúng spec (exit `1`)** | Thoát `1` khi có cảnh báo `W01`. |
+| `node --check scripts/playtest-harbor.mjs` | **PASS (exit `0`)** | Cú pháp ESM hợp lệ. |
+| `npm --prefix frontend run build` | **PASS (`0` lỗi)** | Vite 5.4.21, `780` modules (`4.52 s`), chỉ còn cảnh báo cũ chunk `> 500 kB` của `three`/`firebase`. |
+| `node scripts/verify-t02-registry.mjs` | **PASS (exit `0`)** | 12 ô neo V1 walkable `≥ 3 m`, 7 lá bài, 3 NPC công khai (`4` tổng). |
+| `node scripts/verify-t04-terrain.mjs` | **PASS (exit `0`)** | 12 ô neo V2 walkable `≥ 3 m`, Đồi Trúc 3 tầng (`4.62 m`), gầm cầu `2.93 m`, tuyến thuyền & sương mù đạt. |
+| `node scripts/cards/build-deck.mjs` | **PASS (exit `0`)** | 58 lá (40 thường, 16 phép, 2 đặc biệt), `git diff --stat frontend/src/game/content/deckCards.js` rỗng. |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338` | **PASS (exit `0`)** | Luồng cũ (không cờ) chạy nguyên vẹn: GLB, emotes, Sổ cá, Đèn Lồng, 4 chu kỳ thoát/vào `/game3d` (`liveGL=0`, `activeAudio=0`), 5 vùng ngày/đêm/lễ hội `< 90` draw calls, Dấu Mực Đêm, kho báu, câu cá/đua solo, Đảo Sương Mù, Lễ hội Hồi 4, Hộ chiếu PNG `1080×1350`, bàn phím & mobile, `/minigame`, `0` lỗi WebGL/Audio hoặc exception. |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338 --online-perf` | **PASS (exit `0`)** | Đạt cả luồng cũ lẫn 3 bước T27 (`verifyOnlinePerf`, `verifyOnlineMemory`, `verifyOfflineSolo`): 5 vùng ± 7 bot đều `< 90` và chênh `+2 ≤ 3`; `cho-noi&bots=7&mprace` = `87/90` (trạng thái Lễ hội nặng nhất); rò bộ nhớ `348 → 348 → 348` GL buffers; `?offline` `0` frame/request tới `online/`, `0` exception. |
+| Kiểm thử web & đo sạch ban ngày trên Chrome 158 headless CDP (`1280×800`, `vite preview` cổng `5195`) | **PASS (exit `0`)** | 5 route (`/`, `/explore`, `/ar`, `/profile`, `/game3d?offline`) tải sạch, `0` lỗi console/exception, `0` ảnh thiếu `alt`, đúng `document.title`, `0` request tới `online/` hay chunk online; 5 vùng ban ngày sạch ± 7 bot (`55–72` → `57–74`, chênh `+2`) và `mprace` = `84/90`. |
+
+---
+
+## 2. Số Đo & Vị Trí Đo
+
+### 2.1 Dung Lượng Chunk Trang Chủ & Cô Lập Bundle (`frontend/dist/assets/`)
+- **`index-Ma5Dayx1.js`:** `84,919 B` (`82.60 kB`, gzip `26.90 kB`), **`index-0cSqkKcz.css`:** `69,003 B` (`69.00 kB`, gzip `12.74 kB`).
+- **`FriendsPanel-CAsOQwF2.js` (chunk lười):** `11,447 B` (`10.89 kB`, gzip `3.68 kB`).
+- **So với trước T27 (Pha 10, `84,919 B`):** **`+0 B` (`+0.00%`)** — T27 không làm tăng chunk trang chủ.
+- **Cô lập nội dung trong `index-Ma5Dayx1.js`:** xuất hiện **`0` lần** với mọi chuỗi `online/profiles`, `online/matches`, `online/coop`, `BANNED_EXACT`, `vv-chat`, `harbor-remote-label`, `DECK_CARDS`, `rooms_full`, `/assets/cards/thumb/`, `do-0`, `Nhà tù Côn Đảo`.
+- **Đối chiếu tiêu chí 16 (mốc trước Pha 7 `80.95 kB`):**
+  - Tổng chênh hiện tại so với trước Pha 7 là **`+2.04%`** (`80.95 → 82.60 kB`), vẫn rất thấp so với trần `≤ 20%` của kỹ năng web.
+  - Theo lịch sử commit (`LOG.md` & `git log`): Pha 7–9 online chỉ tăng `+0.80 kB` (`+0.99% ≤ 1%`, `80.95 → 81.75 kB`), sau đó **T28 (Pha 6 — ngoài phạm vi online, chèn `sealCards.js` lên `HomePage`)** tăng `+852 B` (`+1.01%`, `81.75 → 82.57 kB`), Pha 10 tăng `+30 B` (`+0.035%`), và T27 tăng `0 B`. Phần vượt 1% đến từ T28, không phải từ T27 (ghi chú để Architect/người dùng xác nhận, không chặn T27).
+
+### 2.2 Hiệu Năng 8 Người (5 Vùng ± 7 Bot & `mprace`, Chrome 158 Headless CDP `1280×800`, DPR 1)
+
+**A. Kết quả trực tiếp từ `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338 --online-perf`** (đo ở trạng thái nặng nhất ngay sau bước Lễ hội Hồi 4 của playtest):
+
+| Vùng (`?debug&tp=`) | Calls 0 bot | Calls 7 bot | Chênh (`≤ 3`) | Tam giác 0 / 7 bot | FPS 0 / 7 bot | Ngưỡng `< 90` |
+|---|---:|---:|---:|---:|---:|---|
+| `lang` | `71` | `73` | `+2` | `149,706 / 151,694` | `180 / 180` | Đạt |
+| `doi-truc` | `68` | `70` | `+2` | `144,714 / 146,702` | `180 / 180` | Đạt |
+| `hai-dang` | `73` | `75` | `+2` | `123,988 / 125,976` | `180 / 180` | Đạt |
+| `cho-noi` | `75` | `77` | `+2` | `135,852 / 137,840` | `180 / 180` | Đạt |
+| `dao-suong-mu` | `59` | `61` | `+2` | `87,982 / 89,970` | `180 / 180` | Đạt |
+| `cho-noi · bots=7 · mprace` | — | **`87`** | — | `138,624` | `180` | Đạt |
+
+**B. Đo đối chiếu trạng thái ban ngày sạch (localStorage trống, chưa bật Lễ hội):**
+
+| Vùng (`?debug&tp=`) | Tọa độ đo `(x, y, z)` | Calls 0 bot | Calls 7 bot | Chênh (`≤ 3`) | Tam giác 0 / 7 bot | FPS 0 / 7 bot | Ngưỡng `< 90` |
+|---|---|---:|---:|---:|---:|---:|---|
+| `lang` | `(0.0, 0.74, 3.5)` | `67` | `69` | `+2` | `137,034 / 139,022` | `180 / 180` | Đạt |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | `64` | `66` | `+2` | `132,090 / 134,078` | `180 / 180` | Đạt |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | `68` | `70` | `+2` | `111,320 / 113,308` | `180 / 180` | Đạt |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | `72` | `74` | `+2` | `123,420 / 125,408` | `180 / 180` | Đạt |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | `55` | `57` | `+2` | `75,478 / 77,466` | `180 / 180` | Đạt |
+| `cho-noi · bots=7 · mprace` | `(3.7, 0.36, 20.7)` | — | **`84`** | — | `126,192` | `180` | Đạt |
+
+### 2.3 Rò Bộ Nhớ GPU (3 Vòng Ra/Vào SPA `/game3d?debug&bots=7` → `/` → `history.back()`)
+- Vòng 1: `liveBuffers = 348`, `calls = 73`, `liveGL = 1`
+- Vòng 2: `liveBuffers = 348`, `calls = 73`, `liveGL = 1` (về `/` hạ `liveGL = 0`)
+- Vòng 3: `liveBuffers = 348`, `calls = 73`, `liveGL = 1`
+- **Chênh lệch lần 3 − lần 1 = `0`** (`≤ +8`), `0` lỗi WebGL/Audio khi ra/vào nhiều lần.
+
+### 2.4 Chế Độ `?offline` & Kiểm Thử Trang Web (`Skill: web`)
+- **Bước `?offline` trong `playtest-harbor.mjs --online-perf`:** đi từ spawn → Quảng trường Trống Đồng (`plaza`) → điểm trung gian `(-5, -2.6)` → Bàn Triện `(-8.9, -4.6)`, nhấn `E` mở `#harbor-seal-title` ("Bàn Triện") và đóng bằng `Esc` sạch sẽ; **`0` frame WebSocket / HTTP request tới `online/`**, **`0` `Runtime.exceptionThrown`**.
+- **Kiểm thử 5 route web trên Chrome headless CDP (`1280×800`):**
+
+| Route | `document.title` | `<img>` thiếu `alt` | Tràn ngang (`overflowX`) | Request `online/` / chunk online | Lỗi Console / Exception |
+|---|---|---:|---|---:|---:|
+| `/` | `Vietverse \| Văn hóa Việt thăng hoa` | `0 / 13` | `false` | `0` | `0 / 0` |
+| `/explore` | `Vietverse \| Khám Phá` | `0 / 2` | `false` | `0` | `0 / 0` |
+| `/ar` | `Vietverse \| Trải Nghiệm AR` | `0 / 0` | `false` | `0` | `0 / 0` |
+| `/profile` | `Vietverse \| Hồ Sơ Cá Nhân` | `0 / 1` | `false` | `0` | `0 / 0` |
+| `/game3d?offline` | `Bến Vạn Sắc · Vietverse` | `0 / 1` | `false` | `0` | `0 / 0` |
+
+### 2.5 Rà Soát Rules, An Toàn UI & Checklist
+- **`database.rules.json` (`44,232 B`):** toàn bộ **206** biểu thức `.read`/`.write`/`.validate` dưới `rules.online` có cú pháp hợp lệ và **0 biến `$` chưa khai báo** (đã xác minh đổi tên `$other → $peer` ở `online/dmIndex/$uid/$peer` và giữ nguyên tương thích với `presenceService.setActivity` cập nhật từng khóa con `playing`/`roomId` mà không kích hoạt lại `at/.validate`).
+- **4 giao diện Báo cáo/Chặn:** `FriendsPanel.jsx` (nút "Báo cáo" mới gọi `online.chat.report({ target, channel:'friends', text, reason:'other' })`, bản ghi khớp 6 trường bắt buộc trong rules), `ChatPanel.jsx`, `RemoteLabels.jsx`, `MatchLobby.jsx` đều có đủ cả hai nút và lời gọi tương ứng.
+- **`firebase.json`:** có `"database": { "rules": "database.rules.json" }` và giữ nguyên cấu hình `hosting` (`frontend/dist`, SPA rewrite `/index.html`, headers CORS `glb|gltf|mind`).
+- **`docs/ONLINE_TEST_CHECKLIST.md`:** có đủ mục 0 (hướng dẫn `firebase deploy --only database`, cảnh báo chưa deploy khi còn `$legacy`), 8 nhóm kiểm thử 3 tài khoản (gồm đoạn lệnh Console mẫu ở mục 7 kỳ vọng `PERMISSION_DENIED`) và mục 9 ánh xạ đủ các mối đe dọa trong `docs/ONLINE_DESIGN.md` sang biểu thức rules thực tế.
+
+---
+
+## 3. Ghi Chú Không Chặn (Cho Reviewer / Architect / Người Dùng)
+1. **Đo rò bộ nhớ trong `scripts/playtest-harbor.mjs`:** do `DebugOverlay` (ngoài phạm vi T27) không xuất `gl.info.memory.geometries`, Builder đo bằng bộ đếm GL buffer sống (`createBuffer`/`deleteBuffer`) trên context WebGL2 (`348 → 348 → 348`). Nếu muốn đo trực tiếp `geometries`, có thể mở task nhỏ bổ sung `data-geometries` vào `DebugOverlay`.
+2. **Thứ tự trạng thái khi chạy `--online-perf`:** `verifyOnlinePerf()` chạy sau bước Lễ hội Hồi 4 (nên đo ở trạng thái Lễ hội nặng hơn: `cho-noi&bots=7&mprace` = `87/90`), vừa là phép đo worst-case chặt hơn (vẫn `< 90`), vừa cần lưu ý khi so sánh với bảng đo ban ngày sạch (`84/90`).
+3. **Chunk trang chủ +2.04% so với mốc trước Pha 7:** phần tăng `+1.01%` (`+852 B`) đến từ T28 (`sealCards.js` trên `HomePage`), không phải từ code online hay T27 (`+0 B`).
+4. **3 câu hỏi chờ người dùng (từ spec mục 8 & HANDOFF):** chưa có `database.rules.legacy.json` nên **chưa được deploy** `database.rules.json` (còn `$legacy`, `W01`), cân nhắc tách email khỏi `players/{uid}`, và tự gán `online/admins/{uid}: true` trên Firebase Console.
+
+---
+
+## 4. Thay Đổi File Test & Dọn Dẹp Môi Trường Của QA
+- Cập nhật `frontend/tests/T27-online-security-hardening.test.mjs` (không sửa bất kỳ file nào trong `frontend/src/`):
+  - Sửa assertion `Ca 8` (R10) dùng `i.path.split('/').includes(...)` để tránh khớp nhầm chuỗi con `"anchored"` bên trong `"online/unanchored/.read"`.
+  - Bổ sung `Ca 13` xác minh toàn vẹn biến `$` cho toàn bộ 206 biểu thức `rules.online`, nhánh `online/dmIndex/$uid/$peer`, nhánh tùy chọn `online/matches/$match/duel` trong `check-rules.mjs` và payload báo cáo của `FriendsPanel.jsx`.
+- Preview server (`127.0.0.1:5195`) và phiên Chrome headless CDP (`127.0.0.1:9338`) đã được tắt sạch (`PORT_5195=False`, `PORT_9338=False`, không còn tác vụ nền).

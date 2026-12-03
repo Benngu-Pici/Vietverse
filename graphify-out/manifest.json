@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "firebase.json": {
-    "mtime": 1796039021.7151697,
-    "seen": 1796098914.1081266,
-    "ast_hash": "2b0e7f310463d5899d6d3c60ade266d0",
+    "mtime": 1796273750.9013975,
+    "seen": 1796273967.013754,
+    "ast_hash": "fa1a8d0e23e76e4fe71c01b4ad144e7d",
     "semantic_hash": ""
   },
   "frontend/package.json": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "scripts/playtest-harbor.mjs": {
-    "mtime": 1796136417.2340853,
-    "seen": 1796224027.2378323,
-    "ast_hash": "4ad7fca47e3cc75721bba6c898a25131",
+    "mtime": 1796273925.4100466,
+    "seen": 1796273967.0139177,
+    "ast_hash": "d28cfde60ea5c1f665a57dec1b8c1cd5",
     "semantic_hash": ""
   },
   "scripts/provinces-template-filled.json": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/deckCards.js": {
-    "mtime": 1796270156.2603061,
-    "seen": 1796271739.8395236,
+    "mtime": 1796271907.9772189,
+    "seen": 1796273166.2971349,
     "ast_hash": "7c5a2cc4a9c3cc3233267aa8f6897638",
     "semantic_hash": ""
   },
@@ -1104,15 +1104,15 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796267416.3389564,
-    "seen": 1796267420.847442,
-    "ast_hash": "07a4a0b63fd62186b71560e8939db4b6",
+    "mtime": 1796273159.3570158,
+    "seen": 1796273166.2972553,
+    "ast_hash": "9310ede32af25bde34adca9de5a7f2dc",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796267391.7140062,
-    "seen": 1796267420.8474443,
-    "ast_hash": "0d227d4d44056c8fb991cfd0e293c74e",
+    "mtime": 1796273137.6948805,
+    "seen": 1796273166.2972574,
+    "ast_hash": "b71ee9b613ab7d5a87dc73f579917ea3",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2430,15 +2430,15 @@
     "semantic_hash": ""
   },
   "database.rules.json": {
-    "mtime": 1796271649.4141726,
-    "seen": 1796271739.8394709,
-    "ast_hash": "0231207931b0572f45ae9ed848f105ee",
+    "mtime": 1796273744.117413,
+    "seen": 1796273967.0137496,
+    "ast_hash": "85009e32fc00d1d80c722b97a466da79",
     "semantic_hash": ""
   },
   "frontend/src/components/online/FriendsPanel.jsx": {
-    "mtime": 1796226890.036972,
-    "seen": 1796227012.675195,
-    "ast_hash": "079b18bd7ff529ad79e5d75b32b21e0b",
+    "mtime": 1796273767.6105404,
+    "seen": 1796273967.0137782,
+    "ast_hash": "1f8386b74915cfb5e470f778eb09b1c5",
     "semantic_hash": ""
   },
   "frontend/src/components/online/online.css": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/T25-match-framework.test.mjs": {
-    "mtime": 1796271351.5309463,
-    "seen": 1796271739.839624,
-    "ast_hash": "011f5a26507d06712f074d6a4ef78666",
+    "mtime": 1796272431.2964802,
+    "seen": 1796273166.2972293,
+    "ast_hash": "15c9c7af083f445f73519548efddcdd2",
     "semantic_hash": ""
   },
   "frontend/tests/T26-boat-race-mp.test.mjs": {
@@ -2859,6 +2859,30 @@
     "mtime": 1796271331.0486724,
     "seen": 1796271739.8396306,
     "ast_hash": "7c77199407ca45c369e795a2fb653030",
+    "semantic_hash": ""
+  },
+  "frontend/tests/P11-online-regression.test.mjs": {
+    "mtime": 1796273513.4244652,
+    "seen": 1796273967.0138865,
+    "ast_hash": "3099bf63a5fc3cdc34afe3e7cfacffcc",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T27-online-security-hardening.test.mjs": {
+    "mtime": 1796273462.3060682,
+    "seen": 1796273967.013903,
+    "ast_hash": "4a9b2f537cb54c798fa6f94cd05c329e",
+    "semantic_hash": ""
+  },
+  "scripts/check-rules.mjs": {
+    "mtime": 1796273684.8606079,
+    "seen": 1796273967.013916,
+    "ast_hash": "089da8e42604f46828ee1379b03bf079",
+    "semantic_hash": ""
+  },
+  "docs/ONLINE_TEST_CHECKLIST.md": {
+    "mtime": 1796273840.5762713,
+    "seen": 1796273967.0139337,
+    "ast_hash": "e663b6881147152ac99418a228e72d5b",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
