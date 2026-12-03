@@ -1288,3 +1288,140 @@ PASS
   - Sửa assertion `Ca 8` (R10) dùng `i.path.split('/').includes(...)` để tránh khớp nhầm chuỗi con `"anchored"` bên trong `"online/unanchored/.read"`.
   - Bổ sung `Ca 13` xác minh toàn vẹn biến `$` cho toàn bộ 206 biểu thức `rules.online`, nhánh `online/dmIndex/$uid/$peer`, nhánh tùy chọn `online/matches/$match/duel` trong `check-rules.mjs` và payload báo cáo của `FriendsPanel.jsx`.
 - Preview server (`127.0.0.1:5195`) và phiên Chrome headless CDP (`127.0.0.1:9338`) đã được tắt sạch (`PORT_5195=False`, `PORT_9338=False`, không còn tác vụ nền).
+
+## 2026-12-03 13:15 (UTC+7) - T35 - Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF — Builder · Pha 11 · Vòng sửa lỗi (QA FAIL + Review FAIL)
+
+- **Phạm vi lô:** `T35`
+- **Skill đã dùng:** `vietverse-web` (task ghi `Skill: web`)
+- **Vòng này chỉ sửa lỗi nêu trong `QA_REPORT.md` / `REVIEW.md`.** Chỉ sửa đúng một file: `frontend/src/components/online/CardDuelGame.jsx`. Không sửa test, spec, rules, `matchService.js`.
+- Mô tả đầy đủ của T35 (file tạo/sửa ở vòng đầu, các chỗ lệch spec có chủ ý) giữ nguyên như HANDOFF trước: `cardDuel.js`, `CardDuelGame.jsx/.css`, `matchMachine.js`, `matchService.js`, `useMatch.js`, `MatchLobby.jsx`, `GameRoute.jsx`, `database.rules.json`.
+
+## Lỗi đã sửa
+
+### CHẶN
+1. **Mặt úp chung bị lấy nhầm `do-0-back.webp` (Ca 13).**
+   `COMMON_BACK = DECK_CARDS.find((c) => c && c.type !== 'thuong' && c.backThumb)?.backThumb || ''` → ra `/assets/cards/thumb/back.webp` (mặt lưng chung, không in mô tả). Vẫn lấy từ `DECK_CARDS`, không viết cứng đường dẫn.
+2. **Bấm lại lá thứ nhất để úp miễn phí, xem trộm cả bàn (Ca 14).**
+   `pickCard`: `if (firstSel === i) return;` (bỏ `setSel(null)`), nút đang chọn bị khóa: `disabled={!canPick || owner !== undefined || firstSel === i}` (giữ `aria-pressed`). Lá thứ nhất đã lật chỉ được úp lại khi bàn đổi (`stN` đổi) hoặc sau khi gửi nước.
+
+### NÊN SỬA / GỢI Ý (chỉ phần nằm trong `CardDuelGame.jsx`)
+3. **Lệch mốc 20 s giữa UI và rules:** nút "Bỏ qua lượt đối thủ" tính từ `passSince = max(st.turnSince, match.duel.turn.at)` (rules kiểm `duel/turn/at <= now - 20000`). Đồng hồ "Lượt … · N s" vẫn tính theo `st.turnSince` như cũ.
+4. **`note` lỗi bị kẹt:** `setNote('')` trong `useEffect` theo `stN` và khi chọn lá thứ nhất.
+5. **setState sau unmount:** `mountedRef` (useRef + cleanup), `.catch`/`.finally` của `send()` bỏ qua khi đã unmount.
+6. **Trùng dòng "Bạn đang xem trận này.":** bỏ dòng ở `CardDuelGame.jsx`; `MatchLobby.jsx` vẫn hiển thị.
+
+## Kết quả
+- **Test:** `node --test frontend/tests/` → **253/253 PASS** (gồm Ca 13, Ca 14 của QA; không sửa test).
+- **Build:** `npm --prefix frontend run build` → **PASS** (0 lỗi; chỉ còn cảnh báo cũ chunk > 500 kB của three/firebase).
+- `graphify update .` đã chạy.
+
+## Số đo (web)
+- Chunk trang chủ `index-*.js`: **82.60 kB** (gzip 26.90 kB), không đổi so với vòng trước (`+0 B` về dung lượng; hash đổi do chunk con đổi).
+- `CardDuelGame-*.js`: 4.32 kB → **4.51 kB** (gzip 2.45 kB) · `.css` 1.96 kB không đổi · `cardDuel-*.js` 3.55 kB không đổi.
+- DOM thuần trong panel → draw call cảnh 3D không đổi.
+
+## Điểm QA / Reviewer cần soi kỹ
+1. Trên trình duyệt: 12 ô úp phải có `src = /assets/cards/thumb/back.webp`; bấm lại ô đã lật không còn úp lại (nút bị `disabled`), `duel/moves` không đổi.
+2. `match.duel.turn.at` trên memoryStore: nếu là số thì nút "Bỏ qua" hiện chậm hơn mốc `moves/{n}.at` thêm 1 RTT; nếu không phải số (placeholder) thì `Number(...) || 0` rơi về `st.turnSince` như cũ.
+3. Chưa sửa phía `matchService.submitDuelMove` (pre-check `validateMove` vẫn dùng `turnSince`). Vì UI đã chờ theo mốc muộn hơn nên đường bấm nút bình thường không bị rules từ chối. Gọi thẳng service sớm hơn mốc `turn.at` thì vẫn có thể gặp `PERMISSION_DENIED`, nhưng ngoài phạm vi lỗi được nêu.
+4. Rules vẫn chưa chạy trên emulator (chỉ kiểm tĩnh `check-rules`).
+
+### QA (QA_REPORT)
+PASS
+
+# Báo Cáo QA (VERIFY · Vòng 2 Sau Sửa Lỗi) — Pha 11 · T35 (Minigame Ghép Thẻ Đối Kháng 2 Người)
+
+- **Lô kiểm thử:** `T35` (`Skill: web`) theo `BATCH_PLAN.md`, `HANDOFF.md` và `docs/specs/T35.md` (mục 1–6 & **mục 8 đã chốt**).
+- **Kết luận:** **PASS** — Toàn bộ **2 lỗi chặn** (`Ca 13` mặt úp chung `do-0-back.webp`, `Ca 14` lật trộm lá thứ nhất bằng bấm lại) và **4 điểm cải thiện** (`passSince` đồng bộ mốc 20 s với rules `duel/turn/at`, tự xóa `note` khi đổi bàn/chọn lá mới, chống `setState` sau unmount bằng `mountedRef`, bỏ dòng trùng `"Bạn đang xem trận này."`) trong `frontend/src/components/online/CardDuelGame.jsx` đã được xác minh đạt trên cả unit/integration test (`253/253 PASS`) lẫn trình duyệt Chrome headless CDP (2 người chơi + người xem + mobile `390×844`). Build production 0 lỗi, chunk trang chủ tăng `+0 B`, rules tĩnh 0 lỗi, 5 route web 0 lỗi console, hiệu năng 3D 5 vùng ± 7 bot & `mprace` đều `< 90` draw calls, không rò GPU buffer.
+
+---
+
+## 1. Xác Minh Các Lỗi Đã Sửa Từ Vòng 1
+
+1. **Lỗi chặn 1 (`Ca 13`) — Mặt úp chung sạch `/assets/cards/thumb/back.webp`: ĐÃ SỬA & ĐẠT**
+   - `CardDuelGame.jsx:32` chọn `DECK_CARDS.find((c) => c && c.type !== 'thuong' && c.backThumb)?.backThumb || ''` → trả đúng `/assets/cards/thumb/back.webp` (không dính `do-0-back.webp` / Nhà tù Côn Đảo).
+   - Xác minh trên Chrome CDP (`1280×800` & `390×844`): cả 12 ô úp của 2 người chơi đều tải thành công `src = /assets/cards/thumb/back.webp` (`400×600`, `allLoaded: true`, `loading="lazy"`, `decoding="async"`, `alt="Mặt sau lá bài"`).
+2. **Lỗi chặn 2 (`Ca 14`) — Chống xem trộm bàn khi bấm lại lá thứ nhất: ĐÃ SỬA & ĐẠT**
+   - `CardDuelGame.jsx:118` giữ nguyên lá đang chọn (`if (firstSel === i) return;`) và dòng `158` khóa nút đang chọn (`disabled={!canPick || owner !== undefined || firstSel === i}`, giữ `aria-pressed={firstSel === i}`).
+   - Xác minh trên Chrome CDP: người đi trước bấm ô `0` → lật `/assets/cards/thumb/vang-8.webp`, `disabled: true`, `aria-pressed: "true"`; bấm lại ô `0` không úp lại (`stillRevealed: true`), `duel/moves` vẫn rỗng (`movesStillEmpty: true`).
+3. **Đồng bộ mốc 20 s nút "Bỏ qua lượt đối thủ" với rules (`CardDuelGame.jsx:88`):**
+   - Xác minh trên Chrome CDP với `duel/turn/at = moves[3].at + 1500 ms`: ở `moves[3].at + 20.2 s` (trước `turn.at + 20 s`) nút **chưa** hiện (`passBtnTooEarly: false`); sau `turn.at + 20.2 s` nút **hiện** (`passBtnAppeared: true`), bấm chuyển lượt thành công (`turnAfterPass: "uidA"`).
+4. **Tự xóa thông báo lỗi `note` (`CardDuelGame.jsx:70-73, 113`):**
+   - Xác minh trên Chrome CDP: sau lỗi `stale_index` (`"Bàn vừa thay đổi, chọn lại nhé."`), chọn lá thứ nhất lập tức xóa `note` → hiện `"Lượt của bạn · 20 s · chọn lá thứ hai"`; khi bàn đổi `stN` cũng tự xóa `note` → hiện `"Lượt của Bình · 19 s"`.
+5. **Chống `setState` sau unmount (`CardDuelGame.jsx:49-56, 99-107`):**
+   - Xác minh trên Chrome CDP: unmount `CardDuelGame` khi `submitDuelMove` đang pending rồi reject `stale_index` → `0` console error / `0` exception.
+6. **Không còn trùng dòng `"Bạn đang xem trận này."` (`MatchLobby.jsx:179`):**
+   - Xác minh trên Chrome CDP ở vai người xem (`uidC`, `!inRoster`): `watchingLineCount: 1`, cả 12 ô bài đều `disabled: true`.
+
+---
+
+## 2. Kết Quả Từng Lệnh Kiểm Thử
+
+| Lệnh | Kết quả | Chi tiết |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (`253/253`, `0` fail)** | `51` suites (`834.6 ms`): đủ `Ca 1`–`Ca 14` của `T35-card-duel.test.mjs` và toàn bộ hồi quy Pha 7–11 đều xanh. |
+| `npm --prefix frontend run build` | **PASS (`0` lỗi)** | Vite `5.4.21`, `783` modules (`3.29 s`), chỉ còn cảnh báo cũ chunk > 500 kB (`three`/`firebase`). |
+| `node scripts/check-rules.mjs` | **PASS (exit `0`)** | `database.rules.json` · **0 lỗi** · 1 cảnh báo cũ `W01` (`$legacy`). |
+| `node scripts/verify-t02-registry.mjs` | **PASS (exit `0`)** | 12 ô neo V1 walkable `≥ 3 m`, 7 lá bài, 3 NPC công khai (`4` tổng). |
+| `node scripts/verify-t04-terrain.mjs` | **PASS (exit `0`)** | 12 ô neo V2 walkable `≥ 3 m`, Đồi Trúc 3 tầng (`1.20 → 2.68 → 4.62 m`), gầm cầu `2.93 m`, tuyến thuyền & sương mù đạt. |
+| `node scripts/cards/build-deck.mjs` | **PASS (exit `0`)** | 58 lá (`40` thường, `16` phép, `2` đặc biệt), `git diff --stat frontend/src/game/content/deckCards.js` rỗng (`deckCardsDiffEmpty=True`). |
+| Kiểm thử tương tác 2 người + người xem + mobile `MatchLobby` & `CardDuelGame` (Chrome CDP trên `memoryStore`, `1280×800` & `390×844`) | **PASS (`0` lỗi)** | Sảnh → 2/2 sẵn sàng → tự bắt đầu → 12 ô mặt úp `/assets/cards/thumb/back.webp` (`400×600`) → khóa bấm lại lá 1 → trúng cặp giữ lượt & đồng bộ điểm → trượt lộ 1,2 s cả hai màn rồi úp lại → mốc `passSince` 20 s khớp `duel/turn/at` → hòa 3–3 cả hai hạng `1` & nhận `+15 Xu · +10 EXP` → người xem chỉ 1 dòng trạng thái → xóa `note` & unmount an toàn → mobile 3×4 ô `96 × 134.4 px`, `0` lỗi console/exception. |
+| Kiểm thử web 5 route trên `vite preview` (`http://127.0.0.1:5195`, Chrome CDP `1280×800`) | **PASS (`0` lỗi)** | `/`, `/explore`, `/ar`, `/profile`, `/game3d?offline`: `0` console error/exception, `0` ảnh thiếu `alt` (riêng `rong-lac-hong.jpg` ở `/game3d` là ảnh trang trí có `alt=""` hợp lệ), `0` ảnh vỡ, `0` tràn ngang, `0` request `online/` hay chunk `CardDuel*`. |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338 --online-perf` | **PASS (exit `0`)** | Toàn bộ hồi quy 3D, 4 chu kỳ vào/ra `/game3d` (`0` lỗi WebGL/Audio), 5 vùng ngày/đêm/lễ hội ± 7 bot & `mprace` đều `< 90` draw calls, rò bộ nhớ `348 → 348 → 348`, `?offline` `0` frame/request `online/`. |
+
+---
+
+## 3. Số Đo & Vị Trí Đo
+
+### 3.1 Dung lượng chunk & cô lập bundle (`frontend/dist/assets/`)
+- **Trang chủ `index-BQDPAcp3.js`:** **`84,919 B`** (`82.60 kB`, gzip `26.90 kB`). So với trước T35 (`84,919 B` sau T27): **`+0 B` (`+0.00%`)**, đạt trần `≤ 20%`.
+- **Cô lập nội dung `index-BQDPAcp3.js`:** `hasDo0 = False`, `hasCardThumb = False`, `hasCardDuel = False`.
+- **Ảnh mặt lưng chung:** `frontend/public/assets/cards/thumb/back.webp` (`True`) và `frontend/dist/assets/cards/thumb/back.webp` (`True`).
+- **Chunk lazy của T35:**
+  - `CardDuelGame-PGISFyWI.js`: `4,721 B` (`4.51 kB`, gzip `2.45 kB`)
+  - `CardDuelGame-CqOdTvTz.css`: `1,960 B` (`1.96 kB`, gzip `0.84 kB`)
+  - `cardDuel-CjazNnaR.js`: `3,548 B` (`3.55 kB`, gzip `1.70 kB`)
+  - `MatchLobby-BlTojdqd.js`: `10,686 B` (`10.19 kB`, gzip `3.90 kB`)
+
+### 3.2 Kiểm thử 5 route web (`http://127.0.0.1:5195`, Chrome headless CDP `1280×800`)
+
+| Route | `document.title` | `<img>` (thiếu `alt` / vỡ) | Tràn ngang (`scrollWidth / innerWidth`) | Request `online/` hoặc `CardDuel*` | Console error / Exception |
+|---|---|---:|---|---:|---:|
+| `/` | `Vietverse \| Văn hóa Việt thăng hoa` | `13` (`0` / `0`) | `false` (`1274 / 1280`) | `0` | `0` / `0` |
+| `/explore` | `Vietverse \| Khám Phá` | `2` (`0` / `0`) | `false` (`1280 / 1280`) | `0` | `0` / `0` |
+| `/ar` | `Vietverse \| Trải Nghiệm AR` | `0` (`0` / `0`) | `false` (`1280 / 1280`) | `0` | `0` / `0` |
+| `/profile` | `Vietverse \| Hồ Sơ Cá Nhân` | `1` (`0` / `0`) | `false` (`1280 / 1280`) | `0` | `0` / `0` |
+| `/game3d?offline` | `Bến Vạn Sắc · Vietverse` | `1` (`0` / `0`) | `false` (`1280 / 1280`) | `0` | `0` / `0` |
+
+### 3.3 Bố cục `CardDuelGame` trên mobile `390×844` (DPR 2, Chrome CDP)
+- Lưới: **`3` cột**, **`12` ô** (`3×4`).
+- Kích thước mỗi ô `.vv-duel-tile`: **`96 × 134.4 px`** (`≥ 64 px`), chiều rộng panel `366 px`, `panelOverflowX: false`, `pageOverflowX: false`.
+- Ảnh: `allImgsLoaded: true` (`400×600`, `loading="lazy"`, `decoding="async"`, có `alt`), toàn bộ mặt úp dùng đúng `/assets/cards/thumb/back.webp`.
+
+### 3.4 Hiệu năng 3D & hồi quy 5 vùng (`playtest-harbor.mjs --online-perf`, `http://127.0.0.1:5195`, `1280×800`, DPR 1)
+
+| Vùng (`?debug&tp=`) | Tọa độ `(x, y, z)` | Ngày sạch (calls / tri / FPS) | Đêm (calls / tri) | Lễ hội 0 bot / 7 bot (calls, chênh) | Tam giác 0 / 7 bot | FPS 0 / 7 bot | Ngưỡng `< 90` |
+|---|---|---|---:|---|---:|---:|---|
+| `lang` | `(0.0, 0.74, 3.5)` | `67 / 137,034 / 180` (`avg 163`) | `68 / 137,234` | `71 / 73 (+2)` | `149,706 / 151,694` | `180 / 180` | Đạt |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | `64 / 132,090 / 180` (`avg 177`) | `65 / 132,290` | `68 / 70 (+2)` | `144,714 / 146,702` | `180 / 180` | Đạt |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | `68 / 111,320 / 180` (`avg 179`) | `70 / 111,522` | `73 / 75 (+2)` | `123,988 / 125,976` | `180 / 180` | Đạt |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | `72 / 123,420 / 180` (`avg 180`) | `74 / 123,622` | `75 / 77 (+2)` | `135,852 / 137,840` | `180 / 180` | Đạt |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | `55 / 75,478 / 180` (`avg 180`) | `56 / 75,678` | `59 / 61 (+2)` | `87,982 / 89,970` | `180 / 180` | Đạt |
+| `cho-noi · bots=7 · mprace` | — | — | — | **`87`** | `138,624` | `180` | Đạt |
+
+- **Lễ hội ban đêm (`Festival active · night`):** `lang: 73`, `doi-truc: 70`, `hai-dang: 75` (`peak 76`), `cho-noi: 78`, `dao-suong-mu: 61` (tất cả `180 FPS`, `< 90`).
+- **Rò bộ nhớ GPU (3 vòng ra/vào `/game3d?debug&bots=7`):** `liveBuffers = 348 → 348 → 348` (chênh `0`), `calls = 73`, `0` lỗi WebGL/Audio.
+- **Chế độ `?offline`:** `0` frame/request tới `online/`, `0` exception.
+
+---
+
+## 4. Ghi Chú & Dọn Dẹp
+- **Không sửa bất kỳ file nào** trong `frontend/src/`, `TASKS.md`, `LOG.md`, `HANDOFF.md` hay `docs/specs/`; không chạy lệnh git ghi hay deploy.
+- Lưu ý cũ đã ghi nhận từ `HANDOFF.md` (không chặn): `database.rules.json` chưa chạy Firebase RTDB emulator (chỉ kiểm tĩnh `check-rules` 0 lỗi); gọi thẳng `matchService.submitDuelMove({ pass: true })` sớm hơn `duel/turn/at + 20 s` trong khoảng chênh 1 RTT có thể gặp `PERMISSION_DENIED` trên RTDB thật, nhưng luồng UI bình thường đã đồng bộ theo `passSince = max(st.turnSince, match.duel.turn.at)`.
+- Toàn bộ tiến trình preview (`5195`), dev (`5196`) và Chrome headless CDP (`9338`) đã tắt sạch (`listeningPorts=` rỗng) và xóa thư mục profile tạm.

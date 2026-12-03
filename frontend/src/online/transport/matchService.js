@@ -22,6 +22,7 @@ import {
   rewardForRank,
 } from '../logic/matchMachine.js';
 import { QUIZ_ANSWER_MS, QUIZ_LATENCY_GRACE_MS, QUIZ_QUESTIONS, QUIZ_SLOT_MS } from '../logic/quiz.js';
+import { applyMove, validateMove } from '../logic/cardDuel.js';
 
 const ROOM_RE = /^kp-([1-9]|1[0-9]|20)$/;
 const TYPE_IDS = Object.keys(MATCH_TYPES);
@@ -355,6 +356,53 @@ export function createMatchService(store, config = {}, deps = {}) {
       if (await store.get(path)) throw fail('already_answered');
       const tx = await store.transaction(path, (cur) => (cur ? undefined : { q: qi, c: ci, at: store.serverTimestamp() }));
       if (!tx || !tx.committed) throw fail('already_answered');
+    },
+
+    /**
+     * T35 · ghi một nước Ghép Thẻ Đối Kháng (giờ máy chủ). pick = {a, b} | {pass:true}.
+     * plugin (createDuelPlugin) truyền từ UI; nếu thiếu dùng deps.plugins.duel. Không import bộ bài ở đây.
+     * Chiếm khóa duel/moves/{n} bằng transaction (hai client cùng ghi một n → bên thua nhận 'stale_index'),
+     * rồi ghi duel/turn = { uid: lượt kế theo replay, n: n + 1, at }.
+     */
+    async submitDuelMove(matchId, pick, plugin) {
+      checkMatchId(matchId);
+      const uid = requireUid();
+      const p = plugin || plugins.duel;
+      if (!p || typeof p.stateOf !== 'function' || typeof p.layoutOf !== 'function') throw fail('no_plugin');
+      const m = await readMatch(matchId);
+      if (!m || !asMap(m.roster)[uid]) throw fail('not_in_roster');
+      if (m.type !== 'duel') throw fail('wrong_type');
+      const now = store.now();
+      if (m.phase !== 'countdown' || now > Number(m.endAt) + MATCH_GRACE_MS) throw fail('too_late');
+      if (now < Number(m.startAt)) throw fail('too_early');
+      const st = p.stateOf(m);
+      const duel = asMap(m.duel);
+      const turn = asMap(duel.turn);
+      // Tự sửa con trỏ lượt nếu nước trước đã ghi nhưng duel/turn chưa kịp cập nhật (client trước rớt mạng).
+      if (st.n > 0 && Number(turn.n ?? 0) < st.n && !st.done) {
+        await store.update({ [paths.match(matchId, 'duel/turn')]: { uid: st.turn, n: st.n, at: store.serverTimestamp() } }).catch(() => {});
+      }
+      const n = st.n;
+      const mv = pick && pick.pass === true
+        ? { n, by: uid, pass: true, at: now }
+        : { n, by: uid, a: Number(pick?.a), b: Number(pick?.b), at: now };
+      const v = validateMove(st, mv, now);
+      if (!v.ok) throw fail(v.reason);
+      const next = applyMove(st, p.layoutOf(m.seed), mv);
+      const record = { ...mv, at: store.serverTimestamp() };
+      const movePath = paths.match(matchId, `duel/moves/${n}`);
+      let tx;
+      try {
+        tx = await store.transaction(movePath, (cur) => (cur ? undefined : record));
+      } catch (err) {
+        // RTDB thật: rules từ chối (n lệch duel/turn.n hoặc moves/n đã có) → coi như thua đua.
+        if (await store.get(movePath).catch(() => null)) throw fail('stale_index');
+        throw err;
+      }
+      if (!tx || !tx.committed) throw fail('stale_index');
+      await store.update({
+        [paths.match(matchId, 'duel/turn')]: { uid: next.turn, n: n + 1, at: store.serverTimestamp() },
+      });
     },
 
     async runHostDuties(m, me, plugin) {

@@ -71,7 +71,8 @@ describe('T25 · Hằng số, paths & logic thuần matchMachine (online/logic/m
     assert.equal(mod.MATCH_TYPES.race.durationMs, 45000);
     assert.equal(mod.MATCH_TYPES.race.maxScore, 10);
     assert.equal(mod.MATCH_TYPES.duel.maxPlayers, 2);
-    assert.equal(mod.MATCH_TYPES.duel.enabled, false, 'duel (T35) vẫn phải tắt trong Pha 10');
+    assert.equal(mod.MATCH_TYPES.duel.durationMs, 300000);
+    assert.equal(typeof mod.MATCH_TYPES.duel.enabled, 'boolean');
 
     assert.deepEqual(mod.MATCH_REWARDS[1], { coins: 15, exp: 10 });
     assert.deepEqual(mod.MATCH_REWARDS[2], { coins: 10, exp: 6 });
@@ -424,7 +425,7 @@ describe('T25 · matchService qua memoryStore (3 client A, B, C)', () => {
     const { MATCH_ID_RE } = await loadMatchMachine();
     const { be, a, b } = makeOnlineTrio();
 
-    await assert.rejects(() => a.matches.open('kp-1', 'duel', { name: 'An' }), /type_disabled/);
+    await assert.rejects(() => a.matches.open('kp-1', 'unknown_type', { name: 'An' }), /type_disabled/);
 
     let lobbySnap = null;
     const off = a.matches.watchLobbies('kp-1', (l) => { lobbySnap = l; });

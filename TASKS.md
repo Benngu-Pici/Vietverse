@@ -218,7 +218,7 @@
 
 ## Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn
 
-- [~] T35 — Minigame Ghép Thẻ đối kháng 2 người (CHỜ: chốt luật chơi, số cặp, thời gian lượt, cách tính hòa, lá nên loại — câu hỏi Q1–Q5 trong `docs/specs/T35.md` mục 7; đề xuất "lật cặp" 8 cặp lá thường từ `DECK_CARDS`, lượt luân phiên 20 s)
+- [x] T35 — Minigame Ghép Thẻ đối kháng 2 người: lật cặp, 6 cặp (3×4) lá thường từ `DECK_CARDS` (loại `do-0`), lượt 20 s, ván 5 phút, bằng cặp là hòa (đã chốt ở `docs/specs/T35.md` mục 8)
   - **Skill:** web
   - **Spec:** `docs/specs/T35.md`
   - **Phạm vi:** tạo `online/logic/cardDuel.js`, `frontend/src/components/online/CardDuelGame.jsx`; sửa `online/logic/matchMachine.js` (bật `duel`), `components/online/MatchLobby.jsx` (loại `duel`), `online/transport/matchService.js` (`submitDuelMove`), `database.rules.json` (nhánh `online/matches/$match/duel`).

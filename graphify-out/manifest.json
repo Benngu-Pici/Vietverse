@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/GameRoute.jsx": {
-    "mtime": 1796269887.0127845,
-    "seen": 1796269964.4753962,
-    "ast_hash": "acb440d83415f20642fc8473407ae2ce",
+    "mtime": 1796275910.5312724,
+    "seen": 1796276039.8884904,
+    "ast_hash": "a198628aec05f227f06536ce05c5b809",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/GlbTravelers.jsx": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/deckCards.js": {
-    "mtime": 1796271907.9772189,
-    "seen": 1796273166.2971349,
+    "mtime": 1796276999.0473697,
+    "seen": 1796277302.538976,
     "ast_hash": "7c5a2cc4a9c3cc3233267aa8f6897638",
     "semantic_hash": ""
   },
@@ -1104,15 +1104,15 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796273159.3570158,
-    "seen": 1796273166.2972553,
-    "ast_hash": "9310ede32af25bde34adca9de5a7f2dc",
+    "mtime": 1796275044.2561817,
+    "seen": 1796275048.4981022,
+    "ast_hash": "c08cc8fcd9f743ffdb12fbb270311546",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796273137.6948805,
-    "seen": 1796273166.2972574,
-    "ast_hash": "b71ee9b613ab7d5a87dc73f579917ea3",
+    "mtime": 1796275215.110879,
+    "seen": 1796276039.888626,
+    "ast_hash": "2b950a28f9c4b5d951db1377ccd8877f",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2430,9 +2430,9 @@
     "semantic_hash": ""
   },
   "database.rules.json": {
-    "mtime": 1796273744.117413,
-    "seen": 1796273967.0137496,
-    "ast_hash": "85009e32fc00d1d80c722b97a466da79",
+    "mtime": 1796276015.8594234,
+    "seen": 1796276039.8884535,
+    "ast_hash": "5877fc6502ff4b918243f720445a64e4",
     "semantic_hash": ""
   },
   "frontend/src/components/online/FriendsPanel.jsx": {
@@ -2562,9 +2562,9 @@
     "semantic_hash": ""
   },
   "docs/specs/T35.md": {
-    "mtime": 1796225763.4901419,
-    "seen": 1796227012.6752996,
-    "ast_hash": "38369f7cc22d1b41b0bffdc6db67a211",
+    "mtime": 1796275215.1077337,
+    "seen": 1796276039.8886428,
+    "ast_hash": "4019dbd58290e1004d2ad4ca8253bc6c",
     "semantic_hash": ""
   },
   "frontend/src/online/shutdown.js": {
@@ -2790,9 +2790,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/online/MatchLobby.jsx": {
-    "mtime": 1796269692.6842542,
-    "seen": 1796269964.4753895,
-    "ast_hash": "26865fb01ea4d125035db3c50515a717",
+    "mtime": 1796275927.7243986,
+    "seen": 1796276039.8884842,
+    "ast_hash": "57c0844df604cb47ba1f7efef7f97088",
     "semantic_hash": ""
   },
   "frontend/src/components/online/QuizGame.jsx": {
@@ -2808,15 +2808,15 @@
     "semantic_hash": ""
   },
   "frontend/src/online/hooks/useMatch.js": {
-    "mtime": 1796271726.0653949,
-    "seen": 1796271739.839562,
-    "ast_hash": "0f5ac6a9fde5178d8d61d8da3d2b873f",
+    "mtime": 1796275916.057832,
+    "seen": 1796276039.888538,
+    "ast_hash": "e7e3c75be1921b399403f6cd830d3025",
     "semantic_hash": ""
   },
   "frontend/src/online/logic/matchMachine.js": {
-    "mtime": 1796269211.4481974,
-    "seen": 1796269964.475455,
-    "ast_hash": "918d0ae51df5dc4d50b2dafb6add1825",
+    "mtime": 1796275875.0071425,
+    "seen": 1796276039.888552,
+    "ast_hash": "fb7dde5d75504eb36961f4d247b845e4",
     "semantic_hash": ""
   },
   "frontend/src/online/logic/quiz.js": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "frontend/src/online/transport/matchService.js": {
-    "mtime": 1796271704.5872557,
-    "seen": 1796271739.8395915,
-    "ast_hash": "9d83772d131ae19fc3a5a15a5a80e2e5",
+    "mtime": 1796275894.3436322,
+    "seen": 1796276039.8885663,
+    "ast_hash": "8245055c9f2c02218b4b2b21324efda8",
     "semantic_hash": ""
   },
   "frontend/tests/P10-online-regression.test.mjs": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/T25-match-framework.test.mjs": {
-    "mtime": 1796272431.2964802,
-    "seen": 1796273166.2972293,
-    "ast_hash": "15c9c7af083f445f73519548efddcdd2",
+    "mtime": 1796275654.8572028,
+    "seen": 1796276039.8885972,
+    "ast_hash": "a9cb778c9f00e7b577be88c511a323c1",
     "semantic_hash": ""
   },
   "frontend/tests/T26-boat-race-mp.test.mjs": {
@@ -2862,15 +2862,15 @@
     "semantic_hash": ""
   },
   "frontend/tests/P11-online-regression.test.mjs": {
-    "mtime": 1796273513.4244652,
-    "seen": 1796273967.0138865,
-    "ast_hash": "3099bf63a5fc3cdc34afe3e7cfacffcc",
+    "mtime": 1796275655.9665103,
+    "seen": 1796276039.888589,
+    "ast_hash": "92cbe53f768c209e7c3e901413a2cecf",
     "semantic_hash": ""
   },
   "frontend/tests/T27-online-security-hardening.test.mjs": {
-    "mtime": 1796273462.3060682,
-    "seen": 1796273967.013903,
-    "ast_hash": "4a9b2f537cb54c798fa6f94cd05c329e",
+    "mtime": 1796274710.0498743,
+    "seen": 1796275048.498076,
+    "ast_hash": "6e2af6e0b8a43d4e605b968182b938d0",
     "semantic_hash": ""
   },
   "scripts/check-rules.mjs": {
@@ -2883,6 +2883,30 @@
     "mtime": 1796273840.5762713,
     "seen": 1796273967.0139337,
     "ast_hash": "e663b6881147152ac99418a228e72d5b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/online/CardDuelGame.css": {
+    "mtime": 1796275981.1016896,
+    "seen": 1796276039.888479,
+    "ast_hash": "237b8c8dc34aa93a00df7e5a8cf4b91b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/online/CardDuelGame.jsx": {
+    "mtime": 1796277289.0204592,
+    "seen": 1796277302.538954,
+    "ast_hash": "38cad7fcda8a300e99509f14796e9a10",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/cardDuel.js": {
+    "mtime": 1796275870.6504047,
+    "seen": 1796276039.8885446,
+    "ast_hash": "15d4eccf4d5f0ca2167fca8b8f7cfa5a",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T35-card-duel.test.mjs": {
+    "mtime": 1796276954.430851,
+    "seen": 1796277302.539077,
+    "ast_hash": "4daf03bd40561c16f81c7e9c20af1766",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

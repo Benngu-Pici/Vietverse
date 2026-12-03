@@ -247,6 +247,12 @@ export function useMatch(online, opt = {}) {
       if (!L.svc || !L.matchId) return Promise.reject(new Error('offline'));
       return L.svc.submitAnswer(L.matchId, q, c);
     },
+    /** T35 · nước Ghép Thẻ Đối Kháng: pick = {a, b} | {pass:true}. Plugin duel lấy từ tham số hoặc opt.plugins.duel. */
+    submitDuelMove: (pick, plugin) => {
+      const L = latest.current;
+      if (!L.svc || !L.matchId) return Promise.reject(new Error('offline'));
+      return L.svc.submitDuelMove(L.matchId, pick, plugin || L.plugins?.duel || undefined);
+    },
     refreshLeaderboard: (type) => run(async () => {
       const L = latest.current;
       if (!L.svc || !MATCH_TYPES[type]) return [];

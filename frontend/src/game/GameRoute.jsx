@@ -539,9 +539,16 @@ export default function GameRoute() {
   coopRef.current.onActivate = coop.activate;
 
   // T25 · khung minigame: hook ở GameRoute để trận chạy tiếp khi đóng panel.
-  // Plugin quiz (cần DECK_CARDS) chỉ nạp động khi đang có trận quiz.
+  // Plugin quiz / duel (cần DECK_CARDS) chỉ nạp động khi đang có trận loại đó.
   const [quizPlugin, setQuizPlugin] = useState(null);
-  const matchPlugins = useMemo(() => (quizPlugin ? { quiz: quizPlugin } : null), [quizPlugin]);
+  const [duelPlugin, setDuelPlugin] = useState(null);
+  const matchPlugins = useMemo(() => {
+    if (!quizPlugin && !duelPlugin) return null;
+    const out = {};
+    if (quizPlugin) out.quiz = quizPlugin;
+    if (duelPlugin) out.duel = duelPlugin;
+    return out;
+  }, [quizPlugin, duelPlugin]);
   const matchMe = useMemo(() => ({ uid: userInfo.uid, name: userInfo.name }), [userInfo.uid, userInfo.name]);
   const matchState = useMatch(onlineReady ? online : null, {
     roomId: room.roomId,
@@ -559,6 +566,14 @@ export default function GameRoute() {
       .catch(() => {});
     return () => { active = false; };
   }, [quizPlugin, curMatchType]);
+  useEffect(() => {
+    if (duelPlugin || curMatchType !== 'duel') return undefined;
+    let active = true;
+    import('../online/logic/cardDuel.js')
+      .then((mod) => { if (active) setDuelPlugin(mod.createDuelPlugin(DECK_CARDS)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [duelPlugin, curMatchType]);
 
   // T26 · đua thuyền nhiều người: dựng mpRace cho Voyage khi mình trong roster trận race đang chạy.
   const myUid = userInfo.uid;

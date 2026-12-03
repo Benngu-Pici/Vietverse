@@ -15,7 +15,7 @@ export const MATCH_ID_RE = /^[A-Za-z0-9_-]{20}$/; // khóa push
 export const MATCH_TYPES = {
   quiz: { id: 'quiz', title: 'Đố Vui Thẻ Bài', minPlayers: 2, maxPlayers: 8, durationMs: 96000, maxScore: 8000, enabled: true }, // T34 bật
   race: { id: 'race', title: 'Đua Thuyền Hoa Đăng', minPlayers: 2, maxPlayers: 8, durationMs: 45000, maxScore: 10, enabled: true }, // T26 bật
-  duel: { id: 'duel', title: 'Ghép Thẻ Đối Kháng', minPlayers: 2, maxPlayers: 2, durationMs: 300000, maxScore: 8, enabled: false }, // T35 bật
+  duel: { id: 'duel', title: 'Ghép Thẻ Đối Kháng', minPlayers: 2, maxPlayers: 2, durationMs: 300000, maxScore: 6, enabled: true }, // T35 bật: 6 cặp (3×4), xem online/logic/cardDuel.js
 };
 
 /** Thưởng mặc định (Câu hỏi Q1). Chỉ phát khi trận có kết quả và roster ≥ 2. */

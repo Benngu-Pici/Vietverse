@@ -191,4 +191,31 @@ describe('Hồi quy Pha 11 · Bảo vệ hành vi hiện có trước và sau si
       assert.ok(playtestSrc.includes(sym), `scripts/playtest-harbor.mjs phải giữ nguyên luồng cũ (${sym})`);
     }
   });
+
+  test('Hồi quy T35: deckCards giữ nguyên 58 lá gồm do-0, rankScores vẫn so t khi khác t, quiz & race không đổi', async () => {
+    const { MATCH_TYPES, rankScores } = await import('../src/online/logic/matchMachine.js');
+    // T35 chỉ loại do-0 trong cardDuel.js, tuyệt đối không xóa do-0 khỏi deckCards.js hay cardCatalog.js.
+    assert.equal(DECK_CARDS.length, 58, 'deckCards.js phải giữ nguyên 58 lá');
+    const do0 = DECK_CARDS.find((c) => c.id === 'do-0');
+    assert.ok(do0, 'DECK_CARDS phải giữ nguyên lá do-0 (Nhà tù Côn Đảo)');
+    assert.equal(do0.type, 'thuong');
+    assert.equal(getDeckCard('do-0')?.id, 'do-0');
+
+    // rankScores dùng chung cho T25/T26/T34: cùng điểm s nhưng khác t thì t nhỏ hơn vẫn xếp trên.
+    const ranked = rankScores({ a: { s: 5, t: 8000 }, b: { s: 5, t: 15000 } }, ['a', 'b'], 45000);
+    assert.deepEqual(ranked, [
+      { uid: 'a', r: 1, s: 5, t: 8000 },
+      { uid: 'b', r: 2, s: 5, t: 15000 },
+    ]);
+
+    // Thông số quiz & race giữ nguyên sau khi T35 bật duel.
+    assert.deepEqual(
+      { enabled: MATCH_TYPES.quiz.enabled, maxPlayers: MATCH_TYPES.quiz.maxPlayers, durationMs: MATCH_TYPES.quiz.durationMs, maxScore: MATCH_TYPES.quiz.maxScore },
+      { enabled: true, maxPlayers: 8, durationMs: 96000, maxScore: 8000 }
+    );
+    assert.deepEqual(
+      { enabled: MATCH_TYPES.race.enabled, maxPlayers: MATCH_TYPES.race.maxPlayers, durationMs: MATCH_TYPES.race.durationMs, maxScore: MATCH_TYPES.race.maxScore },
+      { enabled: true, maxPlayers: 8, durationMs: 45000, maxScore: 10 }
+    );
+  });
 });

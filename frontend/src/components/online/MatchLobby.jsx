@@ -10,6 +10,7 @@ import './online.css';
 export const MATCH_VIEWS = {};
 MATCH_VIEWS.quiz = lazy(() => import('./QuizGame.jsx'));
 MATCH_VIEWS.race = RaceMatchHud;
+MATCH_VIEWS.duel = lazy(() => import('./CardDuelGame.jsx'));
 
 const ERROR_TEXT = {
   type_disabled: 'Trò chơi này sắp mở.',
@@ -178,7 +179,8 @@ export default function MatchLobby({ online, me, state, roomId, onClose }) {
         {!inRoster && <p className="vv-friends-empty">Bạn đang xem trận này.</p>}
         {View ? (
           <Suspense fallback={<p className="vv-friends-empty">Đang tải trò chơi…</p>}>
-            <View match={match} now={now} nowFn={nowFn} me={me} phase={phase} onAnswer={actions.submitAnswer} />
+            <View match={match} now={now} nowFn={nowFn} me={me} phase={phase} onAnswer={actions.submitAnswer}
+              submitDuelMove={actions.submitDuelMove} />
           </Suspense>
         ) : (
           <p className="vv-friends-empty">Trò chơi đang diễn ra.</p>
@@ -207,7 +209,7 @@ export default function MatchLobby({ online, me, state, roomId, onClose }) {
         <table className="vv-match-table">
           <caption className="vv-chat-sr">Bảng hạng trận</caption>
           <thead>
-            <tr><th scope="col">Hạng</th><th scope="col">Tên</th><th scope="col">{isRace ? 'Cổng' : 'Điểm'}</th><th scope="col">Thời gian</th></tr>
+            <tr><th scope="col">Hạng</th><th scope="col">Tên</th><th scope="col">{isRace ? 'Cổng' : match.type === 'duel' ? 'Cặp' : 'Điểm'}</th><th scope="col">Thời gian</th></tr>
           </thead>
           <tbody>
             {result.rank.map((row) => (
@@ -279,7 +281,7 @@ function Leaderboards({ leaderboard, myUid }) {
                 {list.map((e, i) => (
                   <li key={e.uid} className={e.uid === myUid ? 'is-me' : ''}>
                     <span>{i + 1}.</span> <span className="vv-race-name">{e.n}</span>
-                    <span>{type.id === 'race' ? `${e.best} cổng` : `${e.best} điểm`} · {e.wins} thắng / {e.plays} trận</span>
+                    <span>{type.id === 'race' ? `${e.best} cổng` : type.id === 'duel' ? `${e.best} cặp` : `${e.best} điểm`} · {e.wins} thắng / {e.plays} trận</span>
                   </li>
                 ))}
               </ol>
