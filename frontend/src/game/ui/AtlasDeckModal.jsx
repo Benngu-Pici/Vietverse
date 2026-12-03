@@ -68,7 +68,7 @@ export default function AtlasDeckModal({
                 return (
                   <article key={ch.id} className={`vv-deck-item${printed ? ' is-printed' : ''}`}>
                     <div className="vv-deck-thumb">
-                      <img src={ch.cardImage} alt={ch.cardTitle} />
+                      <img src={ch.cardThumb || ch.cardImage} alt={ch.cardTitle} loading="lazy" decoding="async" />
                       <span className="vv-deck-badge">
                         {printed ? 'ĐÃ IN BÀI' : solved ? 'CHỜ DẬP TRIỆN' : 'SƯƠNG CHE PHỦ'}
                       </span>

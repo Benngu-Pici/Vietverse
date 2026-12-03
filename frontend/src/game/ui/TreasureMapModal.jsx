@@ -200,7 +200,7 @@ export default function TreasureMapModal({ progress, onClose }) {
         )}
         {seals.length > 0 && (
           <section aria-label="Mảnh Ấn Bản Sắc đã thu thập" className="harbor-found-seals">
-            {seals.map((card) => <img key={card.id} src={card.image} alt={`Mảnh Ấn ${card.seal} · ${card.name}`} loading="lazy" />)}
+            {seals.map((card) => <img key={card.id} src={card.thumb || card.image} alt={`Mảnh Ấn ${card.seal} · ${card.name}`} loading="lazy" decoding="async" />)}
           </section>
         )}
       </div>

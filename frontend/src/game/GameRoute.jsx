@@ -207,7 +207,7 @@ function RaceHud({ race, best, onStart, onCancel, onClose }) {
         <>
           <p>Tay Chèo Bến Vạn Sắc · {gateCount}/{gateCount} cổng · {race.seconds.toFixed(2)} giây · +{RACE_REWARD.coins} Xu</p>
           <p>{race.newBest ? 'Kỷ lục mới!' : `Kỷ lục cá nhân · ${best?.toFixed(2)} giây`}</p>
-          {race.newSeal && <div className="harbor-race-seal"><img src={seal.image} alt="" /> Mảnh Ấn {seal.seal} · {seal.name}</div>}
+          {race.newSeal && <div className="harbor-race-seal"><img src={seal.thumb || seal.image} alt="" loading="lazy" decoding="async" /> Mảnh Ấn {seal.seal} · {seal.name}</div>}
           <button type="button" className="harbor-emote-btn" onClick={onClose}>Đóng kết quả</button>
         </>
       )}

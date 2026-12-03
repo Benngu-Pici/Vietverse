@@ -1,6 +1,7 @@
 import { provinceData } from '../../utils/provinces.js';
 import VV from '../../utils/vvLearn.js';
 import { CARD_CATALOG } from './cardCatalog.js';
+import { getSealCard } from './sealCards.js';
 
 const SEAL_SOURCES = {
   the1: 'Gõ đúng nhịp Trống Đồng Cộng Hưởng ở Làng Bến.',
@@ -47,7 +48,9 @@ export const CHAPTERS = [
     regionLabel: 'Hoàng thành Thăng Long',
     cardTitle: 'Chiếu Dời Đô · Thăng Long',
     cardSubtitle: 'Mốc 1010 & Lớp Di Sản Nghìn Năm',
-    cardImage: '/assets/images/the1.png',
+    seal: 1,
+    cardImage: getSealCard(1).image,
+    cardThumb: getSealCard(1).thumb,
     npc: {
       name: 'An Nhiên',
       role: 'Người chép sử Hoàng thành',
@@ -126,7 +129,9 @@ export const CHAPTERS = [
     regionLabel: 'Mặt trận Đà Nẵng 1858–1860',
     cardTitle: 'Hải Đồ Phòng Tuyến Đà Nẵng',
     cardSubtitle: 'Ý Chí Giữ Bờ Cõi 1858–1860',
-    cardImage: '/assets/images/the3.png',
+    seal: 3,
+    cardImage: getSealCard(3).image,
+    cardThumb: getSealCard(3).thumb,
     npc: {
       name: 'Hải An',
       role: 'Người giữ hải đồ cửa biển',
@@ -204,7 +209,9 @@ export const CHAPTERS = [
     regionLabel: 'Gia Định · Sài Gòn · TP.HCM',
     cardTitle: 'Bưu Ảnh Dòng Chảy Gia Định',
     cardSubtitle: 'Từ 1698 Đến Thành Phố Mang Tên Bác',
-    cardImage: '/assets/images/the6.png',
+    seal: 6,
+    cardImage: getSealCard(6).image,
+    cardThumb: getSealCard(6).thumb,
     npc: {
       name: 'Minh Khang',
       role: 'Người sưu tầm bưu ảnh phương Nam',

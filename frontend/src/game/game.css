@@ -929,6 +929,8 @@
 .harbor-found-seals img {
   width: 100%;
   max-width: 103px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
   border-radius: var(--vv-radius-xs);
 }
 

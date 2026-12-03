@@ -5,18 +5,20 @@ import ChatWidget from '../components/ChatWidget';
 import HeritageCurtain from '../components/HeritageCurtain';
 import AmbientParticles from '../components/AmbientParticles';
 import ScrollProgressBar from '../components/ScrollProgressBar';
+import { getSealCard } from '../game/content/sealCards.js';
 import './HomePage.css';
 
 // Visual order left-to-right (order: 0..6) for realistic physical fan spreading
+// Ảnh lá lấy từ sealCards.js (module nhẹ, không import) — không kéo dữ liệu bộ bài 58 lá vào chunk trang chủ.
 const FAN_CARDS = [
-  { id: 1, order: 0, code: 'Lá bài I', cls: 'card-1', src: '/assets/images/the1.png', alt: 'Thẻ 1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
-  { id: 7, order: 6, code: 'Lá bài VII', cls: 'card-7', src: '/assets/images/the7.png', alt: 'Thẻ 7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
-  { id: 2, order: 1, code: 'Lá bài II', cls: 'card-2', src: '/assets/images/the2.png', alt: 'Thẻ 2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
-  { id: 6, order: 5, code: 'Lá bài VI', cls: 'card-6', src: '/assets/images/the6.png', alt: 'Thẻ 6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
-  { id: 3, order: 2, code: 'Lá bài III', cls: 'card-3', src: '/assets/images/the3.png', alt: 'Thẻ 3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
-  { id: 5, order: 4, code: 'Lá bài V', cls: 'card-5', src: '/assets/images/the5.png', alt: 'Thẻ 5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
-  { id: 4, order: 3, code: 'Lá bài IV', cls: 'card-4', src: '/assets/images/the4.png', alt: 'Thẻ 4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
-];
+  { id: 1, order: 0, code: 'Lá bài I', cls: 'card-1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
+  { id: 7, order: 6, code: 'Lá bài VII', cls: 'card-7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
+  { id: 2, order: 1, code: 'Lá bài II', cls: 'card-2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
+  { id: 6, order: 5, code: 'Lá bài VI', cls: 'card-6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
+  { id: 3, order: 2, code: 'Lá bài III', cls: 'card-3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
+  { id: 5, order: 4, code: 'Lá bài V', cls: 'card-5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
+  { id: 4, order: 3, code: 'Lá bài IV', cls: 'card-4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
+].map((card) => ({ ...card, src: getSealCard(card.id).thumb, full: getSealCard(card.id).image }));
 
 const ECOSYSTEM_MODULES = [
   {
@@ -302,7 +304,14 @@ export default function HomePage() {
               }}
             >
               <div className="card-inner" style={{ transform: getCardInnerTransform(card) }}>
-                <img src={card.src} alt={card.alt} />
+                <img
+                  src={card.src}
+                  srcSet={card.src === card.full ? undefined : `${card.src} 400w, ${card.full} 900w`}
+                  sizes="(max-width: 600px) 120px, 180px"
+                  alt={card.title}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="card-sheen" aria-hidden="true" />
               </div>
             </div>

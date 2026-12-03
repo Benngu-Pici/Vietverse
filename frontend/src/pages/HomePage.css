@@ -273,10 +273,13 @@
 }
 
 /* Inner wrapper handles dynamic spread + 3D tilt cleanly without fighting rise keyframes */
+/* T28: lá WebP đứng 2:3 → khung cố định 2:3 + object-fit: cover (the3.png cắt vừa khung),
+   overflow: hidden để vệt .card-sheen không tràn ra ngoài lá; bóng đổ đặt trên .card-inner. */
 .home-page .card-inner {
   position: relative;
-  overflow: visible;
-  transform-style: preserve-3d;
+  overflow: hidden;
+  border-radius: 6px;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42));
   transition: transform 0.42s var(--vv-ease-out), filter 0.38s var(--vv-ease-out);
   will-change: transform;
 }
@@ -284,8 +287,9 @@
 .home-page .card-inner img {
   width: 100%;
   height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
   display: block;
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42));
   pointer-events: none;
 }
 
@@ -310,7 +314,7 @@
 }
 
 .home-page .fan-container.has-hover .card:not(.is-active) .card-inner {
-  filter: brightness(0.72) saturate(0.84);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42)) brightness(0.72) saturate(0.84);
 }
 
 .home-page .card.is-active {
@@ -321,21 +325,42 @@
   filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.65));
 }
 
-.home-page .card-1 { width: 165px; left: -110px; z-index: 4; animation: rise1 0.9s var(--vv-ease-out) 0.78s forwards; }
-.home-page .card-2 { width: 240px; left: -125px; z-index: 5; animation: rise2 0.9s var(--vv-ease-out) 0.58s forwards; }
-.home-page .card-3 { width: 340px; left: -135px; z-index: 6; animation: rise3 0.9s var(--vv-ease-out) 0.38s forwards; }
-.home-page .card-4 { width: 290px; left: -150px; z-index: 7; animation: rise4 0.9s var(--vv-ease-out) 0.12s forwards; }
-.home-page .card-5 { width: 340px; left: -135px; z-index: 6; animation: rise5 0.9s var(--vv-ease-out) 0.38s forwards; }
-.home-page .card-6 { width: 240px; left: -125px; z-index: 5; animation: rise6 0.9s var(--vv-ease-out) 0.58s forwards; }
-.home-page .card-7 { width: 165px; left: -110px; z-index: 4; animation: rise7 0.9s var(--vv-ease-out) 0.78s forwards; }
+/* T28: quạt 7 lá tỉ lệ 2:3, đối xứng quanh tâm. --w: rộng lá, --x: tâm lá so với giữa màn hình,
+   --r: góc nghiêng quạt. Lá giữa (.card-4) cao nhất: 200×300 px (hover ≈ 348 px < placard bottom 356 px). */
+.home-page .card-1 { --w: 140px; --x: -420px; --r: -14deg; z-index: 4; animation-delay: 0.78s; }
+.home-page .card-2 { --w: 160px; --x: -290px; --r: -9deg;  z-index: 5; animation-delay: 0.58s; }
+.home-page .card-3 { --w: 180px; --x: -150px; --r: -4.5deg; z-index: 6; animation-delay: 0.38s; }
+.home-page .card-4 { --w: 200px; --x: 0px;    --r: 0deg;   z-index: 7; animation-delay: 0.12s; }
+.home-page .card-5 { --w: 180px; --x: 150px;  --r: 4.5deg; z-index: 6; animation-delay: 0.38s; }
+.home-page .card-6 { --w: 160px; --x: 290px;  --r: 9deg;   z-index: 5; animation-delay: 0.58s; }
+.home-page .card-7 { --w: 140px; --x: 420px;  --r: 14deg;  z-index: 4; animation-delay: 0.78s; }
 
-@keyframes rise4 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(0px); } }
-@keyframes rise3 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(-200px); } }
-@keyframes rise5 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(150px); } }
-@keyframes rise2 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(-345px); } }
-@keyframes rise6 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(365px); } }
-@keyframes rise1 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(-450px); } }
-@keyframes rise7 { from { opacity: 0; transform: translateY(108%); } 20% { opacity: 1; } to { opacity: 1; transform: translate(525px); } }
+.home-page .card-1, .home-page .card-2, .home-page .card-3, .home-page .card-4,
+.home-page .card-5, .home-page .card-6, .home-page .card-7 {
+  width: var(--w);
+  left: calc(var(--w) / -2);
+  animation-name: riseFan;
+  animation-duration: 0.9s;
+  animation-timing-function: var(--vv-ease-out);
+  animation-fill-mode: forwards;
+}
+
+@keyframes riseFan {
+  from { opacity: 0; transform: translateX(var(--x)) translateY(108%) rotate(var(--r)); }
+  20% { opacity: 1; }
+  to { opacity: 1; transform: translateX(var(--x)) translateY(0) rotate(var(--r)); }
+}
+
+/* Mobile: placard bottom 286 px → lá giữa 140×210 px (hover ≈ 253 px). */
+@media (max-width: 760px) {
+  .home-page .card-1 { --w: 92px;  --x: -172px; }
+  .home-page .card-2 { --w: 108px; --x: -124px; }
+  .home-page .card-3 { --w: 124px; --x: -70px; }
+  .home-page .card-4 { --w: 140px; --x: 0px; }
+  .home-page .card-5 { --w: 124px; --x: 70px; }
+  .home-page .card-6 { --w: 108px; --x: 124px; }
+  .home-page .card-7 { --w: 92px;  --x: 172px; }
+}
 
 /* ===== INTRO SECTION (Giấy Dó — Tạp chí Triển Lãm Di Sản) ===== */
 .home-page .intro-section {

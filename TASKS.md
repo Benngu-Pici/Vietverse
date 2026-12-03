@@ -110,7 +110,11 @@
 
 - [x] T17 — Thẻ bài phần 1 · ảnh & dữ liệu: chuyển ảnh PNG gốc trong `assets-src/cards/Cards/Final` sang WebP hai cỡ (thumb ~400px, đầy đủ ~900px) vào `frontend/public/assets/cards/`; mở rộng `cards.csv` thành 58 lá (40 thường + 16 phép + 2 đặc biệt) kèm mô tả; sinh `content/deckCards.js` và nối vào `content/cardCatalog.js` mà không đổi API cũ `the1–the7`; ảnh gốc không đưa lên git. Build 0 lỗi, dữ liệu bộ bài không vào chunk trang chủ.
 
-- [~] T28 — Thẻ bài phần 2 · thay ảnh trên các trang (CHỜ: mình chốt 7 Mảnh Ấn ứng với lá nào trong bộ mới, tác dụng lá phép/đặc biệt và số lượng mỗi lá): thay toàn bộ ảnh bài cũ ở `HomePage`, `ExplorePage`, 3 NPC cũ, thẻ PNG chia sẻ và liên kết `/ar` bằng `DECK_CARDS`; 7 lá "Bản Sắc" của Mảnh Ấn cấu hình bằng dữ liệu (cờ `seal` 1–7), không viết cứng. Tải ảnh lazy, dung lượng trang chủ không tăng quá 20%.
+- [x] T28 — Thẻ bài phần 2 · thay ảnh trên các trang bằng `DECK_CARDS` và gắn 7 Mảnh Ấn với lá mới (đã chốt trong `docs/briefs/t28-the-bai.md`)
+  - **Skill:** web
+  - **Spec:** `docs/specs/T28.md` (Architect viết từ brief `docs/briefs/t28-the-bai.md`)
+  - **Phạm vi:** tạo `content/sealCards.js` (bảng ánh xạ Mảnh Ấn → lá mới, không import); sửa `content/cardCatalog.js`, `content/chapters.js` (3 NPC cũ), `pages/HomePage.jsx`, `ui/StampRitualModal.jsx` (thẻ PNG chia sẻ + link `/ar?card=`), `ui/AtlasDeckModal.jsx`, `ui/TreasureMapModal.jsx`, `GameRoute.jsx` (1 dòng); `ExplorePage` không dùng ảnh bài cũ → không sửa; không đổi API `the1`–`the7`.
+  - **Tiêu chí hoàn thành:** build 0 lỗi; `baseline-regression` và `T28-*.test.mjs` xanh; không còn trang nào dùng ảnh bài cũ trừ `the3`; ảnh lazy; chunk trang chủ tăng ≤ 20% (ghi kích thước `index-*.js` trước/sau vào HANDOFF, chuỗi lá `do-0` không có trong `index-*.js`); PNG chia sẻ ở Bàn Triện tải được, không lỗi canvas.
 
 ---
 

@@ -91,7 +91,9 @@ assert.equal(CARD_CATALOG.length, 7, `Expected 7 active cards (the1-the7), got $
 for (let n = 1; n <= 7; n++) {
   const id = `the${n}`;
   assert.ok(CARD_BY_ID[id], `Missing card "${id}" in cardCatalog.js`);
-  assert.ok(CARD_BY_ID[id].image.startsWith('/assets/images/'), `Unexpected image path for ${id}`);
+  // T28: seal 3 giữ ảnh cũ the3.png; các seal còn lại dùng lá mới /assets/cards/full/<deckId>.webp
+  const expectedPrefix = n === 3 ? '/assets/images/the3.png' : '/assets/cards/full/';
+  assert.ok(CARD_BY_ID[id].image.startsWith(expectedPrefix), `Unexpected image path for ${id}`);
 }
 
 // 4. Default NPCs schema, anchorId, and cardId integrity

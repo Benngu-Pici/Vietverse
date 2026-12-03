@@ -787,3 +787,145 @@ PASS
 ## 4. Ghi chú không chặn (để Reviewer / Pha sau tham khảo)
 - Các mục **NÊN SỬA / GỢI Ý** chưa nằm trong vòng sửa lỗi chặn (đã ghi rõ trong `HANDOFF.md`): đối soát `onlineReceipts` trước khi gọi `grantOnlineReward`, chống double-click nút "Mời vào đội" / race `accept()` song song, lọc lời mời hết hạn khi render `TeamPanel`, và reset `L.handled` khi tải lại trang trong vòng 10 phút sau khi hoàn thành Coop.
 - Kiểm thử thực tế 2–3 tài khoản đăng nhập song song trên Firebase RTDB sau khi người dùng deploy `database.rules.json` sẽ được thực hiện theo bảng kiểm ở `T27`.
+
+## 2026-12-03 10:10 (UTC+7) - T28 - Pha 6 · Âm Thanh V2 & Bộ Thẻ Bài 120 Lá (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF — Pha 6 · lô T28 (vòng sửa sau QA/Review FAIL)
+
+## Phạm vi lô
+`T28` — Thẻ bài phần 2 (**Skill: web**, `.claude/skills/vietverse-web`). Vòng này chỉ sửa 3 lỗi chặn trong `QA_REPORT.md` / `REVIEW.md` và 2 mục "nên sửa" nhỏ của Reviewer. Phần T28 gốc giữ nguyên như HANDOFF vòng trước: `sealCards.js`, `cardCatalog.js`, `chapters.js`, HomePage, các modal.
+
+## Lỗi đã sửa
+1. **Lỗi 2 (HeritageSealBoard tải ảnh full):** trong `frontend/src/game/ui/StampRitualModal.jsx`, destructuring đã thêm `thumb`, và `<img src={thumb || image} alt="" loading="lazy" decoding="async" />`. Icon 40×48 giờ tải `/assets/cards/thumb/*.webp`. Ca 15 của `T28-seal-cards.test.mjs` đã xanh.
+2. **Lỗi 1 (vỡ bố cục quạt hero `/`):** viết lại khối quạt trong `frontend/src/pages/HomePage.css`:
+   - `.card-inner img` có `aspect-ratio: 2/3; object-fit: cover`, nên cả 7 lá cùng tỉ lệ 2:3. `the3.png` (ảnh ngang) bị cắt vừa khung theo §5 spec.
+   - Mỗi lá dùng biến `--w` (rộng), `--x` (tâm ngang), `--r` (góc quạt). Bảy keyframe `rise1..7` gộp thành một `riseFan`, chuyển động từ `translateX(--x) translateY(108%) rotate(--r)` lên `translateY(0)`. Thứ tự delay giữ như cũ.
+   - Desktop: rộng 140/160/180/**200**/180/160/140 px, tức cao 210/240/270/**300**/270/240/210 px. Tâm các lá ở 0, ±150, ±290, ±420 px; góc ±4.5°, ±9°, ±14°. `.card-4` là lá cao nhất (300 px, khi hover ≈ 300·1.06 + 30 ≈ 348 px). Như vậy lá thấp hơn đáy placard (bottom 356 px) và thấp xa `.tagline-row` (≈ 452 px tính từ đáy ở 1280×800).
+   - Mobile (`max-width: 760px`): rộng 92/108/124/**140** px, cao lá giữa 210 px (hover ≈ 253 px), thấp hơn placard mobile (bottom 286 px). Tâm các lá ở 0, ±70, ±124, ±172 px.
+   - Gộp luôn mục "nên sửa" 1: `.card-inner` chuyển sang `overflow: hidden` và `border-radius: 6px`, nên vệt `.card-sheen` không tràn ra ngoài lá nữa. Bóng `drop-shadow` chuyển từ `img` lên `.card-inner`, vì nếu để trên img thì bóng bị overflow cắt mất. Trạng thái `has-hover` cũng giữ drop-shadow cộng thêm brightness/saturate. `transform-style: preserve-3d` bị bỏ, vì `overflow: hidden` đằng nào cũng làm phẳng; tilt rotateX/Y của lá active vẫn chạy.
+3. **Lỗi 3 (`scripts/verify-t02-registry.mjs:94`):** assertion đổi sang quy ước mới: seal 3 bắt đầu bằng `/assets/images/the3.png`, các seal còn lại bắt đầu bằng `/assets/cards/full/`. File này **nằm ngoài danh sách phạm vi T28** trong TASKS.md. Builder vẫn sửa 1 assertion vì QA và Reviewer đều xếp nó là lỗi chặn. Đây không phải test QA trong `frontend/tests/`.
+4. **Nên sửa 2 (Reviewer):** trong `frontend/src/game/game.css`, `.harbor-found-seals img` có thêm `aspect-ratio: 2/3; object-fit: cover`. `game.css` không có trong danh sách phạm vi; chỉ thêm 2 dòng CSS này.
+
+## File đã sửa vòng này
+- `frontend/src/game/ui/StampRitualModal.jsx`
+- `frontend/src/pages/HomePage.css`
+- `frontend/src/game/game.css`
+- `scripts/verify-t02-registry.mjs`
+
+## Kết quả
+- **Test:** `node --test frontend/tests/` → **168/168 pass**, 0 fail.
+- **Build:** **PASS** (0 lỗi).
+- `node scripts/verify-t02-registry.mjs` → PASS (exit 0). `node scripts/verify-t04-terrain.mjs` → PASS.
+- **Chunk trang chủ:** trước T28 `index-DJ35l2Mo.js` 84 037 B (gzip 26.42 kB). Sau `index-DlgytUTG.js` **84 889 B** (82.57 kB, gzip 26.89 kB), tăng +1.0 %. Chuỗi `"Nhà tù Côn Đảo"` xuất hiện **0** lần. Sửa CSS không làm đổi kích thước JS.
+- Draw calls `/game3d`: không chạm cảnh 3D nên không đổi.
+
+## QA/Reviewer cần soi kỹ
+1. **Đo lại tọa độ quạt `/`** ở 1280×800 và 390×844, cả khi hover/click lá. Cần xác nhận lá không đè `.wordmark`, `.tagline-row` hay `.card-placard`, và `.card-4` là lá cao nhất. Builder chưa mở trình duyệt. Riêng mobile, lá ngoài cùng (tâm ±172 px, rộng 92 px) tràn mép màn 390 px khoảng 20 px; bố cục cũ cũng tràn.
+2. **Biến CSS trong `@keyframes`** (`var(--x)`, `var(--r)`): Chrome, Firefox và Safari hiện đại đều hỗ trợ. Cần kiểm hiệu ứng trồi lên không giật và đứng đúng vị trí cuối.
+3. **`the3.png` bị cắt 2:3 bằng `object-fit: cover`**: cần kiểm trực quan xem Văn Miếu còn dễ nhận ra không.
+4. **`sizes`** vẫn giữ đúng spec là `(max-width: 600px) 120px, 180px`. Lá hiển thị giờ rộng 140–200 px nên khá khớp; trên DPR 2 trình duyệt có thể chọn thumb 400w cho lá 200 px, vừa đủ nét. Spec §4 có ghi "Không đổi CSS, kích thước, animation", mâu thuẫn với §5 và yêu cầu sửa của QA. Builder theo QA/§5, Architect nên cập nhật spec.
+5. Hai chỗ sửa ngoài danh sách phạm vi (`scripts/verify-t02-registry.mjs`, `game.css`) đã nêu ở trên.
+
+### QA (QA_REPORT)
+PASS
+
+## Lô công việc
+- **Pha:** Pha 6 · Âm Thanh V2 & Bộ Thẻ Bài 120 Lá
+- **Task:** `T28` — Thẻ bài phần 2 · thay ảnh bài cũ bằng `DECK_CARDS`, gắn 7 Mảnh Ấn với lá mới (`Skill: web`, spec `docs/specs/T28.md`, brief `docs/briefs/t28-the-bai.md`)
+- **Kết luận:** Cả **3 lỗi chặn** và **2 mục nên sửa** từ vòng trước đã được khắc phục hoàn toàn và xác minh qua unit test, script hồi quy, kiểm thử trình duyệt headless (Chrome CDP) và đối chiếu ảnh chụp màn hình. QA bổ sung thêm `Hồi quy 4` trong `frontend/tests/T28-seal-cards.test.mjs` để khóa quy tắc CSS 2:3 & `overflow: hidden` cho quạt hero và `.harbor-found-seals img`; không sửa mã nguồn trong `frontend/src/`.
+
+---
+
+## 1. Kết quả từng lệnh kiểm thử
+
+| Lệnh | Kết quả | Chi tiết |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (`169/169`)** | 35 suites, `0` fail (`484 ms`) — gồm `baseline-regression.test.mjs` và `T28-seal-cards.test.mjs` (đã xanh Ca 15 và thêm `Hồi quy 4`) |
+| `npm --prefix frontend run build` | **PASS (`0` lỗi)** | Vite 5.4.21, 772 modules (`3.31 s`) |
+| `node scripts/verify-t02-registry.mjs` | **PASS (exit `0`)** | 12 ô neo V1 walkable ≥ 3 m, 7 lá bài khớp quy ước T28 (`the3.png` & `/assets/cards/full/`), 3 NPC công khai |
+| `node scripts/verify-t04-terrain.mjs` | **PASS (exit `0`)** | 12 ô neo V2 walkable ≥ 3 m, Đồi Trúc 3 tầng (`4.62 m`), gầm cầu `2.93 m`, tuyến thuyền & sương mù đạt |
+| `node scripts/cards/build-deck.mjs` | **PASS (exit `0`)** | 58 lá (40 thường, 16 phép, 2 đặc biệt), `git diff --stat frontend/src/game/content/deckCards.js` rỗng |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5199 9342` | **PASS (exit `0`)** | Đạt toàn bộ kịch bản `/game3d` trên Chrome headless (`--headless=new`): GLB, emotes, Sổ cá, Đèn Lồng, 4 chu kỳ thoát/vào `/game3d`, 5 vùng ngày/đêm/lễ hội `< 90` draw calls, Đảo Sương Mù, Hộ chiếu PNG `1080×1350`, mobile & `/minigame`; `0` lỗi WebGL/Audio hoặc exception |
+| Kiểm thử trình duyệt T28 trên Chrome headless CDP (`vite preview` `http://127.0.0.1:5197/`, `1280×800` DPR 1 & 2, `1280×720`, mobile `390×844` DPR 2, cộng kiểm mạng không cache trên `/game3d`) | **PASS** | Đạt toàn bộ bố cục, mạng ảnh `thumb`/`full`, modal, link AR và xuất PNG `1080×1350` |
+
+---
+
+## 2. Số đo & vị trí đo
+
+### 2.1 Dung lượng chunk trang chủ (`frontend/dist/assets/`)
+- **Trước T28** (theo `HANDOFF.md`): `index-DJ35l2Mo.js` = `84,037 B` (`81.75 kB`, gzip `26.42 kB`)
+- **Sau T28** (đo trực tiếp trên `frontend/dist/assets/index-DlgytUTG.js`): `84,889 B` (`82.57 kB`, gzip `26.89 kB`)
+- **Chênh lệch:** `+852 B` (`+1.01%` raw, `+1.78%` gzip) — đạt ngưỡng `≤ 20%`.
+- **Cô lập bộ bài 58 lá:** chuỗi `"Nhà tù Côn Đảo"`, `"do-0"`, `"DECK_CARDS"` đều xuất hiện **`0` lần** trong `index-DlgytUTG.js`; chỉ chứa dữ liệu nhẹ từ `sealCards.js` (`"phep-do-trongdong"`).
+
+### 2.2 Xác minh bố cục quạt hero trang chủ `/` (Lỗi 1 + mục nên sửa 1)
+Đo trên `vite preview` (`http://127.0.0.1:5197/`) qua Chrome CDP và đối chiếu ảnh chụp màn hình:
+
+- **Hiệu ứng `@keyframes riseFan` dùng `var(--x)` / `var(--r)` (`1280×800` DPR 1):**
+  - `t = 350 ms`: `.card-4` đang trồi (`top = 662.1 px`, `opacity = 0.996`), `.card-1`/`.card-7` còn đợi delay `0.78 s` (`opacity = 0`).
+  - `t = 950 ms`: `.card-4` gần về đích (`top = 500.7 px`, `opacity = 1`), `.card-1`/`.card-7` trồi đối xứng (`top = 738.4 px`, `left = 98.3 / 989.1 px`, `opacity = 0.885`).
+  - `t = 1500 ms` → `2400 ms`: `.card-4` ổn định ở `top = 500 px`, `.card-1`/`.card-7` ổn định ở `top = 579.3 px` (`opacity = 1`). Chuyển động mượt, không giật, đứng đúng vị trí cuối.
+- **Desktop `1280×800` (DPR 1):**
+  - `.wordmark`: `y = 248.2..308.8 px` · `.tagline-row`: `y = 322.8..347.8 px`.
+  - Trạng thái nghỉ (đối xứng hoàn toàn, `.card-4` cao nhất):
+    - `.card-4` (`do-5.webp`): `200×300 px` (`y = 500..800 px`) — thấp hơn `.tagline-row` `152.2 px`.
+    - `.card-3` (`the3.png`) & `.card-5` (`dacbiet-muaroinuoc.webp`): đều `top = 523.8 px`, `bottom = 807.1 px`, `w = 200.6`, `h = 283.3`.
+    - `.card-2` & `.card-6`: đều `top = 550.4 px`, `bottom = 812.5 px`.
+    - `.card-1` & `.card-7`: đều `top = 579.3 px`, `bottom = 816.9 px`.
+  - Khi kích hoạt / hover `.card-4`:
+    - `.card-placard.show`: `y = 367..444 px` (nội dung `Lá bài IV · Nghệ thuật Hát Bội · Di sản sân khấu cổ truyền dân tộc`).
+    - `.card-4 .card-inner` (click): `top = 461 px` — thấp hơn đáy `.card-placard` **`17.0 px`**.
+    - `.card-4 .card-inner` (hover sát mép trên để nghiêng tối đa): `top = 461.6 px` — vẫn thấp hơn đáy `.card-placard` **`17.6 px`**, không chạm `.tagline-row` hay `.wordmark`.
+  - Khi kích hoạt `.card-3` (`Lá bài III · Văn Miếu Quốc Tử Giám`) và `.card-1` (`Lá bài I · Trống đồng Đông Sơn`): placard hiện đúng tên cũ; `card3Inner.top = 485.4 px` (`41.4 px` dưới placard).
+  - Kiểm tra trực quan ảnh chụp:
+    - `.card-inner` có `overflow: hidden`, `border-radius: 6px`, `filter: drop-shadow(...)` — **không còn vệt `.card-sheen` tràn ngoài lá**.
+    - `the3.png` cắt `2:3` bằng `object-fit: cover`: Khuê Văn Các / mái đao, bậc tam cấp và dấu `SẮC` vẫn rõ ràng, dễ nhận ra và hài hòa chiều cao với `.card-5`.
+- **Mobile `390×844` (DPR 2):**
+  - `scrollWidth = 390 px` (`innerWidth = 390 px`) — **không phát sinh cuộn ngang**.
+  - `.wordmark`: `y = 274.9..331.1 px` · `.tagline-row`: `y = 345.1..365.1 px`.
+  - Trạng thái nghỉ: `.card-4` (`140×210 px`, `y = 634..844 px`) là lá cao nhất; `.card-3`/`.card-5` đối xứng (`top = 653.7 px`), `.card-2`/`.card-6` đối xứng (`top = 675.5 px`), `.card-1`/`.card-7` đối xứng (`top = 699 px`).
+  - Khi kích hoạt `.card-4`: `.card-placard.show` `y = 470..558 px`; `.card-4 .card-inner` `top = 597.7 px` — thấp hơn đáy `.card-placard` **`39.7 px`**, không đè chữ.
+  - Khi kích hoạt `.card-3`: `.card-3 .card-inner` `top = 617.9 px`, Văn Miếu dễ nhận ra.
+- **Mạng ảnh, SEO & truy cập trên `/`, `/explore`, `/ar`:**
+  - `/` (cả DPR 1, DPR 2 và mobile DPR 2): tải đúng **6 file `/assets/cards/thumb/*.webp`** + **`/assets/images/the3.png`**; **`0` request** tới `the{1,2,4,5,6,7}.png`; `document.title = "Vietverse | Văn hóa Việt thăng hoa"`; `<h1> = "Giới Thiệu Dự Án"`; `imgsMissingAlt = 0`; `0` console error / exception.
+  - `/explore`: `document.title = "Vietverse | Khám Phá"`, `imgsMissingAlt = 0`, `0` request tới `the[1-7].png`, `0` lỗi console.
+  - `/ar?card=phep-do-trongdong`: `document.title = "Vietverse | Trải Nghiệm AR"`, giữ nguyên query `?card=phep-do-trongdong`, `0` lỗi console/exception.
+
+### 2.3 Xác minh các modal `/game3d` (Lỗi 2, PNG chia sẻ & mục nên sửa 2)
+Đo trên `/game3d?debug&tp=lang` (đủ 7 Mảnh Ấn + 3 chương đã in + 3 Mảnh Bản Đồ), gồm kiểm tra mạng **tắt cache (`Network.setCacheDisabled(true)`)**:
+
+- **`HeritageSealBoard` (`AtlasDeckModal` tab *Mảnh Ấn*):**
+  - Cả 6 icon WebP (`40×48 px`) tải **`/assets/cards/thumb/*.webp`** (`naturalWidth: 400`, `naturalHeight: 600`), Mảnh Ấn 3 tải `/assets/images/the3.png`, đều `loading="lazy"` và hiển thị đầy đủ.
+  - Mạng không cache khi mở `AtlasDeckModal` (cả tab *Mảnh Ấn* và *Bộ Bài Bản Sắc*) và `TreasureMapModal`: **`0` request tới `/assets/cards/full/*`**, **`0` request tới `the{1,2,4,5,6,7}.png`**.
+- **`AtlasDeckModal` (tab *Bộ Bài Bản Sắc*):** 3 ảnh chương dùng `thumb` (`phep-do-trongdong.webp`, `the3.png`, `vang-3.webp`), `loading="lazy"`, có `alt` đầy đủ.
+- **`StampRitualModal` (cả 3 chương `hanoi`, `danang`, `saigon`):**
+  - Ảnh xem trước dùng `cardThumb` (`400×600` WebP / `the3.png`), `loading="lazy"`.
+  - Link AR đúng spec: `/ar?card=phep-do-trongdong` (Hà Nội), `/ar` (Đà Nẵng), `/ar?card=vang-3` (Sài Gòn).
+  - Tải thẻ PNG kỷ niệm (`downloadKeepsakeCard` vẽ từ `chapter.cardImage` bản `full`): thành công cả 3 file PNG chuẩn **`1080×1350`**:
+    - `vietverse-ban-sac-hanoi.png`: `868,602 B` (`1080×1350`)
+    - `vietverse-ban-sac-danang.png`: `566,394 B` (`1080×1350`)
+    - `vietverse-ban-sac-saigon.png`: `766,976 B` (`1080×1350`)
+    - `0` `SecurityError`, `0` lỗi console.
+- **`TreasureMapModal` (`.harbor-found-seals img`):**
+  - Cả 7 ảnh dùng `thumb` (`400×600` WebP + `the3.png`), `loading="lazy"`, `alt` mô tả đầy đủ, `aspect-ratio: 2 / 3`, `object-fit: cover` — kích thước hiển thị đồng đều **`73.4×110.1 px`** (tỉ lệ `0.667`).
+
+### 2.4 Hiệu năng `/game3d` ở 5 vùng (`scripts/playtest-harbor.mjs`, `1280×800`, Chrome headless mặc định)
+
+| Vùng (`?debug&tp=`) | Ngày (calls / peak / tris / avgFps) | Đêm (calls / peak / tris / avgFps) | Lễ hội đêm (calls / peak / tris / avgFps) | Ngưỡng `< 90` |
+|---|---:|---:|---:|---|
+| `lang` | `67 / 67 / 137,034 / 135` | `68 / 68 / 137,234 / 149` | `73 / 73 / 150,962 / 147` | Đạt |
+| `doi-truc` | `64 / 64 / 132,090 / 146` | `65 / 65 / 132,290 / 148` | `70 / 70 / 145,706 / 147` | Đạt |
+| `hai-dang` | `68 / 68 / 111,320 / 148` | `70 / 70 / 111,522 / 147` | `76 / 76 / 124,454 / 148` | Đạt |
+| `cho-noi` | `72 / 72 / 123,420 / 148` | `74 / 74 / 123,622 / 148` | `78 / 78 / 137,374 / 147` | Đạt |
+| `dao-suong-mu` | `55 / 55 / 75,478 / 148` | `56 / 56 / 75,678 / 148` | `61 / 61 / 88,710 / 148` | Đạt |
+
+---
+
+## 3. Ghi chú không chặn (để Reviewer/Architect lưu ý)
+1. **Phạm vi file đã sửa (đã ghi rõ trong `HANDOFF.md`):** `scripts/verify-t02-registry.mjs` (cập nhật 1 assertion theo quy ước đường dẫn ảnh T28) và `frontend/src/game/game.css` (thêm 2 dòng `aspect-ratio: 2 / 3; object-fit: cover` cho `.harbor-found-seals img`) nằm ngoài bảng phạm vi ban đầu của `TASKS.md`, được sửa để giải quyết trực tiếp lỗi chặn QA và góp ý Reviewer.
+2. **Màn hình laptop thấp (`1280×720`):** lá `.card-4` khi active (`top = 381 px`) vẫn thấp hơn `.card-placard` (`bottom = 364 px`) `17 px` và không đè lên `.tagline-row`; tuy nhiên bản thân `.card-placard` (dùng `bottom: 356px` sẵn có trước T28, không sửa trong T28) có chạm `.tagline-row` (`bottom = 307.8 px`) ở chiều cao 720 px — đây là hành vi có từ trước, không phải hồi quy của T28.
+3. **Đồng bộ văn bản spec:** `docs/specs/T28.md` §2.4 còn câu *"Không đổi CSS, kích thước, animation"* trong khi §5 cho phép chỉnh CSS khi tỉ lệ ảnh WebP khác PNG cũ; Architect có thể cập nhật cho khớp sau.

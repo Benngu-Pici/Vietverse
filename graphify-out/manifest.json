@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/GameRoute.jsx": {
-    "mtime": 1796258057.5532982,
-    "seen": 1796258113.3617237,
-    "ast_hash": "685b351003d0a555a91fa2818db8a447",
+    "mtime": 1796264763.9328742,
+    "seen": 1796264799.8916416,
+    "ast_hash": "8b84b925670517398cddb7a1b392e082",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/GlbTravelers.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/chapters.js": {
-    "mtime": 1796257648.273006,
-    "seen": 1796258113.3617349,
-    "ast_hash": "878cfb5f9d8914442429cce694befcd0",
+    "mtime": 1796264727.1451337,
+    "seen": 1796264799.891655,
+    "ast_hash": "b64bb3cbb16d92d130460192fda123e9",
     "semantic_hash": ""
   },
   "frontend/src/game/controls/input.jsx": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/game.css": {
-    "mtime": 1796259551.2524502,
-    "seen": 1796259573.8681493,
-    "ast_hash": "866fa8343e5bbe4fe1300cd80b1cd370",
+    "mtime": 1796266192.085571,
+    "seen": 1796266203.2314909,
+    "ast_hash": "34ade0a295f86cbdb589b137c7743fd7",
     "semantic_hash": ""
   },
   "frontend/src/game/progress/useHarborProgress.js": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/ui/AtlasDeckModal.jsx": {
-    "mtime": 1796123235.7027438,
-    "seen": 1796224027.237786,
-    "ast_hash": "855c7155928a4febf3bc308f2678590e",
+    "mtime": 1796264755.866393,
+    "seen": 1796264799.8916647,
+    "ast_hash": "1985ee0e7a6557a2d399105ca9eb9841",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/ChallengeModal.jsx": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/ui/StampRitualModal.jsx": {
-    "mtime": 1796124088.3841376,
-    "seen": 1796224027.2377915,
-    "ast_hash": "440fd23a1f76e74c29c5d7f22236bca8",
+    "mtime": 1796266118.373047,
+    "seen": 1796266203.2315004,
+    "ast_hash": "eef863e8ebfbca66916c59b572db1847",
     "semantic_hash": ""
   },
   "frontend/src/game/world/Harbor.jsx": {
@@ -378,15 +378,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/HomePage.css": {
-    "mtime": 1796056991.7347002,
-    "seen": 1796098914.1081984,
-    "ast_hash": "736ac6f992485f7746494574f2c746bb",
+    "mtime": 1796266181.1049337,
+    "seen": 1796266203.2315483,
+    "ast_hash": "ccbbcd538b91d48a3547f9ebe794ad0b",
     "semantic_hash": ""
   },
   "frontend/src/pages/HomePage.jsx": {
-    "mtime": 1796055534.0772207,
-    "seen": 1796098914.1081994,
-    "ast_hash": "e812235cdf3b6aa43ee71e58381c6df8",
+    "mtime": 1796264779.0181603,
+    "seen": 1796264799.8917205,
+    "ast_hash": "d8de0916266dec204d2032aeec8ebd64",
     "semantic_hash": ""
   },
   "frontend/src/pages/LibraryPage.css": {
@@ -894,14 +894,14 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/cardCatalog.js": {
-    "mtime": 1796221988.011848,
-    "seen": 1796224027.237778,
-    "ast_hash": "0fcee925cbcbb7517e3ef766f1156fd1",
+    "mtime": 1796264718.6249847,
+    "seen": 1796264799.8916538,
+    "ast_hash": "71aca68d3eb3bdb0555d65cdecb35b62",
     "semantic_hash": ""
   },
   "frontend/src/game/content/deckCards.js": {
-    "mtime": 1796255790.531174,
-    "seen": 1796256808.8581367,
+    "mtime": 1796265836.2023678,
+    "seen": 1796266203.2314825,
     "ast_hash": "7c5a2cc4a9c3cc3233267aa8f6897638",
     "semantic_hash": ""
   },
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/ui/TreasureMapModal.jsx": {
-    "mtime": 1796120116.5119724,
-    "seen": 1796224027.2377923,
-    "ast_hash": "800f586a5aecb063cc695318e0a7355f",
+    "mtime": 1796264762.8448482,
+    "seen": 1796264799.8916726,
+    "ast_hash": "bd3f13e38fab1edaf123531c0eca7fe5",
     "semantic_hash": ""
   },
   "frontend/src/game/world/Archipelago.jsx": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "scripts/verify-t02-registry.mjs": {
-    "mtime": 1796105922.7904112,
-    "seen": 1796224027.2378337,
-    "ast_hash": "2214a167bb88588f21270c928bff4d67",
+    "mtime": 1796266121.826655,
+    "seen": 1796266203.2315822,
+    "ast_hash": "f95d64ce04a8066a1ea64e7dca08eb79",
     "semantic_hash": ""
   },
   "scripts/verify-t04-terrain.mjs": {
@@ -1104,15 +1104,15 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796256802.0037107,
-    "seen": 1796256808.8582404,
-    "ast_hash": "d5fb50e61aef7b3d14233e95bbdc4eab",
+    "mtime": 1796260909.1540184,
+    "seen": 1796260916.3430882,
+    "ast_hash": "4a77cc5ed255471316035547e2aa7fb6",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796256781.3435898,
-    "seen": 1796256808.8582425,
-    "ast_hash": "a8408998cac813b002a05806eb2f59a2",
+    "mtime": 1796264265.8793912,
+    "seen": 1796264799.8917656,
+    "ast_hash": "8f40eaed507495c5276c873cc4c65703",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2760,9 +2760,33 @@
     "semantic_hash": ""
   },
   "frontend/tests/T33-team-chat-minimap-room.test.mjs": {
-    "mtime": 1796259237.471164,
-    "seen": 1796259573.8682287,
-    "ast_hash": "86b36ddda67ea9e2d1ca37818f63e712",
+    "mtime": 1796260637.2154605,
+    "seen": 1796260916.3430672,
+    "ast_hash": "641598894fadedc8c6616b1853f24d5d",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/sealCards.js": {
+    "mtime": 1796264709.7672453,
+    "seen": 1796264799.891659,
+    "ast_hash": "890a8bb80396bd6b450317c9f53e9243",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T28-seal-cards.test.mjs": {
+    "mtime": 1796265914.9449348,
+    "seen": 1796266203.231569,
+    "ast_hash": "ce14a1d8dddecc0cea11549a43a85ed6",
+    "semantic_hash": ""
+  },
+  "docs/briefs/t28-the-bai.md": {
+    "mtime": 1796264102.4705064,
+    "seen": 1796264799.8917687,
+    "ast_hash": "4fab2784c2d3a74816930ae233065a7f",
+    "semantic_hash": ""
+  },
+  "docs/specs/T28.md": {
+    "mtime": 1796264255.3515189,
+    "seen": 1796264799.891778,
+    "ast_hash": "c981d6c3d05857be81df39de5862e839",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

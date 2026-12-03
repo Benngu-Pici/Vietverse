@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { canAccessMistIsland, countHeritageSeals, HERITAGE_SEALS, mistProgressText } from '../content/chapters';
 import { Link } from 'react-router-dom';
+import { getArLink } from '../content/sealCards';
 import { REWARD_PER_CARD } from '../progress/useHarborProgress';
 
 // Generate a high-resolution 1080x1350 museum-editorial Vietverse Keepsake PNG for social sharing
@@ -136,13 +137,13 @@ export function HeritageSealBoard({ progress, onPlace }) {
         <span>{canAccessMistIsland(progress) ? 'Đảo Sương Mù đã mở lối cập bến.' : `Mở Đảo Sương Mù · ${mistProgressText(progress)}`}</span>
       </div>
       <ol className="vv-heritage-list">
-        {HERITAGE_SEALS.map(({ id, seal, name, image, source }) => {
+        {HERITAGE_SEALS.map(({ id, seal, name, image, thumb, source }) => {
           const collected = progress.heritageSeals[id];
           const installed = progress.placedSeals[id];
           return (
             <li key={id} data-seal={id} data-placed={Boolean(installed)}>
               {collected
-                ? <img src={image} alt="" loading="lazy" />
+                ? <img src={thumb || image} alt="" loading="lazy" decoding="async" />
                 : <span className="vv-heritage-placeholder" aria-hidden="true">{seal}</span>}
               <div>
                 <strong>{seal}. {name}</strong>
@@ -321,7 +322,7 @@ export default function StampRitualModal({
                 onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
                 style={{ transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
               >
-                <img src={chapter.cardImage} alt={chapter.cardTitle} />
+                <img src={chapter.cardThumb || chapter.cardImage} alt={chapter.cardTitle} loading="lazy" decoding="async" />
                 <div className="vv-card-verified">VIETVERSE · ĐÃ XÁC MINH</div>
               </div>
 
@@ -347,7 +348,7 @@ export default function StampRitualModal({
                     <Link to={chapter.exploreUrl} className="vv-btn-ghost">
                       Đọc sâu trên Explore →
                     </Link>
-                    <Link to="/ar" className="vv-btn-ghost">
+                    <Link to={getArLink(chapter.seal)} className="vv-btn-ghost">
                       Quét Thẻ AR →
                     </Link>
                   </div>
