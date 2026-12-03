@@ -929,3 +929,180 @@ PASS
 1. **Phạm vi file đã sửa (đã ghi rõ trong `HANDOFF.md`):** `scripts/verify-t02-registry.mjs` (cập nhật 1 assertion theo quy ước đường dẫn ảnh T28) và `frontend/src/game/game.css` (thêm 2 dòng `aspect-ratio: 2 / 3; object-fit: cover` cho `.harbor-found-seals img`) nằm ngoài bảng phạm vi ban đầu của `TASKS.md`, được sửa để giải quyết trực tiếp lỗi chặn QA và góp ý Reviewer.
 2. **Màn hình laptop thấp (`1280×720`):** lá `.card-4` khi active (`top = 381 px`) vẫn thấp hơn `.card-placard` (`bottom = 364 px`) `17 px` và không đè lên `.tagline-row`; tuy nhiên bản thân `.card-placard` (dùng `bottom: 356px` sẵn có trước T28, không sửa trong T28) có chạm `.tagline-row` (`bottom = 307.8 px`) ở chiều cao 720 px — đây là hành vi có từ trước, không phải hồi quy của T28.
 3. **Đồng bộ văn bản spec:** `docs/specs/T28.md` §2.4 còn câu *"Không đổi CSS, kích thước, animation"* trong khi §5 cho phép chỉnh CSS khi tỉ lệ ảnh WebP khác PNG cũ; Architect có thể cập nhật cho khớp sau.
+
+## 2026-12-03 11:45 (UTC+7) - T25..T26 - Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF — Builder · Pha 10 · Vòng sửa lỗi theo QA_REPORT.md / REVIEW.md (FAIL)
+
+- **Phạm vi lô:** `T25`, `T34`, `T26` (BATCH_PLAN). Vòng này chỉ sửa các lỗi QA và Reviewer đã nêu, không thêm tính năng.
+- **Test:** `node --test frontend/tests/` → **219/219 pass, 0 fail** (gồm 3 test hồi quy mới của QA: `T25 Ca 20b`, `T25 Ca 21b`, `T34 Hồi quy CSS`). Không sửa test.
+- **Build:** `npm --prefix frontend run build` → **PASS, 0 lỗi** (chỉ còn cảnh báo cũ chunk > 500 kB của three/firebase/Adventure).
+- **Chunk trang chủ** `index-*.js`: **82,60 kB** (gzip 26,89 kB), bằng vòng trước (82,60 kB), không tăng. `QuizGame-*.js` 5,32 kB, `MatchLobby-*.js` 9,89 kB, `GameRoute-*.js` 241,12 kB (+0,46 kB).
+- Skill: T25/T34 → `web`; T26 (chỉ dòng Voyage) → `game`.
+
+---
+
+## Lỗi chặn đã sửa
+
+### Lỗi 1 · CSS `.vv-quiz-options` / `.vv-quiz-opt` đụng `ChallengeModal` (T34)
+- **File:** `frontend/src/components/online/online.css`
+- Tất cả selector quiz option được gắn phạm vi `.vv-quiz `: `.vv-quiz .vv-quiz-options`, `.vv-quiz .vv-quiz-opt`, `… kbd`, `… :disabled`, `.is-picked`, `.is-correct`, `.is-wrong`.
+- **Kết quả:**
+  - `ChallengeModal` không còn bị ép 2 cột hay chữ trắng.
+  - Trong `QuizGame`, độ ưu tiên (0,2,0)/(0,3,0) cao hơn `game.css` (0,1,0)/(0,2,0), nên đáp án sai hiện đúng nền `#8E191B`, chữ `#FAF7F0`, dù `game.css` nạp sau.
+
+### Lỗi 2 · `useMatch` kéo người chơi quay lại sau khi rời trận / kẹt ở sảnh `stale` (T25)
+- **File:** `frontend/src/online/hooks/useMatch.js`
+- Thêm `dismissedRef` (một `Set` gồm các `matchId` người chơi đã chủ động rời hoặc đóng):
+  - `actions.leave()` và `actions.dismiss()` thêm `matchId` vào tập **trước** khi `setMatchId(null)`.
+  - `actions.open()` và `actions.join()` gỡ `matchId` khỏi tập khi người chơi chủ động vào lại.
+- Effect "tự nhận lại trận" giờ bỏ qua hai loại trận:
+  - trận nằm trong `dismissedRef`;
+  - trận có `derivePhase(l.match, store.now()) === 'stale'`.
+- Thêm `store` vào deps của effect này.
+
+### Lỗi 3 · Rules xóa `matches/$match` so sánh `null > number` (T25)
+- **File:** `database.rules.json` (nhánh `.write` của `online.matches.$match`)
+- Sửa cả 9 cụm (`host` và `seats/0..7`) từ:
+  `!(data.child('players/' + X + '/hb').val() > now - 15000)`
+  thành:
+  `(!data.child('players/' + X + '/hb').exists() || data.child('players/' + X + '/hb').val() <= now - 15000)`
+- Sửa luôn khoảng trắng `&&!newData.child('roster')` → `&& !newData.child('roster')`.
+- Repo không có script sinh rules (`scripts/` không chứa đoạn này), nên đã sửa thẳng vào JSON.
+
+## Mục "nên sửa" / gợi ý đã làm cùng đợt (ít rủi ro)
+- **`matchService.js` · `leave()`** khi không ở `lobby`: hủy thêm `cancelOnDisconnect` cho `seats/{me.seat}` (nếu là số nguyên) và cho `players/{uid}/left`, ngoài `players/{uid}` đã có.
+- **`QuizGame.jsx`:** tách thành 2 effect.
+  - Interval 200 ms chỉ phụ thuộc `[nowFn]`.
+  - Effect đồng bộ `now` chỉ chạy khi không có `nowFn`.
+- **`useMatch.js` · `open`/`join`:** sau `await`, nếu `svc`, `uid` hoặc `roomId` đã đổi thì không `setMatchId`/`setReward`. `latest.current` có thêm `roomId`.
+- **`Voyage.jsx:946`:** `if (mpLocked && h.path.length) h.path = [];`, không cấp phát mảng mỗi khung trong 5 s đếm ngược.
+
+## Chưa làm (gợi ý của Reviewer, không chặn)
+- `RaceMatchHud` mount đồng thời trong `MatchLobby` và `GameRoute` khi mở lại panel "Trò chơi" giữa lúc đua.
+- Lý do chưa làm: phải đổi luồng hiển thị giữa hai component. Nên để Architect quyết định cách hiện (ẩn hẳn hay hiện bản rút gọn).
+
+## Số đo dự kiến
+- Không thêm mesh, material hay draw call. Thay đổi ở Voyage chỉ bớt cấp phát.
+- Draw calls dự kiến giữ như QA đã đo: 5 vùng `&bots=7` từ 57 đến 74, `cho-noi&bots=7&mprace` là 83 (đều < 90).
+
+## Điểm QA / Reviewer cần soi
+1. Chạy lại trên Chrome `getComputedStyle`:
+   - `.vv-quiz-opt.is-wrong` của `ChallengeModal`: nền `var(--vv-danger-soft)`, chữ `--vv-ink`, danh sách 1 cột.
+   - `QuizGame`: nền `#8E191B`, chữ `#FAF7F0`, 2 cột.
+2. Rules mới chưa chạy trên Emulator. Cần xác nhận ca này xóa được:
+   - host là người cuối đã rời sảnh (`players/{host}` không còn, `host` giữ uid cũ);
+   - rồi người khác gọi `open()`.
+3. `dismissedRef` không bị xóa khi đổi `uid`/`roomId`. Không ảnh hưởng vì `matchId` mới là chuỗi ngẫu nhiên 20 ký tự, và người chơi vẫn vào lại được bằng `open`/`join`.
+
+### QA (QA_REPORT)
+PASS
+
+# Báo Cáo QA (VERIFY) — Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người (Vòng Xác Nhận Sau Sửa Lỗi)
+
+- **Lô kiểm thử:** Pha 10 (`T25`, `T34`, `T26`) theo `BATCH_PLAN.md` và `HANDOFF.md`
+- **Specs đối chiếu:** `docs/specs/T25.md`, `docs/specs/T34.md`, `docs/specs/T26.md`
+- **Kết luận:** **PASS** — Toàn bộ **219/219** unit/integration test (gồm các ca hồi quy mới mở rộng đánh giá nghiêm ngặt rules RTDB, `cancelOnDisconnect` ghế khi `leave()` trong countdown/playing và vào lại trận đã rời), build production (`0` lỗi), 3 script hồi quy, `scripts/playtest-harbor.mjs` và kiểm thử trình duyệt Chrome headless CDP đều đạt. Cả **3 lỗi chặn** và **4 mục nên sửa** từ vòng trước đã được sửa đúng và xác minh lại trực tiếp.
+
+---
+
+## 1. Kết Quả Từng Lệnh Kiểm Thử
+
+| Lệnh | Kết quả | Chi tiết |
+|---|---|---|
+| `node --test frontend/tests/` | **219/219 PASS (`0` fail)** | 45 suites (`809 ms`), gồm đầy đủ `T25`, `T34`, `T26`, `P10-online-regression` và các bổ sung hồi quy `Ca 19b`, `Ca 20b`, `Ca 21b`, `Hồi quy CSS T34 ↔ ChallengeModal` |
+| `npm --prefix frontend run build` | **PASS (`0` lỗi)** | Vite 5.4.21, `780` modules (`3.48 s`), chỉ còn cảnh báo cũ chunk `> 500 kB` của `three`/`firebase` |
+| `node scripts/verify-t02-registry.mjs` | **PASS (exit `0`)** | 12 ô neo V1 walkable `≥ 3 m`, 7 lá bài, 3 NPC công khai (4 tổng) |
+| `node scripts/verify-t04-terrain.mjs` | **PASS (exit `0`)** | 12 ô neo V2 walkable `≥ 3 m`, Đồi Trúc 3 tầng (`4.62 m`), gầm cầu `2.93 m`, tuyến thuyền & sương mù đạt |
+| `node scripts/cards/build-deck.mjs` | **PASS (exit `0`)** | 58 lá (40 thường, 16 phép, 2 đặc biệt), `git diff --stat frontend/src/game/content/deckCards.js` rỗng |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338` | **PASS (exit `0`)** | 4 chu kỳ thoát/vào `/game3d` không rò WebGL/Audio, 5 vùng ngày/đêm/lễ hội `< 90` draw calls, Dấu Mực Đêm, kho báu, câu cá/đua solo, Hộ chiếu PNG `1080×1350`, `0` lỗi console/exception |
+| Kiểm thử trình duyệt Pha 10 (Chrome headless CDP `1280×800` & mobile touch `390×844` trên `vite preview` cổng `5195`) | **PASS (exit `0`)** | 4 trang web, `/game3d?offline`, `getComputedStyle` cô lập CSS `ChallengeModal` ↔ `QuizGame`, 5 vùng `&bots=7`, `&mprace` khóa đếm ngược + tốc độ công bằng + Cổng 1 + đối chiếu draw call cùng tọa độ không `mprace`, hồi quy đua solo T12 có `fast-oar`, mobile touch `390×844`, `0` lỗi console/exception |
+
+---
+
+## 2. Xác Minh Các Lỗi Đã Sửa Từ Vòng Trước
+
+### 2.1 Lỗi 1 (Chặn · T34 + hồi quy `ChallengeModal`) — ĐÃ SỬA & XÁC MINH TRÊN CHROME
+- **Kiểm tra nguồn:** `frontend/src/components/online/online.css` dòng `1099–1150` đã gắn phạm vi `.vv-quiz` cho toàn bộ selector `.vv-quiz-options` / `.vv-quiz-opt` (`kbd`, `:disabled`, `.is-picked`, `.is-correct`, `.is-wrong`).
+- **Đo trực tiếp `getComputedStyle` trên bản build `/game3d?debug&tp=lang` (đã nạp đủ cả `online-CkmTJrnd.css` và `GameRoute-DplZBWh5.css`):**
+  - **`ChallengeModal` (`.vv-modal-body` ngoài `.vv-quiz`):**
+    - `.vv-quiz-options`: `display: grid`, `gridTemplateColumns: "520px"` (**1 cột**).
+    - `.vv-quiz-opt.is-wrong`: `backgroundColor: rgb(248, 234, 234)` (`var(--vv-danger-soft)`), `color: rgb(28, 21, 19)` (`var(--vv-ink)`), `borderColor: rgb(158, 27, 30)`, cao `48 px` (tương phản rõ ràng).
+    - `.vv-quiz-opt.is-right`: `backgroundColor: rgb(233, 242, 238)`, `color: rgb(28, 21, 19)`.
+  - **`QuizGame` (trong `.vv-quiz`, cả desktop `1280×800` lẫn mobile `390×844`):**
+    - `.vv-quiz .vv-quiz-options`: `gridTemplateColumns: "206px 206px"` (desktop) / `"179px 179px"` (mobile) (**2 cột đều nhau**).
+    - `.vv-quiz .vv-quiz-opt.is-wrong`: `backgroundColor: rgb(142, 25, 27)` (`#8E191B`), `color: rgb(250, 247, 240)` (`#FAF7F0`), cao `52 px` (`≥ 44 px`).
+    - `.vv-quiz .vv-quiz-opt.is-correct`: `backgroundColor: rgb(35, 92, 71)` (`#235C47`), `color: rgb(250, 247, 240)` (`#FAF7F0`), cao `52 px`.
+
+### 2.2 Lỗi 2 (Chặn · T25 `useMatch.js`) — ĐÃ SỬA & XÁC MINH
+- **Kiểm tra nguồn:** `frontend/src/online/hooks/useMatch.js` dòng `41–42`, `66–79`, `200–237` thêm `dismissedRef` (ghi trước khi `setMatchId(null)` ở `leave()`/`dismiss()`, gỡ khi chủ động `open()`/`join()`), bỏ qua trận trong `dismissedRef` và trận có `derivePhase(l.match, now) === 'stale'`, đồng thời kiểm lại `svc`/`uid`/`roomId` sau `await` của `open()`/`join()`.
+- **Xác minh test (`T25 Ca 21b`):**
+  - `actions.leave()` khi `store.update` trễ `15 ms` → `matchId` giữ `null`, không bị kéo quay lại sảnh.
+  - Gọi lại `actions.join(opened.matchId)` sau khi đã `leave()` → gỡ khỏi `dismissedRef` và vào lại trận thành công.
+  - `actions.dismiss()` sau khi sảnh quá `LOBBY_MAX_MS` (`stale`) → `matchId` về `null`, không lặp vô hạn.
+
+### 2.3 Lỗi 3 (Chặn · T25 `database.rules.json`) — ĐÃ SỬA & XÁC MINH BẰNG BỘ ĐÁNH GIÁ NGHIÊM NGẶT
+- **Kiểm tra nguồn:** `database.rules.json` dòng `499` đã thay toàn bộ 9 cụm (`host` và `seats/0..7`) bằng `(!data.child('players/' + ... + '/hb').exists() || data.child('players/' + ... + '/hb').val() <= now - 15000)` và thêm khoảng trắng ở `&& !newData.child('roster')`.
+- **Xác minh test (`T25 Ca 20b`, bộ đánh giá biểu thức RTDB ném lỗi khi so sánh thứ tự với `null`):**
+  1. **Ca host cuối đã rời sảnh** (`players/{host}` và `seats` đã xóa, `host` giữ uid cũ) → B gọi `open()`: `lobbies/$room/$type` `.write` = `true` và `matches/$match` xóa (`!newData.exists()`) = `true`, không gặp lỗi so sánh `null`.
+  2. **Trận còn người sống** (`hb = now - 1000`): xóa trận bị từ chối (`false`).
+  3. **Host và mọi ghế đều treo `≥ 15 s`**: xóa trận được phép (`true`).
+
+### 2.4 Các Mục "Nên Sửa" Đã Làm Cùng Đợt
+- `matchService.js:274–277` (`leave()` trong `countdown`/`playing`): đã xác minh bằng `T25 Ca 19b` (khi B rời giữa trận rồi `storeB.disconnect()` mà chưa kịp chạy `watchMatch`/`armLeftOnDisconnect`, ghế `seats/1` và `players/uidB/left` vẫn giữ nguyên).
+- `QuizGame.jsx:39–49`: tách effect interval `200 ms` (`[nowFn]`) và effect đồng bộ `now` (`[nowFn, now]`).
+- `Voyage.jsx:946`: `if (mpLocked && h.path.length) h.path = [];`, không cấp phát mảng rỗng mỗi khung khi đếm ngược.
+- Ghi chú không chặn từ HANDOFF: `RaceMatchHud` vẫn giữ hành vi hiện tại nếu người chơi mở lại panel "Trò chơi" giữa lúc đua, chờ Architect chốt bố cục nếu cần.
+
+---
+
+## 3. Số Đo & Vị Trí Đo
+
+### 3.1 Dung lượng chunk sau build (`frontend/dist/assets/`)
+- **Chunk trang chủ `index-BSKqcWXp.js`:** `82.60 kB` (`84,919 B`, gzip `26.89 kB`), giữ nguyên mức `82.60 kB` của vòng trước và không tăng quá ngưỡng `≤ 20%` so với mốc trước Pha 10 (`84,889 B`, chênh `+0.035%`).
+- **Cô lập bộ bài (T34 Ca 14):** `index-BSKqcWXp.js` không chứa `"/assets/cards/thumb/`.
+- **Chunk tách riêng:** `QuizGame-Nw13Tcna.js` (`5.32 kB`), `quiz-BGJdwnYN.js` (`3.43 kB`), `MatchLobby-jFgjx3uf.js` (`9.89 kB`), `online-CkmTJrnd.css` (`20.90 kB`), `GameRoute-d04HjV0D.js` (`241.12 kB`), `GameRoute-DplZBWh5.css` (`41.45 kB`).
+
+### 3.2 Hiệu năng 5 vùng `/game3d` (`1280×800`, Chrome headless CDP, DPR 1)
+
+**A. Hồi quy solo (`scripts/playtest-harbor.mjs`, ngày / đêm / lễ hội đêm):**
+
+| Vùng (`?debug&tp=`) | Tọa độ đo `(x, y, z)` | Ngày (peak calls / tris / avgFps) | Đêm (peak calls / tris / avgFps) | Lễ hội đêm (peak calls / tris / avgFps) | Ngưỡng `< 90` |
+|---|---|---:|---:|---:|---|
+| `lang` | `(0.0, 0.74, 3.5)` | `67 / 137,034 / 164` | `68 / 137,234 / 180` | `73 / 150,962 / 180` | Đạt |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | `64 / 132,090 / 177` | `65 / 132,290 / 180` | `70 / 145,706 / 180` | Đạt |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | `68 / 111,320 / 179` | `70 / 111,522 / 180` | `76 / 124,674 / 180` | Đạt |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | `72 / 123,420 / 180` | `74 / 123,622 / 180` | `78 / 137,110 / 180` | Đạt |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | `55 / 75,478 / 180` | `56 / 75,678 / 180` | `61 / 88,446 / 180` | Đạt |
+
+**B. 5 vùng với `&bots=7` và đối chiếu T26 `&mprace` (`1280×800`, ban ngày):**
+
+| Cấu hình & vị trí đo | Tọa độ đo `(x, y, z)` | Calls / Peak calls | Tam giác | FPS / avgFps | Ngưỡng `< 90` |
+|---|---|---:|---:|---:|---|
+| `?debug&tp=lang&bots=7` | `(0.00, 0.74, 3.50)` | `69 / 69` | `139,022` | `180 / 180` | Đạt |
+| `?debug&tp=doi-truc&bots=7` | `(0.00, 1.20, -26.50)` | `66 / 66` | `134,078` | `180 / 180` | Đạt |
+| `?debug&tp=hai-dang&bots=7` | `(35.50, 0.78, 2.00)` | `70 / 70` | `113,308` | `180 / 180` | Đạt |
+| `?debug&tp=cho-noi&bots=7` | `(-1.50, 0.68, 30.50)` | `74 / 74` | `125,408` | `180 / 180` | Đạt |
+| `?debug&tp=dao-suong-mu&bots=7` | `(-40.50, 1.51, 4.00)` | `57 / 57` | `77,466` | `180 / 180` | Đạt |
+| `?debug&tp=cho-noi&bots=7&mprace` (ô xuất phát 0) | `(3.72, 0.33, 20.69)` | `83 / 84` | `126,168` | `180 / 181` | Đạt |
+| `?debug&tp=cho-noi&bots=7` (chèo tới cùng ô 0, **không** `mprace`) | `(4.00, 0.38, 20.71)` | `82 / 83` | `126,152` | `180 / 180` | Đạt (không tăng do `mprace`) |
+
+### 3.3 Hành vi trình duyệt & hồi quy đã xác minh
+- **4 trang web (`/`, `/explore`, `/ar`, `/profile`):** tải sạch, `0` lỗi console/exception, `0` ảnh thiếu `alt`, đúng `document.title` (`Vietverse | Văn hóa Việt thăng hoa`, `Vietverse | Khám Phá`, `Vietverse | Trải Nghiệm AR`, `Vietverse | Hồ Sơ Cá Nhân`).
+- **`/game3d?offline` (T25 Ca 22):** ẩn `.harbor-match-btn`, tiêu đề `"Làng Bến"`, `0` lỗi console.
+- **`/game3d?debug&tp=cho-noi&bots=7&mprace` (T26 Ca 16):** đặt lên thuyền tại `gridSlot(0)` `(3.72, 20.69)`, ẩn `.harbor-race-panel` solo, hiện `.vv-race-hud` (`"5"`, `"Cổng 0/10 · Còn 45 s"`); giữ `W` 1 s trong đếm ngược dịch chuyển **`0 m`**; sau đếm ngược (khi đã sở hữu `fast-oar`) tốc độ trung bình **`2.51 m/s`** (`≤ 2.8 m/s`, bỏ Mái Chèo Nhanh); qua Cổng 1 `(13, 32)` HUD cập nhật `"Cổng 1/10 · Còn 40 s"` và ghi `console.info('[mprace]', ...)`.
+- **Đua solo T12 (T26 Ca 17) tại `/game3d?debug&tp=cho-noi&bots=7`:** lên thuyền tại `(8.25, 33.25)` và vượt Cổng 0 mở HUD solo `"Đua Thuyền Hoa Đăng · Cổng 0/10 · Còn lại 44 giây · Dừng đua"`; có `fast-oar` đạt tốc độ trung bình **`3.40 m/s`** (`> 2.8 m/s`).
+- **Mobile touch `390×844` (DPR 2):** `scrollWidth = 390 = innerWidth` (không tràn ngang); `.vv-race-hud` (`y: 72..108`) không đè `.harbor-minimap` (`y: 324..484`) hay `.harbor-stick` (`y: 732..826`); nút đáp án `.vv-quiz .vv-quiz-opt` cao `52 px` (`≥ 44 px`), đúng lưới 2 cột và màu `#8E191B` / `#FAF7F0`.
+
+---
+
+## 4. Thay Đổi File Test Của QA
+- Cập nhật `frontend/tests/T25-match-framework.test.mjs` (không sửa bất kỳ file nào trong `frontend/src/`):
+  - Mở rộng `Ca 19b` xác minh `leave()` trong countdown/playing hủy `cancelOnDisconnect` trên `seats/{seat}` và `players/{uid}/left`.
+  - Mở rộng `Ca 20b` thêm bộ đánh giá biểu thức rules Firebase RTDB nghiêm ngặt cho kịch bản host cuối rời sảnh rồi người khác gọi `open()`.
+  - Mở rộng `Ca 21b` xác minh `actions.join()` sau `actions.leave()` gỡ `dismissedRef` và vào lại trận bình thường.
+- Preview server (`127.0.0.1:5195`) và phiên Chrome CDP (`127.0.0.1:9338`) đã được tắt sạch trước khi kết thúc.

@@ -13,6 +13,7 @@ import Puzzles from './Puzzles';
 import BoatRace from './BoatRace';
 import CoopSites from './CoopSites';
 import { coopAvailable, coopSiteNear } from '../../online/logic/coop.js';
+import { advanceRace, createRaceTrack, effectiveBoatSpeed, raceInputLocked, raceScore, slotHandicapMs } from '../../online/logic/raceMatch.js';
 import { activatePuzzle, advancePuzzles, createPuzzleActivity, expeditionSurface as surface, findPuzzleAction, lighthouseWalkOverride } from './puzzleActivity';
 import { treasureIsUnlocked, treasureIsVisible } from '../content/treasures';
 import { FISHING_DURATION, fishingCatch, fishingNeedle } from '../content/fishing';
@@ -164,11 +165,25 @@ export default function Voyage({
   remote = null,
   // T24: ref { teamActive, teamInRoom, litMask, chestOpen, onActivate(challengeId, siteId) } do GameRoute cập nhật.
   coopRef = null,
+  // T26: { stage, startAt, endAt, nowFn, slot:{x,z,facing,row}, onProgress } khi đang trong trận đua nhiều người, ngược lại null.
+  mpRace = null,
 }) {
   const look = usePlayerLook();
   const shrineReady = mistUnlocked && !progress.heritageSeals[MIST_SHRINE_SEAL];
   const equipment = shop?.equipped;
-  const boatSpeed = shop?.owned['fast-oar'] ? SHOP_ITEM_BY_ID['fast-oar'].speed : 2.8;
+  // T26: trong trận đua nhiều người bỏ Mái Chèo Nhanh (tốc độ công bằng); ngoài trận giữ hành vi cũ.
+  const boatSpeed = effectiveBoatSpeed({
+    ownsFastOar: Boolean(shop?.owned['fast-oar']),
+    fastOarSpeed: SHOP_ITEM_BY_ID['fast-oar'].speed,
+    inMatch: Boolean(mpRace?.stage),
+  });
+  const mpRaceRef = useRef(mpRace);
+  mpRaceRef.current = mpRace;
+  // Trạng thái đua nhiều người: track tạo một lần mỗi trận (không cấp phát mỗi khung hình).
+  const mpStateRef = useRef({ key: null, track: null, handicap: 0, placed: false, sent: false, closed: false });
+  const mpGateRef = useRef({ nextGate: 1 });
+  // Đèn cổng của BoatRace: trỏ vào đua solo hoặc đua nhiều người (BoatRace không cần sửa).
+  const gateLightRef = useRef(null);
   const radarRange = shop?.owned['wide-dragon-radar'] ? SHOP_ITEM_BY_ID['wide-dragon-radar'].range : 12;
   const heroGroup = useRef();
   const dragonGroup = useRef();
@@ -603,6 +618,68 @@ export default function Voyage({
       playSound('chime');
       onRaceChange?.({ stage: 'racing', passed: 0, remaining: RACE_SECONDS });
     };
+    // T26 · đua thuyền nhiều người: stage suy từ đồng hồ máy chủ (nowFn) để khóa/mở đúng mốc, không chờ React.
+    const mp = mpRaceRef.current;
+    const mpst = mpStateRef.current;
+    let mpStage = null;
+    let mpElapsed = 0;
+    if (mp && mp.stage && typeof mp.nowFn === 'function' && mp.slot) {
+      const mpNow = mp.nowFn();
+      mpElapsed = mpNow - mp.startAt;
+      mpStage = mpNow < mp.startAt ? 'countdown' : mpNow < mp.endAt ? 'playing' : 'finishing';
+      if (mpst.key !== mp.startAt) {
+        mpst.key = mp.startAt;
+        mpst.track = createRaceTrack();
+        mpst.handicap = slotHandicapMs(mp.slot.row);
+        mpst.placed = false;
+        mpst.sent = false;
+        mpst.closed = false;
+      }
+      if (mpStage === 'countdown' && !mpst.placed) {
+        // Một lần khi vào đếm ngược: hủy đua solo, thu phao câu, đặt người chơi lên thuyền tại ô xuất phát.
+        mpst.placed = true;
+        if (race) {
+          raceRef.current = race = null;
+          onRaceChange?.({ stage: 'cancelled' });
+        }
+        raceReadyRef.current = false;
+        if (cast) {
+          fishingRef.current = cast = null;
+          onFishingChange?.(null);
+        }
+        digRef.current = dig = null;
+        if (es.active) {
+          es.active = null;
+          es.time = 0;
+          onEmoteEnd?.();
+        }
+        const slot = mp.slot;
+        craft.aboard = true;
+        h.path = [];
+        h.jumpQueued = false;
+        h.useQueued = false;
+        h.fieldQueued = null;
+        ps.vx = 0;
+        ps.vz = 0;
+        ps.vy = 0;
+        ps.jumpY = 0;
+        ps.grounded = true;
+        ps.facing = slot.facing;
+        p.x = slot.x;
+        p.z = slot.z;
+        boat.set(slot.x, 0, slot.z);
+        heroGroup.current.rotation.y = ps.facing;
+        dai.pos.set(slot.x + 1.5, Math.max(2.3, dai.pos.y), slot.z - 1.2);
+        dai.vel.set(0, 0, 0);
+        focus.set(slot.x, focus.y, slot.z);
+        targetFocus.copy(focus);
+        frameCamera();
+        triggerRipple(slot.x, slot.z, t);
+      }
+    }
+    const mpPresent = Boolean(mp && mp.stage);
+    const mpLocked = raceInputLocked(mpStage);
+    const mpPlaying = mpStage === 'playing' && mpst.track !== null;
     const fishingWasActive = Boolean(cast);
     if (cast) {
       const elapsed = ((pressTime === null ? nowMs : pressTime * 1000) - cast.startedAt) / 1000;
@@ -681,7 +758,7 @@ export default function Voyage({
         fieldTarget = puzzleTarget;
       }
     }
-    if ((!fieldTarget || fieldTarget.disabled) && !dig && !race && !fishingWasActive && !modalOpenRef.current
+    if ((!fieldTarget || fieldTarget.disabled) && !dig && !race && !mpPlaying && !mpLocked && !fishingWasActive && !modalOpenRef.current
         && (craft.aboard || ps.grounded)) {
       const water = findFishingWater(p, ps.facing, craft.aboard);
       if (water) fieldTarget = { kind: 'fish', site: { id: 'fishing', ...water }, label: 'Thả phao câu cá' };
@@ -735,7 +812,7 @@ export default function Voyage({
     }
     const canBoard = !craft.aboard && ps.grounded && !isOnBridge(p.x, p.z) &&
       p.y < 1.35 && Math.hypot(p.x - boat.x, p.z - boat.z) <= 3.2;
-    const raceReady = !race && !cast && craft.aboard && !modalOpenRef.current
+    const raceReady = !race && !mpPresent && !cast && craft.aboard && !modalOpenRef.current
       && Math.hypot(p.x - RACE_START.x, p.z - RACE_START.z) < 3.1;
     if (raceReady !== raceReadyRef.current) {
       raceReadyRef.current = raceReady;
@@ -789,7 +866,7 @@ export default function Voyage({
 
     if (h.useQueued) {
       h.useQueued = false;
-      if (!modalOpenRef.current && !dig && !cast) {
+      if (!modalOpenRef.current && !dig && !cast && !mpLocked) {
         if (raceReady) {
           startRace();
         } else if (canBoard || landing) {
@@ -865,7 +942,8 @@ export default function Voyage({
     }
 
     // 2. Player Input & Smooth Inertia Physics
-    const movementBlocked = modalOpenRef.current || dig || cast;
+    const movementBlocked = modalOpenRef.current || dig || cast || mpLocked;
+    if (mpLocked && h.path.length) h.path = [];
     const held = (a, b) => (movementBlocked ? 0 : Number(keys.has(a) || keys.has(b)));
     let sx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (movementBlocked ? 0 : h.stick.x);
     let sy = held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp') + (movementBlocked ? 0 : h.stick.y);
@@ -875,7 +953,9 @@ export default function Voyage({
       sy /= rawMag;
     }
     const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const boosted = race && raceBoostAt(RACE_GATES[race.nextGate - 1], p.x, p.z);
+    const boosted = race
+      ? raceBoostAt(RACE_GATES[race.nextGate - 1], p.x, p.z)
+      : mpPlaying && craft.aboard && raceBoostAt(RACE_GATES[mpst.track.next - 1], p.x, p.z);
     const maxSpeed = craft.aboard ? boatSpeed * (boosted ? RACE_BOOST : 1) : isWading(p.x, p.z) ? 2.15 : sprinting ? 5.15 : 3.75;
 
     let wantDx = COS * sx + SIN * sy;
@@ -923,7 +1003,7 @@ export default function Voyage({
 
     // Smooth acceleration & deceleration
     const accel = movingIntent ? 13 : 11;
-    const movementDt = race ? Math.min(elapsed, 0.25) : dt;
+    const movementDt = race || mpPlaying ? Math.min(elapsed, 0.25) : dt;
     const vAlpha = 1 - Math.exp(-movementDt * accel);
     ps.vx = T.MathUtils.lerp(ps.vx, wantDx * wantSpeed, vAlpha);
     ps.vz = T.MathUtils.lerp(ps.vz, wantDz * wantSpeed, vAlpha);
@@ -959,7 +1039,15 @@ export default function Voyage({
     craft.rowing = craft.aboard && speed > 0.1;
     if (craft.aboard) {
       boat.set(p.x, waveHeight(p.x, p.z, t), p.z);
-      if (!race && !raceCancelled && !cast && !modalOpenRef.current && crossesRaceGate(RACE_START, oldX, oldZ, p.x, p.z)) startRace();
+      if (!race && !mpPresent && !raceCancelled && !cast && !modalOpenRef.current && crossesRaceGate(RACE_START, oldX, oldZ, p.x, p.z)) startRace();
+      // T26: chỉ cổng kế tiếp được tính; số cổng chỉ tăng; khai điểm khi qua cổng.
+      if (mpPlaying && !mpst.closed && advanceRace(mpst.track, oldX, oldZ, p.x, p.z, mpElapsed, mpst.handicap)) {
+        const gate = RACE_GATES[mpst.track.next - 1];
+        playSound('chime');
+        triggerRipple(gate.x, gate.z, t);
+        mpst.sent = true;
+        mp.onProgress?.(raceScore(mpst.track));
+      }
       if (race) {
         const seconds = (nowMs - race.startedAt) / 1000;
         const remaining = Math.max(0, Math.ceil(RACE_SECONDS - seconds));
@@ -994,6 +1082,18 @@ export default function Voyage({
           playSound('splash');
         }
       }
+    }
+
+    // T26: hết giờ (finishing) hoặc trận rời khỏi trạng thái đua → dừng theo dõi, gửi điểm cuối nếu chưa gửi lần nào.
+    if (mpst.track && !mpst.closed && mpst.placed && (mpStage === 'finishing' || !mpPresent)) {
+      mpst.closed = true;
+      if (!mpst.sent && mp) mp.onProgress?.(raceScore(mpst.track));
+    }
+    if (mpPlaying && !mpst.closed) {
+      mpGateRef.current.nextGate = mpst.track.next;
+      gateLightRef.current = mpGateRef.current;
+    } else {
+      gateLightRef.current = raceRef.current;
     }
 
     // Vertical Jump Gravity & Squash-Stretch Cushion
@@ -1588,7 +1688,7 @@ export default function Voyage({
       <MemoryInk night={mood === 'night'} moodRef={moodRef} lanternPosRef={lanternPosRef} onReveal={onReveal} />
       <Treasures progress={progress} night={mood === 'night'} lanternPosRef={lanternPosRef} digRef={digRef} mistUnlocked={mistUnlocked} />
       <Puzzles progress={progress} activityRef={puzzleActivity} night={mood === 'night'} stairsRef={stairsRef} />
-      <BoatRace raceRef={raceRef} />
+      <BoatRace raceRef={gateLightRef} />
       {/* T32 · người chơi khác (≤ 3 draw call, chỉ khi có phòng hoặc ?debug&bots) */}
       {remote && <RemotePlayers {...remote} />}
       <CoopSites coopRef={coopRef} />

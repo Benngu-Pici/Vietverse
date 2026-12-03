@@ -196,19 +196,19 @@
 
 ## Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người
 
-- [ ] T25 — Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao
+- [x] T25 — Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao
   - **Skill:** web
   - **Spec:** `docs/specs/T25.md`
   - **Phạm vi:** tạo `online/logic/matchMachine.js`, `online/transport/matchService.js`, `online/hooks/useMatch.js`, `frontend/src/components/online/MatchLobby.jsx`; sửa `online/config.js` (paths), `online/transport/index.js`, `game/GameRoute.jsx`, `components/online/online.css`, `database.rules.json` (nhánh `online/matches`, `online/lobbies`, `online/leaderboards`, `online/rewardClaims` loại `match`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T25-*.test.mjs` xanh (lobby → countdown → playing → result theo thời gian, hủy khi < 2 người, người đến muộn không vào được trận đang chạy, chủ trận rời giữa chừng → người kế tiếp chốt kết quả, xếp hạng chỉ tăng).
 
-- [ ] T34 — Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)
+- [x] T34 — Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)
   - **Skill:** web
   - **Spec:** `docs/specs/T34.md`
   - **Phạm vi:** tạo `online/logic/quiz.js`, `frontend/src/components/online/QuizGame.jsx`; sửa `components/online/MatchLobby.jsx` (đăng ký loại `quiz`), `online/transport/matchService.js` (gửi đáp án), `database.rules.json` (nhánh `online/matches/$id/answers`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T34-*.test.mjs` xanh (cùng seed → cùng bộ câu trên mọi client, 4 đáp án không trùng, chấm điểm theo tốc độ, trả lời sau hạn = 0 điểm, chỉ tính lần trả lời đầu); ảnh lá bài tải lazy dạng `thumb`, dữ liệu bộ bài không vào chunk trang chủ.
 
-- [ ] T26 — Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)
+- [x] T26 — Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)
   - **Skill:** game
   - **Spec:** `docs/specs/T26.md`
   - **Phạm vi:** tạo `online/logic/raceMatch.js`, `frontend/src/components/online/RaceMatchHud.jsx`; sửa `game/world/Voyage.jsx` (prop `mpRace`, tốc độ công bằng), `game/world/BoatRace.jsx` (chỉ nếu cần), `game/GameRoute.jsx` (dựng `mpRace`, `?debug&mprace`), `online/logic/matchMachine.js` (bật `race`), `components/online/MatchLobby.jsx` (loại `race`), `database.rules.json` (`.validate` của `online/matches/$match/scores` cho loại race — không tạo nhánh mới).

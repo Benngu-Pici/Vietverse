@@ -83,4 +83,8 @@ export const paths = {
   coopActs: (roomId, challengeId, uid) => withChild(`${ONLINE_ROOT}/coop/${roomId}/${challengeId}/acts`, uid),
   coopResult: (roomId, challengeId) => `${ONLINE_ROOT}/coop/${roomId}/${challengeId}/result`,
   rewardClaims: (uid, claimId) => withChild(`${ONLINE_ROOT}/rewardClaims/${uid}`, claimId),
+  // T25 · khung minigame
+  lobby: (roomId, type) => withChild(`${ONLINE_ROOT}/lobbies/${roomId}`, type),
+  match: (matchId, sub) => withChild(`${ONLINE_ROOT}/matches/${matchId}`, sub),
+  leaderboard: (type, uid) => withChild(`${ONLINE_ROOT}/leaderboards/${type}`, uid),
 };

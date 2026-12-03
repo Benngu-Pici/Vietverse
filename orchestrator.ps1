@@ -179,8 +179,20 @@ function Run-Step([string]$name, [string]$cmd, [string]$log) {
     if ($res -eq 'OK') { return 'OK' }
     if ($res -eq 'STOPPED') { return 'STOPPED' }
     if ($res -eq 'QUOTA') {
-      Notify "  $name het quota, cho 5 gio roi thu lai"
-      if (-not (Smart-Sleep 18000)) { return 'STOPPED' }
+      # Doc "Resets in 1h2m3s" / "try again in 5m" trong log; khong co thi cho 5 gio
+      $wait = 18000
+      $tail = (Get-Content $log -Tail 40 -ErrorAction SilentlyContinue) -join "`n"
+      $m = [regex]::Match($tail, '(?i)(?:resets in|try again in)\s*((?:\d+\s*[hms]\s*)+)')
+      if ($m.Success) {
+        $secs = 0
+        foreach ($part in [regex]::Matches($m.Groups[1].Value, '(\d+)\s*([hms])')) {
+          $n = [int]$part.Groups[1].Value
+          switch ($part.Groups[2].Value.ToLower()) { 'h' { $secs += $n * 3600 } 'm' { $secs += $n * 60 } 's' { $secs += $n } }
+        }
+        if ($secs -gt 0) { $wait = $secs + 120 }
+      }
+      Notify ("  $name het quota, cho {0} phut roi thu lai" -f [Math]::Ceiling($wait / 60))
+      if (-not (Smart-Sleep $wait)) { return 'STOPPED' }
     } else {
       Notify "  $name loi ($res), cho 15 phut roi thu lai. Log: $log"
       if (-not (Smart-Sleep 900)) { return 'STOPPED' }

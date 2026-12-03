@@ -8,6 +8,7 @@ import { createChatService } from './chatService.js';
 import { createRoomService } from './roomService.js';
 import { createTeamService } from './teamService.js';
 import { createCoopService } from './coopService.js';
+import { createMatchService } from './matchService.js';
 
 /**
  * @param {{ store: OnlineStore, config?: Partial<OnlineConfig> }} deps
@@ -27,6 +28,8 @@ export function createOnline({ store, config } = {}) {
     rooms: createRoomService(store, cfg, { presence }),
     teams: createTeamService(store, cfg),
     coop: createCoopService(store, cfg),
+    // T25 · khung minigame (plugin quiz truyền từ UI qua runHostDuties, không import bộ bài ở đây)
+    matches: createMatchService(store, cfg),
   };
 }
 

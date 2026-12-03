@@ -11,7 +11,7 @@ import {
 import { MAP_FRAGMENTS, TREASURES, TREASURE_BY_ID } from './content/treasures';
 import { FISH, countFishingHauls } from './content/fishing';
 import { RACE_GATES, RACE_REWARD, RACE_SECONDS } from './content/boatRace';
-import { getCardById } from './content/cardCatalog';
+import { DECK_CARDS, getCardById } from './content/cardCatalog';
 import { getDefaultNpcs, subscribeHarborNpcs } from './content/npcRegistry';
 import { useHarborProgress } from './progress/useHarborProgress';
 import ChallengeModal from './ui/ChallengeModal';
@@ -43,11 +43,18 @@ import {
   evaluateCoop,
 } from '../online/logic/coop';
 import RemoteLabels, { createLabelSlots } from './ui/RemoteLabels';
+// T25/T26: khung minigame (hook + logic thuần nhỏ) và HUD đua nhiều người (DOM nhỏ). Firebase vẫn chỉ nạp động.
+import { useMatch } from '../online/hooks/useMatch';
+import { gridSlot, parseMpRaceQuery } from '../online/logic/raceMatch';
+import RaceMatchHud from '../components/online/RaceMatchHud.jsx';
 import './game.css';
 
 const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
 const ChatPanel = React.lazy(() => import('../components/online/ChatPanel.jsx'));
 const TeamPanel = React.lazy(() => import('../components/online/TeamPanel.jsx'));
+const MatchLobby = React.lazy(() => import('../components/online/MatchLobby.jsx'));
+const DEBUG_RACE_ME = 'debug-me';
+const debugNow = () => Date.now();
 
 const TEAM_DOTS_MS = 250;
 const COOP_CLAIM_TTL_MS = 600000; // rules: result/at > now - 600000
@@ -318,6 +325,8 @@ export default function GameRoute() {
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [incomingCount, setIncomingCount] = useState(0);
   const [teamOpen, setTeamOpen] = useState(false);
+  // T25 · panel Trò chơi (minigame nhiều người)
+  const [matchOpen, setMatchOpen] = useState(false);
 
   // V2 Debug Telemetry & Fast Teleport (?debug & ?debug&tp=<region>)
   const location = useLocation();
@@ -469,6 +478,7 @@ export default function GameRoute() {
     if (!onlineReady) {
       setFriendsOpen(false);
       setTeamOpen(false);
+      setMatchOpen(false);
       return undefined;
     }
     return online.friends.watch((s) => setIncomingCount(Object.keys(s.incoming).length));
@@ -528,6 +538,113 @@ export default function GameRoute() {
   coopRef.current.teamActive = Boolean(teamId && room.roomId);
   coopRef.current.onActivate = coop.activate;
 
+  // T25 · khung minigame: hook ở GameRoute để trận chạy tiếp khi đóng panel.
+  // Plugin quiz (cần DECK_CARDS) chỉ nạp động khi đang có trận quiz.
+  const [quizPlugin, setQuizPlugin] = useState(null);
+  const matchPlugins = useMemo(() => (quizPlugin ? { quiz: quizPlugin } : null), [quizPlugin]);
+  const matchMe = useMemo(() => ({ uid: userInfo.uid, name: userInfo.name }), [userInfo.uid, userInfo.name]);
+  const matchState = useMatch(onlineReady ? online : null, {
+    roomId: room.roomId,
+    me: matchMe,
+    plugins: matchPlugins,
+    grantOnlineReward,
+  });
+  const { match: curMatch, matchId: curMatchId, phase: matchPhase, actions: matchActions, nowFn: matchNowFn } = matchState;
+  const curMatchType = curMatch?.type || null;
+  useEffect(() => {
+    if (quizPlugin || curMatchType !== 'quiz') return undefined;
+    let active = true;
+    import('../online/logic/quiz.js')
+      .then((mod) => { if (active) setQuizPlugin(mod.createQuizPlugin(DECK_CARDS)); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [quizPlugin, curMatchType]);
+
+  // T26 · đua thuyền nhiều người: dựng mpRace cho Voyage khi mình trong roster trận race đang chạy.
+  const myUid = userInfo.uid;
+  const raceSlotIndex = useMemo(() => {
+    if (!curMatch || curMatch.type !== 'race' || !curMatch.roster?.[myUid]) return -1;
+    const players = curMatch.players || {};
+    const order = Object.keys(curMatch.roster).sort((a, b) => (
+      (Number(players[a]?.j) || 0) - (Number(players[b]?.j) || 0) || (a < b ? -1 : a > b ? 1 : 0)
+    ));
+    return Math.min(7, order.indexOf(myUid));
+  }, [curMatch, myUid]);
+  const [mpLocal, setMpLocal] = useState(null); // điểm đua của mình (hiện HUD ngay, không chờ máy chủ)
+  const submitMatchScore = matchActions.submitScore;
+  const onMpProgress = useCallback((p) => {
+    setMpLocal(p);
+    submitMatchScore(p);
+  }, [submitMatchScore]);
+  const raceLive = raceSlotIndex >= 0 && (matchPhase === 'countdown' || matchPhase === 'playing' || matchPhase === 'finishing');
+  const mpRaceReal = useMemo(() => (raceLive && matchNowFn ? {
+    stage: matchPhase,
+    startAt: curMatch.startAt,
+    endAt: curMatch.endAt,
+    nowFn: matchNowFn,
+    slot: gridSlot(raceSlotIndex),
+    onProgress: onMpProgress,
+  } : null), [raceLive, matchPhase, curMatch?.startAt, curMatch?.endAt, matchNowFn, raceSlotIndex, onMpProgress]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ?debug&mprace: trận giả (không cần online) để QA kiểm dịch chuyển/khóa/tốc độ trên Chrome headless.
+  const debugMpRace = debugEnabled && parseMpRaceQuery(location.search);
+  const [debugRace, setDebugRace] = useState(null);
+  useEffect(() => {
+    setDebugRace(null);
+    if (!debugMpRace) return undefined;
+    const startAt = Date.now() + 5000;
+    const base = {
+      startAt,
+      endAt: startAt + RACE_SECONDS * 1000,
+      nowFn: debugNow,
+      slot: gridSlot(0),
+      onProgress: (p) => {
+        console.info('[mprace]', p);
+        setMpLocal(p);
+      },
+    };
+    setDebugRace({ ...base, stage: 'countdown' });
+    const t1 = setTimeout(() => setDebugRace({ ...base, stage: 'playing' }), 5000);
+    const t2 = setTimeout(() => setDebugRace({ ...base, stage: 'finishing' }), 5000 + RACE_SECONDS * 1000);
+    const t3 = setTimeout(() => setDebugRace(null), 5000 + RACE_SECONDS * 1000 + 6000);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [debugMpRace]);
+  const mpRace = mpRaceReal || debugRace;
+  const mpRaceKey = mpRace ? mpRace.startAt : null;
+  useEffect(() => { setMpLocal(null); }, [mpRaceKey]);
+  const hudMatch = useMemo(() => {
+    if (!mpRace) return null;
+    const mine = mpLocal ? { s: mpLocal.score, t: mpLocal.time, d: mpLocal.done ? 1 : 0 } : null;
+    if (mpRaceReal && curMatch) {
+      const scores = { ...(curMatch.scores || {}) };
+      if (mine && (!scores[myUid] || Number(scores[myUid].s) < mine.s)) scores[myUid] = mine;
+      return { ...curMatch, scores };
+    }
+    return {
+      type: 'race',
+      startAt: mpRace.startAt,
+      endAt: mpRace.endAt,
+      roster: { [DEBUG_RACE_ME]: true },
+      players: { [DEBUG_RACE_ME]: { n: 'Bạn' } },
+      scores: mine ? { [DEBUG_RACE_ME]: mine } : {},
+    };
+  }, [mpRace, mpRaceReal, curMatch, mpLocal, myUid]);
+  // Đếm ngược đua: đóng panel để nhìn đường đua (panel tính là modal sẽ khóa chèo); xong trận mở lại xem kết quả.
+  const raceRealLive = Boolean(mpRaceReal);
+  useEffect(() => {
+    if (raceRealLive && matchPhase === 'countdown') setMatchOpen(false);
+  }, [raceRealLive, matchPhase]);
+  const shownResultRef = useRef(null);
+  useEffect(() => {
+    if (matchPhase !== 'result' || curMatchType !== 'race' || !curMatchId || shownResultRef.current === curMatchId) return;
+    if (!curMatch?.roster?.[myUid]) return;
+    shownResultRef.current = curMatchId;
+    setMatchOpen(true);
+  }, [matchPhase, curMatchType, curMatchId, curMatch, myUid]);
+
   const inviteToTeam = useCallback(async (uid) => {
     if (!online?.teams) return;
     try {
@@ -582,7 +699,7 @@ export default function GameRoute() {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen || matchOpen);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -707,6 +824,7 @@ export default function GameRoute() {
         setPassportOpen(false);
         setFriendsOpen(false);
         setTeamOpen(false);
+        setMatchOpen(false);
         if (fishingCast) helm.current.cancelFishing = true;
       }
     };
@@ -770,6 +888,7 @@ export default function GameRoute() {
             mapStateRef={mapStateRef}
             remote={remote}
             coopRef={coopRef}
+            mpRace={mpRace}
           />
         </Canvas>
       </CanvasBoundary>
@@ -932,7 +1051,7 @@ export default function GameRoute() {
         <div className="harbor-interact">
           {/* T24 · đếm ngược cửa sổ hợp tác ("Còn 7 s · 2/3 trụ") */}
           {coop.hud && <span className="harbor-field-hint harbor-coop-hud" role="status">{coop.hud}</span>}
-          {race && <RaceHud race={race} best={progress.bestRaceSec}
+          {race && !mpRace && <RaceHud race={race} best={progress.bestRaceSec}
             onStart={() => { helm.current.useQueued = true; }}
             onCancel={() => { helm.current.cancelRace = true; }}
             onClose={() => setRace(null)} />}
@@ -1040,6 +1159,19 @@ export default function GameRoute() {
               >
                 Đội{teamId ? ` ${teamRosterList.length}/4` : ''}
                 {teamInbox.length > 0 && <span className="harbor-friends-badge" aria-hidden="true">{teamInbox.length}</span>}
+              </button>
+            )}
+            {/* T25 · nút HUD "Trò chơi": chỉ khi online sẵn sàng và đã vào phòng; mở panel DOM (không thêm draw call) */}
+            {onlineReady && room.roomId && (
+              <button
+                type="button"
+                className="harbor-home harbor-friends-trigger harbor-match-btn"
+                onClick={() => setMatchOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={curMatchId ? 'Trò chơi, bạn đang ở trong một trận' : 'Trò chơi'}
+              >
+                Trò chơi
+                {curMatchId && <span className="harbor-friends-badge" aria-hidden="true">•</span>}
               </button>
             )}
           </div>
@@ -1150,6 +1282,26 @@ export default function GameRoute() {
             onClose={() => setTeamOpen(false)}
           />
         </React.Suspense>
+      )}
+      {matchOpen && onlineReady && (
+        <React.Suspense fallback={null}>
+          <MatchLobby
+            online={online}
+            me={matchMe}
+            state={matchState}
+            roomId={room.roomId}
+            onClose={() => setMatchOpen(false)}
+          />
+        </React.Suspense>
+      )}
+      {/* T26 · HUD đua nhiều người (góc trên giữa); ẩn HUD đua solo khi trận đang chạy */}
+      {mpRace && hudMatch && (
+        <RaceMatchHud
+          match={hudMatch}
+          me={mpRaceReal ? myUid : DEBUG_RACE_ME}
+          phase={mpRace.stage}
+          nowFn={mpRace.nowFn}
+        />
       )}
     </main>
   );

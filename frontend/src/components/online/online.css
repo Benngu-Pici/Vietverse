@@ -876,3 +876,383 @@ button.vv-chat-name {
 .vv-team-error {
   color: var(--vv-lacquer, #8e191b);
 }
+
+/* ===== T25 · Panel Trò chơi (gốc .vv-match, dùng lại khung .vv-friends-*) =====
+   Panel nổi (không phủ màn hình), neo trên giữa; chừa đáy cho joystick & cụm Trực tuyến (giống T31). */
+/* Căn giữa bằng margin (không dùng transform) để lớp đếm ngược position:fixed bên trong vẫn phủ cả màn hình. */
+.vv-friends-panel.is-game.vv-match {
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 55;
+  margin-inline: auto;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 300px);
+  max-height: calc(100dvh - 300px);
+  min-height: 0;
+  padding: 16px 18px;
+}
+
+.vv-match .vv-team-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vv-bronze, #9c7a3c);
+}
+
+.vv-match .vv-friends-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.vv-match-seats .vv-friends-actions .vv-friends-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.vv-match-ready {
+  color: var(--vv-jade, #235c47);
+  font-weight: 700;
+}
+
+.vv-match-countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.vv-match-countdown span,
+.vv-race-count {
+  font-family: var(--vv-font-serif, 'Playfair Display', Georgia, serif);
+  font-weight: 700;
+  color: var(--vv-lacquer, #8e191b);
+  text-shadow: 0 2px 0 var(--vv-paper-light, #faf7f0), 0 6px 24px rgba(28, 21, 19, 0.25);
+}
+
+.vv-match-countdown span {
+  font-size: clamp(96px, 22vw, 180px);
+  line-height: 1;
+}
+
+.vv-match-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.vv-match-table th,
+.vv-match-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--vv-border, rgba(28, 21, 19, 0.11));
+  text-align: left;
+}
+
+.vv-match-table th {
+  font-size: 12px;
+  color: var(--vv-ink-muted, #7d6d64);
+  font-weight: 600;
+}
+
+.vv-match-table tr.is-me td,
+.vv-match-board li.is-me,
+.vv-race-top li.is-me {
+  color: var(--vv-lacquer, #8e191b);
+  font-weight: 700;
+}
+
+.vv-match-reward {
+  margin: 6px 0 12px;
+  font-weight: 700;
+  color: var(--vv-jade, #235c47);
+}
+
+.vv-match-board {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.vv-match-board li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--vv-border, rgba(28, 21, 19, 0.11));
+  font-size: 14px;
+}
+
+.vv-match-board li span:last-child {
+  margin-left: auto;
+  color: var(--vv-ink-secondary, #52433d);
+  font-size: 13px;
+}
+
+.vv-race-name,
+.vv-quiz-leader-name {
+  overflow: hidden;
+  max-width: 14em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vv-match :is(button, a):focus-visible {
+  outline: 2px solid var(--vv-jade, #235c47);
+  outline-offset: 2px;
+}
+
+/* ===== T34 · Đố Vui Thẻ Bài ===== */
+.vv-quiz {
+  display: grid;
+  gap: 12px;
+}
+
+.vv-quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vv-quiz-progress {
+  margin: 0;
+  font-family: var(--vv-font-serif, 'Playfair Display', Georgia, serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--vv-ink, #1c1513);
+}
+
+.vv-quiz-wait {
+  margin: 0;
+  color: var(--vv-ink-secondary, #52433d);
+}
+
+.vv-quiz-ring {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.vv-quiz-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.vv-quiz-ring-bg {
+  stroke: var(--vv-border-bronze, rgba(156, 122, 60, 0.34));
+}
+
+.vv-quiz-ring-fg {
+  stroke: var(--vv-lacquer, #8e191b);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 24px 24px;
+  transition: stroke-dashoffset 0.2s linear;
+}
+
+.vv-quiz-ring text {
+  font: 700 15px var(--vv-font-sans, 'Be Vietnam Pro', sans-serif);
+  fill: var(--vv-ink, #1c1513);
+}
+
+.vv-quiz-figure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.vv-quiz-img {
+  display: block;
+  width: 140px;
+  height: 196px;
+  object-fit: cover;
+  border: 1px solid var(--vv-bronze, #9c7a3c);
+  border-radius: var(--vv-radius-sm, 6px);
+  background: var(--vv-paper, #f5efe4);
+}
+
+.vv-quiz-figure figcaption,
+.vv-quiz-prompt footer {
+  font-size: 13px;
+  color: var(--vv-ink-muted, #7d6d64);
+}
+
+.vv-quiz-prompt {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--vv-bronze, #9c7a3c);
+  background: var(--vv-paper, #f5efe4);
+  font-family: var(--vv-font-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+}
+
+.vv-quiz-prompt p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Gắn phạm vi .vv-quiz: game.css đã dùng .vv-quiz-options/.vv-quiz-opt cho ChallengeModal (không rò sang đó). */
+.vv-quiz .vv-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vv-quiz .vv-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--vv-border-bronze, rgba(156, 122, 60, 0.34));
+  border-radius: var(--vv-radius-sm, 6px);
+  background: var(--vv-paper-light, #faf7f0);
+  color: var(--vv-ink, #1c1513);
+  font: 600 14px/1.25 var(--vv-font-sans, 'Be Vietnam Pro', sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vv-quiz .vv-quiz-opt kbd {
+  flex: none;
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid var(--vv-border-bronze, rgba(156, 122, 60, 0.34));
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.vv-quiz .vv-quiz-opt:disabled {
+  cursor: default;
+}
+
+.vv-quiz .vv-quiz-opt.is-picked {
+  border-color: var(--vv-bronze, #9c7a3c);
+  background: var(--vv-paper, #f5efe4);
+}
+
+.vv-quiz .vv-quiz-opt.is-correct {
+  border-color: #235c47;
+  background: #235c47;
+  color: var(--vv-paper-light, #faf7f0);
+}
+
+.vv-quiz .vv-quiz-opt.is-wrong {
+  border-color: #8e191b;
+  background: #8e191b;
+  color: var(--vv-paper-light, #faf7f0);
+}
+
+.vv-quiz-status {
+  margin: 0;
+  min-height: 1.4em;
+  font-weight: 600;
+  color: var(--vv-ink-secondary, #52433d);
+}
+
+.vv-quiz-leaders {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--vv-border-bronze, rgba(156, 122, 60, 0.34));
+  border-radius: var(--vv-radius-sm, 6px);
+}
+
+.vv-quiz-leaders li {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 14px;
+}
+
+.vv-quiz-leaders strong {
+  margin-left: auto;
+}
+
+/* ===== T26 · HUD Đua Thuyền nhiều người (góc trên giữa, không che minimap/joystick) ===== */
+.vv-race-hud {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin-inline: auto;
+  width: max-content;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: min(360px, calc(100vw - 180px));
+  padding: 8px 14px;
+  background: rgba(250, 247, 240, 0.94);
+  border: 1px solid var(--vv-bronze, #9c7a3c);
+  border-radius: var(--vv-radius-md, 10px);
+  color: var(--vv-ink, #1c1513);
+  font-family: var(--vv-font-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+  pointer-events: none;
+}
+
+.vv-race-count {
+  position: fixed;
+  top: 38vh;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(88px, 20vw, 160px);
+  line-height: 1;
+}
+
+.vv-race-count.is-go {
+  font-size: clamp(56px, 12vw, 96px);
+  color: var(--vv-jade, #235c47);
+}
+
+.vv-race-line {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.vv-race-top {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.vv-race-top li {
+  display: flex;
+  gap: 4px;
+}
+
+@media (max-width: 560px) {
+  .vv-friends-panel.is-game.vv-match {
+    top: 64px;
+    padding: 14px;
+  }
+  .vv-race-hud {
+    top: 72px;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .vv-friends-panel.is-game.vv-match {
+    top: 8px;
+    left: auto;
+    right: 8px;
+    margin-inline: 0;
+    width: min(420px, 50vw);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+}
