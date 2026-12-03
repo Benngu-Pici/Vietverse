@@ -14,7 +14,7 @@
   [ValidateSet('claude', 'codex')]
   [string]$Coder = "claude",      # Builder: claude (mac dinh) hoac codex (du phong)
   [string]$QaModel = "gemini-pro-orchestrator-neon",  # QA: Orchestrator (Neon) -> executor Gemini 4 Hydrogen
-  [string]$ReviewModel = "claude-opus-5-5-high"       # Reviewer: Claude Opus 5.5 (High) cho do chinh xac cao
+  [string]$ReviewModel = "gemini-4-hydrogen-high"       # Reviewer: Gemini 4 Hydrogen (High), tranh het quota Claude
 )
 
 # ============================================================================
@@ -423,8 +423,14 @@ try {
     # Lo dang do (lan chay truoc da co QA_REPORT/REVIEW FAIL) -> Builder vao thang che do sua loi
     $resumeFix = ((First-Line "QA_REPORT.md") -eq 'FAIL') -or (Test-Path REVIEW.md)
     if ($resumeFix) { Notify "  Lo dang do: Builder sua theo QA_REPORT.md/REVIEW.md cu" }
+    # Lo dang do da qua QA (bi ngat o Reviewer, vd het quota) -> vao thang Reviewer
+    $skipToReview = (-not $resumeFix) -and ((First-Line "QA_REPORT.md") -eq 'PASS') -and (Test-Path HANDOFF.md)
+    if ($skipToReview) { Notify "  Lo dang do: QA da PASS, chay lai Reviewer" }
     for ($round = 0; $round -le $MaxFixRounds; $round++) {
       $r = "r$round"
+      if ($round -eq 0 -and $skipToReview) {
+        $qaVerdict = 'PASS'
+      } else {
       $bPrompt = if ($round -eq 0 -and -not $resumeFix) { "Doc BATCH_PLAN.md va lam tat ca task trong lo theo huong dan cua ban." } else { "QA_REPORT.md hoac REVIEW.md bao FAIL. Chi sua dut diem cac loi duoc neu cho lo trong BATCH_PLAN.md, roi ghi lai HANDOFF.md." }
       $res = Run-Step "Builder $r" (Cmd-Builder $bPrompt) "logs\$stamp-$tag-builder-$r.txt"
       if ($res -ne 'OK') { $stopAll = $true; Notify "Dung: Builder loi o lo $($batch.Label) ($res)"; break }
@@ -433,6 +439,7 @@ try {
       $res = Run-Step "QA kiem thu $r" (Cmd-Agy 'qa-tester' 'MODE: VERIFY. Doc BATCH_PLAN.md va HANDOFF.md va lam theo huong dan cua ban.' $AgyQaSettings $QaModel) "logs\$stamp-$tag-qa-verify-$r.txt"
       if ($res -ne 'OK') { $stopAll = $true; Notify "Dung: QA loi o lo $($batch.Label) ($res)"; break }
       $qaVerdict = First-Line "QA_REPORT.md"
+      }
 
       $reviewLog = "logs\$stamp-$tag-review-$r.txt"
       $res = Run-Step "Reviewer $r" (Cmd-Agy 'reviewer' 'Ra soat thay doi chua commit cua lo trong BATCH_PLAN.md theo huong dan cua ban. Chi doc, khong sua file.' $AgyReviewSettings $ReviewModel) $reviewLog

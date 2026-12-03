@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/GameRoute.jsx": {
-    "mtime": 1796230514.214039,
-    "seen": 1796230585.8014364,
-    "ast_hash": "43f8f6484a9d9e0ffc996ed26d810a70",
+    "mtime": 1796255609.811951,
+    "seen": 1796255678.1256409,
+    "ast_hash": "cd060f472cd564f02638233cb3a2a96d",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/GlbTravelers.jsx": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/game.css": {
-    "mtime": 1796230529.8350213,
-    "seen": 1796230585.8014543,
-    "ast_hash": "3877f09c01e2587e75c233ce9fd0bab7",
+    "mtime": 1796255613.384828,
+    "seen": 1796255678.1256585,
+    "ast_hash": "947a41bc62b2c9bc78f02a22f9a586fd",
     "semantic_hash": ""
   },
   "frontend/src/game/progress/useHarborProgress.js": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/Voyage.jsx": {
-    "mtime": 1796136365.5631685,
-    "seen": 1796224027.2377985,
-    "ast_hash": "f7e881246d6f819eca60229163089465",
+    "mtime": 1796251252.6545105,
+    "seen": 1796251323.2741928,
+    "ast_hash": "c921b6dc507006052c1986da83ce62b3",
     "semantic_hash": ""
   },
   "frontend/src/game/world/Water.jsx": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/deckCards.js": {
-    "mtime": 1796228936.2532063,
-    "seen": 1796230585.8014479,
+    "mtime": 1796251539.59994,
+    "seen": 1796255678.125653,
     "ast_hash": "7c5a2cc4a9c3cc3233267aa8f6897638",
     "semantic_hash": ""
   },
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/ui/DebugOverlay.jsx": {
-    "mtime": 1796123519.5101876,
-    "seen": 1796224027.2377875,
-    "ast_hash": "7da9298e2f1365e4fa845d279edfe3ea",
+    "mtime": 1796255607.4077225,
+    "seen": 1796255678.1256616,
+    "ast_hash": "c294737d69caa67903fdf2c613a846b5",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/FishingBar.jsx": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "orchestrator.ps1": {
-    "mtime": 1796230375.6816666,
-    "seen": 1796230585.8015115,
-    "ast_hash": "f43b2b504edeba9a853f891cd739991c",
+    "mtime": 1796255549.2071795,
+    "seen": 1796255678.1257293,
+    "ast_hash": "1282d41550fcc4a6168bb16ded637ba4",
     "semantic_hash": ""
   },
   "scripts/cards/build-deck.mjs": {
@@ -1104,15 +1104,15 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796222019.585928,
-    "seen": 1796224027.2378418,
-    "ast_hash": "5dd0e59fbe3f52560905eddb440c349b",
+    "mtime": 1796250003.9613616,
+    "seen": 1796250021.7752686,
+    "ast_hash": "faf318e38661f0f2715155b10593dbd4",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796225873.4698732,
-    "seen": 1796227012.675285,
-    "ast_hash": "202447efa00d2161e0b587da235e2318",
+    "mtime": 1796249975.9358287,
+    "seen": 1796250021.7752712,
+    "ast_hash": "c0fa2fddd4ba2c5991ef5552fb71b2ec",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2340,15 +2340,15 @@
     "semantic_hash": ""
   },
   "agent.ps1": {
-    "mtime": 1796225633.9578276,
-    "seen": 1796225676.6890073,
-    "ast_hash": "9ee532ac7880967647ec5e7bba56bba1",
+    "mtime": 1796255505.8714428,
+    "seen": 1796255678.1255991,
+    "ast_hash": "0cab370bff730f0baaf6c1bb0dc6eeff",
     "semantic_hash": ""
   },
   "schedule-autopilot.ps1": {
-    "mtime": 1796224799.5017183,
-    "seen": 1796225676.6891072,
-    "ast_hash": "062069b74147c27d0d206ec6e99c3662",
+    "mtime": 1796231203.2695742,
+    "seen": 1796250021.7752538,
+    "ast_hash": "a86533b238ae92ad69d4cc6cf6b90146",
     "semantic_hash": ""
   },
   "docs/briefs/online-0-dong.md": {
@@ -2430,9 +2430,9 @@
     "semantic_hash": ""
   },
   "database.rules.json": {
-    "mtime": 1796226794.560609,
-    "seen": 1796227012.6751661,
-    "ast_hash": "7f51a9c7b3f8291104afa3cfac6cffa6",
+    "mtime": 1796250822.3719473,
+    "seen": 1796251323.2741165,
+    "ast_hash": "81fc54f16992df69b1946493a7852f99",
     "semantic_hash": ""
   },
   "frontend/src/components/online/FriendsPanel.jsx": {
@@ -2442,15 +2442,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/online/online.css": {
-    "mtime": 1796226919.2148857,
-    "seen": 1796227012.6751964,
-    "ast_hash": "f1ce5d5ade083828b352ada207b94e85",
+    "mtime": 1796255664.5321689,
+    "seen": 1796255678.1256394,
+    "ast_hash": "45025f71d57ba69dfadd25ae37847ba7",
     "semantic_hash": ""
   },
   "frontend/src/online/config.js": {
-    "mtime": 1796226631.3590198,
-    "seen": 1796227012.675236,
-    "ast_hash": "1bf6e4cc9957b794d2f8ec3adea40b30",
+    "mtime": 1796250693.3569489,
+    "seen": 1796251323.2741997,
+    "ast_hash": "161e2ded8e2c3582d2976f4e26c17178",
     "semantic_hash": ""
   },
   "frontend/src/online/hooks/useFriends.js": {
@@ -2508,9 +2508,9 @@
     "semantic_hash": ""
   },
   "frontend/src/online/transport/index.js": {
-    "mtime": 1796226775.4183571,
-    "seen": 1796227012.6752427,
-    "ast_hash": "900fc419f63818bf0c1b73dd2c88c4c1",
+    "mtime": 1796250800.0707767,
+    "seen": 1796251323.2742188,
+    "ast_hash": "6f22d213e35828669ec346f788fa79a5",
     "semantic_hash": ""
   },
   "frontend/src/online/transport/presenceService.js": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/P7-online-regression.test.mjs": {
-    "mtime": 1796229240.3675165,
-    "seen": 1796230585.8015058,
-    "ast_hash": "b0b254829a1cced9e6facb822829c752",
+    "mtime": 1796230738.9506397,
+    "seen": 1796250021.7752473,
+    "ast_hash": "d5e2724ba0169202801c285fb1e25b37",
     "semantic_hash": ""
   },
   "frontend/tests/T19-online-core-profile.test.mjs": {
@@ -2571,6 +2571,132 @@
     "mtime": 1796230538.5811605,
     "seen": 1796230585.801483,
     "ast_hash": "59712abbd3e8c91412adb5a6f0856908",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/online/ChatPanel.jsx": {
+    "mtime": 1796255614.1101317,
+    "seen": 1796255678.1256366,
+    "ast_hash": "b62b9401eeef8ce75ce87d2f2a17ced5",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/actors/RemotePlayers.jsx": {
+    "mtime": 1796251199.0657227,
+    "seen": 1796251323.274157,
+    "ast_hash": "7d30bcf04a1aacaa0dcc2a1be53e31b8",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/RemoteLabels.jsx": {
+    "mtime": 1796251219.8588219,
+    "seen": 1796251323.2741826,
+    "ast_hash": "564b571c8f7517f95a076475fbce57df",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/hooks/useChat.js": {
+    "mtime": 1796250921.375763,
+    "seen": 1796251323.2742007,
+    "ast_hash": "184657eca7fab7845561ebb849685560",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/hooks/useRoom.js": {
+    "mtime": 1796251159.7375064,
+    "seen": 1796251323.2742033,
+    "ast_hash": "9854f8dd37a0bd251ad90592cfea215a",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/bannedWords.js": {
+    "mtime": 1796250627.323492,
+    "seen": 1796251323.2742045,
+    "ast_hash": "01cdd17c5fa040baf102a0355dd37241",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/bots.js": {
+    "mtime": 1796251077.6909893,
+    "seen": 1796251323.2742052,
+    "ast_hash": "7fd696f0d7a8d8bdd4ccff527c35f941",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/chatFilter.js": {
+    "mtime": 1796250621.756461,
+    "seen": 1796251323.2742057,
+    "ast_hash": "5494d4d0d9d8438352f9d833f07648fc",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/chatView.js": {
+    "mtime": 1796250871.4858494,
+    "seen": 1796251323.2742064,
+    "ast_hash": "f1387a2ebb7bcd0c51c1d645117ff952",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/hostElection.js": {
+    "mtime": 1796250733.6120903,
+    "seen": 1796251323.274209,
+    "ast_hash": "12a2a93e9b92fd8bc6ec5b3f1d25c02b",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/interpolation.js": {
+    "mtime": 1796250730.1401315,
+    "seen": 1796251323.2742097,
+    "ast_hash": "33d991dffa2f16f0ef046821bd6fa6e0",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/positionCodec.js": {
+    "mtime": 1796250718.1923678,
+    "seen": 1796251323.2742114,
+    "ast_hash": "b7d4bb2a67e1ecfa10de27a4fc4f9b40",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/rateLimit.js": {
+    "mtime": 1796250608.6987453,
+    "seen": 1796251323.2742128,
+    "ast_hash": "0eacaa502956e7449519fcceba3446be",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/logic/roomPick.js": {
+    "mtime": 1796250742.5032516,
+    "seen": 1796251323.2742133,
+    "ast_hash": "335fe043aac14b8ad42a0107568d00a8",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/transport/chatService.js": {
+    "mtime": 1796250654.298746,
+    "seen": 1796251323.274217,
+    "ast_hash": "a19f8808750f09a5075c8a7156537efc",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/transport/roomService.js": {
+    "mtime": 1796250792.8458123,
+    "seen": 1796251323.2742214,
+    "ast_hash": "9798962d77e7a3dd3b7f3dfb529e58ad",
+    "semantic_hash": ""
+  },
+  "frontend/tests/P8-online-regression.test.mjs": {
+    "mtime": 1796250455.302095,
+    "seen": 1796251323.2742438,
+    "ast_hash": "66bd8ea05dd627d9c7295da7e3fd3a94",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T21-chat.test.mjs": {
+    "mtime": 1796252058.3820472,
+    "seen": 1796255678.1257234,
+    "ast_hash": "5267d30bb399b85f27b3e2e78cc8d210",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T22-rooms-sync.test.mjs": {
+    "mtime": 1796252059.5221074,
+    "seen": 1796255678.125724,
+    "ast_hash": "85ed31568ecba6810cff492543faf8a6",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T31-chat-view.test.mjs": {
+    "mtime": 1796250451.5208287,
+    "seen": 1796251323.2742486,
+    "ast_hash": "149d5a42a6b4898afc068b75e4d83c4a",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T32-remote-bots.test.mjs": {
+    "mtime": 1796252060.9262893,
+    "seen": 1796255678.1257265,
+    "ast_hash": "b1dcd423cef1c5201886e7ba73d4cfed",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

@@ -27,9 +27,14 @@ import { regionMetaAt, SKIFF_START_V2, SPAWN_V2, TELEPORT_SPOTS_V2 } from './wor
 import { usePlayerLook } from './actors/usePlayerLook';
 // Online (T29/T20): hook nhỏ import tĩnh; transport + firebaseStore chỉ nạp động bên trong useOnline.
 import { useOnline } from '../online/hooks/useOnline';
+// T32: phòng khám phá + người chơi khác (logic thuần nhỏ; firebase vẫn chỉ nạp động trong useOnline).
+import { roomNow, useRoom } from '../online/hooks/useRoom';
+import { parseBotsQuery } from '../online/logic/bots';
+import RemoteLabels, { createLabelSlots } from './ui/RemoteLabels';
 import './game.css';
 
 const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
+const ChatPanel = React.lazy(() => import('../components/online/ChatPanel.jsx'));
 
 class CanvasBoundary extends Component {
   state = { failed: false };
@@ -281,6 +286,37 @@ export default function GameRoute() {
   } = useOnline({ uid: onlineUid, name: userInfo.name, look: playerLook, playing: true });
   const onlineReady = onlineStatus === 'ready' && Boolean(online);
 
+  // T32 · phòng khám phá & người chơi khác (+ bot giả lập ?debug&bots=N).
+  const bots = useMemo(() => parseBotsQuery(location.search), [location.search]);
+  const roomMe = useMemo(
+    () => ({ name: userInfo.name, color: playerLook?.coat || 'blue' }),
+    [userInfo.name, playerLook?.coat]
+  );
+  const room = useRoom(onlineReady ? online : null, {
+    enabled: onlineReady,
+    me: roomMe,
+    mapStateRef,
+    bots,
+    botCenter: mapSpawn,
+  });
+  const remoteLabelsRef = useRef(null);
+  if (remoteLabelsRef.current === null) remoteLabelsRef.current = createLabelSlots();
+  const remoteActive = onlineReady || bots > 0;
+  const { remoteRef: roomRemoteRef, tick: roomTick, applyBubbles } = room;
+  const remote = useMemo(
+    () => (remoteActive ? { remoteRef: roomRemoteRef, tick: roomTick, nowFn: roomNow, labelsRef: remoteLabelsRef } : null),
+    [remoteActive, roomRemoteRef, roomTick]
+  );
+  // T31 → T32: bong bóng chat vùng 6 s gần nhất (uid → {text, at}).
+  const recentBubblesRef = useRef({});
+  const handleBubbles = useCallback((map) => {
+    recentBubblesRef.current = map || {};
+    applyBubbles(map);
+  }, [applyBubbles]);
+  const hostName = room.hostUid
+    ? (room.hostUid === userInfo.uid ? 'bạn' : roomRemoteRef.current.get(room.hostUid)?.name || 'Nhà Khám Phá')
+    : '—';
+
   useEffect(() => {
     setIncomingCount(0);
     if (!onlineReady) {
@@ -511,9 +547,12 @@ export default function GameRoute() {
             onDebugStats={setDebugStats}
             teleportCommand={teleportCommand}
             mapStateRef={mapStateRef}
+            remote={remote}
           />
         </Canvas>
       </CanvasBoundary>
+
+      {remote && <RemoteLabels labelsRef={remoteLabelsRef} online={onlineReady ? online : null} roomId={room.roomId} />}
 
       {debugEnabled && (
         <DebugOverlay
@@ -521,6 +560,11 @@ export default function GameRoute() {
           region={region}
           activeTp={activeTp}
           onTeleport={handleTeleport}
+          roomLine={(room.roomId || bots > 0)
+            ? `${room.roomId
+              ? `Phòng: ${room.roomId} · ${room.count} người · chủ phòng: ${hostName}`
+              : 'Phòng: ngoại tuyến'}${bots > 0 ? ` · ${bots} bot` : ''}`
+            : null}
         />
       )}
 
@@ -706,6 +750,18 @@ export default function GameRoute() {
 
       {/* Bottom-Left Controls / Touch Joystick */}
       <div className="harbor-controls">
+        {/* T31 · chat nổi trên cụm Trực tuyến & joystick (cùng cột nên không đè vùng joystick). Không tính là modal. */}
+        {onlineReady && (
+          <React.Suspense fallback={null}>
+            <ChatPanel
+              online={online}
+              me={{ uid: userInfo.uid, name: userInfo.name }}
+              regionId={audioRegion}
+              regionLabel={region}
+              onBubbles={handleBubbles}
+            />
+          </React.Suspense>
+        )}
         {/* T29/T20 · cụm Trực tuyến & Bạn bè: đặt riêng ở góc dưới-trái để không đổi bố cục thanh HUD trên */}
         {userInfo.wallet !== 'loading' && (
           <div className="harbor-online-bar">

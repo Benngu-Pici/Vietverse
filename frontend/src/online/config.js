@@ -14,7 +14,28 @@ export const FRIEND_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 31 ký
 export const FRIEND_CODE_PREFIX = 'VV-'; // chỉ để hiển thị
 export const PROFILE_SEARCH_LIMIT = 10;
 
-const withChild = (base, child) => (child === undefined || child === null ? base : `${base}/${child}`);
+// T21 · chat
+export const CHAT_MAX_LEN = 240;
+export const CHAT_MIN_INTERVAL_MS = 2000; // rules cũng kiểm
+export const CHAT_PER_MINUTE = 20; // chỉ client
+export const REGION_IDS = ['lang', 'doi-truc', 'hai-dang', 'cho-noi', 'dao-suong-mu']; // khớp REGIONS trong world/terrain.js
+export const REGION_RETENTION_MS = 24 * 3600 * 1000;
+export const DM_RETENTION_MS = 30 * 24 * 3600 * 1000;
+export const REPORT_REASONS = ['spam', 'harass', 'inappropriate', 'other'];
+
+// T22 · phòng & đồng bộ vị trí
+export const ROOM_PREFIX = 'kp-'; // phòng 'kp-1' … 'kp-<maxRooms>'
+export const ROOM_SEATS_MAX = 8; // trần cứng (rules: ghế 0..7); config.maxRoomSize ≤ 8
+export const POSE_KEEPALIVE_MS = 20000; // đứng yên vẫn gửi 1 lần / 20 s
+export const PLAYER_STALE_MS = 60000; // không cập nhật quá 60 s = treo
+export const POSE_MIN_MOVE = 0.05; // m
+export const POSE_MIN_TURN = 0.05; // rad
+export const INTERP_DELAY_MS = 180;
+export const INTERP_MAX_EXTRAP_MS = 250;
+export const INTERP_SNAP_DIST = 8; // m — xa hơn coi là dịch chuyển, nhảy thẳng
+export const WORLD_LIMIT = 80; // |x|,|z| ≤ 80
+
+const withChild =(base, child) => (child === undefined || child === null ? base : `${base}/${child}`);
 
 export const paths = {
   config: () => `${ONLINE_ROOT}/config`,
@@ -31,4 +52,16 @@ export const paths = {
   friends: (uid, f) => withChild(`${ONLINE_ROOT}/friends/${uid}`, f),
   blocks: (uid, b) => withChild(`${ONLINE_ROOT}/blocks/${uid}`, b),
   legacyFriends: (uid) => `friends/${uid}`,
+  // T21 · chat
+  regionChat: (regionId, msgId) => withChild(`${ONLINE_ROOT}/chat/region/${regionId}`, msgId),
+  dm: (pairId, msgId) => withChild(`${ONLINE_ROOT}/dm/${pairId}`, msgId),
+  dmIndex: (uid, other) => withChild(`${ONLINE_ROOT}/dmIndex/${uid}`, other),
+  dmRead: (uid, other) => withChild(`${ONLINE_ROOT}/dmRead/${uid}`, other),
+  chatMeta: (uid) => `${ONLINE_ROOT}/chatMeta/${uid}`,
+  reports: (uid, id) => withChild(`${ONLINE_ROOT}/reports/${uid}`, id),
+  admins: (uid) => `${ONLINE_ROOT}/admins/${uid}`,
+  // T22 · phòng
+  room: (roomId) => `${ONLINE_ROOT}/rooms/${roomId}`,
+  roomSeats: (roomId, seat) => withChild(`${ONLINE_ROOT}/rooms/${roomId}/seats`, seat),
+  roomPlayers: (roomId, uid) => withChild(`${ONLINE_ROOT}/rooms/${roomId}/players`, uid),
 };

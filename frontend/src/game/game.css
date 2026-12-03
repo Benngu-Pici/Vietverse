@@ -1938,3 +1938,133 @@
   outline: 2px solid var(--vv-jade);
   outline-offset: 2px;
 }
+
+/* ==========================================================================
+   T32 · Nhãn tên & bong bóng chat của người chơi khác (DOM ngoài Canvas)
+   ========================================================================== */
+.harbor-remote-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.harbor-remote-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.harbor-remote-name {
+  max-width: 160px;
+  min-height: 24px;
+  padding: 2px 9px;
+  overflow: hidden;
+  border: 1px solid var(--vv-bronze);
+  border-radius: var(--vv-radius-pill);
+  background: rgba(250, 247, 240, 0.85);
+  color: var(--vv-ink);
+  font: 600 12px/1.3 var(--vv-font-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.harbor-remote-name:disabled,
+.harbor-remote-label.is-bot .harbor-remote-name {
+  color: var(--vv-ink-secondary);
+  cursor: default;
+}
+
+.harbor-remote-bubble {
+  position: relative;
+  max-width: 200px;
+  margin: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--vv-border-bronze);
+  border-radius: var(--vv-radius-sm);
+  background: rgba(250, 247, 240, 0.94);
+  color: var(--vv-ink);
+  font: 400 12.5px/1.35 var(--vv-font-sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: var(--vv-shadow-xs);
+}
+
+.harbor-remote-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--vv-border-bronze);
+  border-bottom: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.94);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.harbor-remote-menu {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+  padding: 8px;
+  border: 1px solid var(--vv-bronze);
+  border-radius: var(--vv-radius-sm);
+  background: var(--vv-paper-light);
+  color: var(--vv-ink);
+  font: 400 12.5px/1.3 var(--vv-font-sans);
+  box-shadow: var(--vv-shadow-md);
+  transform: translate(-50%, 8px);
+  pointer-events: auto;
+}
+
+.harbor-remote-menu strong {
+  color: var(--vv-lacquer);
+  font-size: 13px;
+}
+
+.harbor-remote-menu button {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--vv-border-bronze);
+  border-radius: var(--vv-radius-sm);
+  background: var(--vv-paper);
+  color: var(--vv-ink);
+  font: 600 12.5px/1 var(--vv-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.harbor-remote-menu button.is-danger {
+  color: var(--vv-danger, #9e1b1e);
+}
+
+.harbor-remote-name:focus-visible,
+.harbor-remote-menu button:focus-visible {
+  outline: 2px solid var(--vv-jade);
+  outline-offset: 2px;
+}
+
+/* Dòng thông tin phòng nằm TRONG DebugOverlay (luồng bình thường, không đè hàng nút TP). */
+.harbor-room-debug {
+  margin: 6px 0 0;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--vv-border-bronze);
+  color: var(--vv-ink);
+  font: 500 11.5px/1.35 var(--vv-font-sans);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}

@@ -155,7 +155,7 @@ const styles = {
   },
 };
 
-export default function DebugOverlay({ stats, region, activeTp, onTeleport }) {
+export default function DebugOverlay({ stats, region, activeTp, onTeleport, roomLine = null }) {
   const [collapsed, setCollapsed] = useState(false);
 
   const calls = stats?.calls ?? 0;
@@ -249,6 +249,7 @@ export default function DebugOverlay({ stats, region, activeTp, onTeleport }) {
           </div>
         </>
       )}
+      {roomLine ? <p className="harbor-room-debug">{roomLine}</p> : null}
     </aside>
   );
 }

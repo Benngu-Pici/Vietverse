@@ -4,6 +4,8 @@ import { DEFAULT_ONLINE_CONFIG, paths } from '../config.js';
 import { createProfileService } from './profileService.js';
 import { createPresenceService } from './presenceService.js';
 import { createFriendsService } from './friendsService.js';
+import { createChatService } from './chatService.js';
+import { createRoomService } from './roomService.js';
 
 /**
  * @param {{ store: OnlineStore, config?: Partial<OnlineConfig> }} deps
@@ -12,12 +14,15 @@ import { createFriendsService } from './friendsService.js';
 export function createOnline({ store, config } = {}) {
   if (!store) throw new Error('missing_store');
   const cfg = { ...DEFAULT_ONLINE_CONFIG, ...(config || {}) };
+  const presence = createPresenceService(store, cfg);
   return {
     store,
     config: cfg,
     profile: createProfileService(store, cfg),
-    presence: createPresenceService(store, cfg),
+    presence,
     friends: createFriendsService(store, cfg),
+    chat: createChatService(store, cfg),
+    rooms: createRoomService(store, cfg, { presence }),
   };
 }
 

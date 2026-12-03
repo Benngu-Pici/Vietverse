@@ -18,6 +18,7 @@ import { RACE_BOOST, RACE_GATES, RACE_MOORING, RACE_SECONDS, crossesRaceGate, ra
 import { SHOP_ITEM_BY_ID, SHOP_NAME } from '../content/shopItems';
 import StoryKeepers from '../actors/StoryKeepers';
 import NpcManager from '../actors/NpcManager';
+import RemotePlayers from '../actors/RemotePlayers';
 import { getNpcAnchor } from '../content/npcAnchors';
 import { MIST_SHRINE_SEAL } from '../content/chapters';
 import { getDefaultNpcs } from '../content/npcRegistry';
@@ -158,6 +159,7 @@ export default function Voyage({
   onDebugStats,
   teleportCommand = null,
   mapStateRef = null,
+  remote = null,
 }) {
   const look = usePlayerLook();
   const shrineReady = mistUnlocked && !progress.heritageSeals[MIST_SHRINE_SEAL];
@@ -1565,6 +1567,8 @@ export default function Voyage({
       <Treasures progress={progress} night={mood === 'night'} lanternPosRef={lanternPosRef} digRef={digRef} mistUnlocked={mistUnlocked} />
       <Puzzles progress={progress} activityRef={puzzleActivity} night={mood === 'night'} stairsRef={stairsRef} />
       <BoatRace raceRef={raceRef} />
+      {/* T32 · người chơi khác (≤ 3 draw call, chỉ khi có phòng hoặc ?debug&bots) */}
+      {remote && <RemotePlayers {...remote} />}
       <mesh ref={floatRef} visible={false} name="Phao câu">
         <capsuleGeometry args={[0.09, 0.11, 4, 10]} />
         <meshStandardMaterial color="#8e191b" emissive="#8e191b" emissiveIntensity={0.38} roughness={0.56} />

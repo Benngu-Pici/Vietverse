@@ -493,3 +493,131 @@ Kiểm tra trực tiếp bằng `getBoundingClientRect()` và đối chiếu ả
 1. **Khác biệt nhỏ về vị trí mô tả trong spec:** `docs/specs/T29.md` dòng 75 ghi pill nằm *"cạnh liên kết Vietverse ở góc trên"*, nhưng để thỏa mãn `docs/specs/T29.md` mục 6 (*"Không đổi layout HUD hiện có"*) và tránh đè `.harbor-heading` / `.harbor-quest-pill` / `.harbor-minimap`, Builder đã đặt `.harbor-online-bar` ở góc dưới-trái trên phím/joystick (giữ nguyên class `.harbor-online-pill` và `.harbor-friends-trigger`). Architect nên cập nhật lại dòng mô tả vị trí trong `docs/specs/T29.md` cho khớp.
 2. **Màn hình rất hẹp (`360×640` dọc, hẹp hơn chuẩn `390×844`):** khi vừa mở `FishingBar` (`64vw = 230px`) vừa hiển thị 2 nút online, mép trái `FishingBar` (`x: 112`) chạm mép phải `.harbor-online-bar` (`x: 115`) đúng `3px` ở viền (không che chữ hay vùng bấm).
 3. **`database.rules.json`:** hợp lệ JSON và khớp spec T19/T29/T20; chưa deploy theo đúng quy ước chờ T27.
+
+## 2026-12-03 07:13 (UTC+7) - T21..T32 - Pha 8 · Online · Chat & Nhiều Người Trong Thế Giới 3D (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF · Builder · Pha 8 · Vòng sửa lỗi QA (FAIL → sửa)
+
+- **Phạm vi lô:** `T21..T32` (T21, T31, T22, T32). Vòng này **chỉ** sửa 3 lỗi trong `QA_REPORT.md`, không làm thêm việc khác. Mô tả từng task ở vòng đầu không đổi (xem LOG/QA_REPORT).
+- **Test:** `node --test frontend/tests/` → **106/106 pass, 0 fail**. Không sửa test.
+- **Build:** `npm --prefix frontend run build` → **PASS (0 lỗi)**.
+- **Chunk trang chủ** `index-*.js`: **81.64 kB → 81.64 kB** (gzip 26.36 → 26.37), không đổi. `ChatPanel-*.js` 13.73 → 13.76 kB (lazy).
+- **Draw call:** không đổi (chỉ sửa DOM/CSS). Kỳ vọng như QA đo: 5 vùng `?debug&tp=` 55–72, `&bots=7` +2.
+- Đã chạy `graphify update .`.
+
+---
+
+## Lỗi 1 · T31 — `.vv-chat.is-open` vượt 40vh (mobile ngang) & đè minimap (mobile dọc) — Skill: web
+- **Sửa:** `frontend/src/components/online/online.css`
+  - `.vv-chat.is-open`: `min-height: 180px` → `min(180px, 40vh)` / `min(180px, 40dvh)` (desktop 800px cao vẫn 180px như cũ).
+  - `@media (max-width: 620px)`: `min-height: 160px` → `min(160px, 40dvh)`.
+  - Mới `@media (max-width: 620px) and (orientation: portrait)`: `.vv-chat { width: min(244px, 70vw, calc(100vw - 144px)) }` → ở 390px mép phải 18+244 = 262 < 266 (minimap).
+  - Mới `@media (max-height: 440px) and (orientation: landscape)`: `.vv-chat.is-open` tách khỏi cột (`position: absolute; left: calc(100% + 12px); bottom: 0; width: min(300px, 40vw); min-height: 0; max-height: 40dvh`).
+- **Lý do chọn cách này (khác gợi ý QA):** ở 844×390 đáy chat thu gọn nằm ở y≈218 (trên cụm Trực tuyến + joystick), quest pill kết thúc ở y≈147 → nếu vẫn mọc lên trên trong cột thì chỉ còn ~65px, không dùng được. Nên panel mở được đặt sang phải cột `.harbor-controls`, neo đáy (y≈216..372, cao ≤156px = 40%), không chạm heading/quest pill/joystick.
+
+## Lỗi 2 · T32 — `.harbor-room-debug` đè hàng nút TP của `DebugOverlay` — Skill: game
+- **Sửa:** `frontend/src/game/ui/DebugOverlay.jsx` (thêm prop tuỳ chọn `roomLine = null`, render `<p className="harbor-room-debug">` ở cuối `<aside data-debug-overlay>`; tương thích ngược, export không đổi), `frontend/src/game/GameRoute.jsx` (bỏ `<p>` tách rời, truyền chuỗi qua `roomLine`, nội dung giữ nguyên: `Phòng: kp-N · X người · chủ phòng: tên` / `Phòng: ngoại tuyến` + ` · N bot`), `frontend/src/game/game.css` (`.harbor-room-debug` thành dòng trong luồng: bỏ `position/top/left/transform/nền/viền`, thêm `border-top` phân cách).
+- Dòng phòng vẫn hiện khi bấm "Gọn" (nằm ngoài khối thu gọn). Vẫn chỉ hiện khi `?debug`.
+
+## Lỗi 3 · T31 — Phím `Enter` không chặn modal `<dialog open>` / `.vv-modal-backdrop` — Skill: web
+- **Sửa:** `frontend/src/components/online/ChatPanel.jsx`: điều kiện chặn thành `document.querySelector('[role="dialog"], dialog[open], .vv-modal-backdrop')`.
+
+---
+
+## QA / Reviewer cần soi
+1. Mobile ngang 844×390: panel chat mở ở bên phải cột (x≈ bề rộng cụm Trực tuyến + 30px). Kiểm không chạm `.harbor-interact` (giữa-dưới, chỉ hiện khi gần NPC) và `.harbor-emotes` (phải-dưới). Bề rộng `min(300px, 40vw)` = 300px ở 844px; nếu cụm Trực tuyến rộng > ~250px có thể chạm emotes — cần đo thực tế.
+2. Mobile dọc 390×844: chat (thu gọn & mở) rộng 244px; xác nhận tab/ô nhập vẫn đủ chỗ.
+3. `?debug&bots=7`: `.harbor-room-debug` giờ là con của `[data-debug-overlay]` — script playtest nào tìm selector `.harbor-room-debug` vẫn thấy; chiều cao overlay tăng ~22px.
+4. Ghi chú không chặn của QA (`toNonIndexed()` chưa dispose trong `RemotePlayers.jsx`, `readRooms` với `preferRoomIds`) **chưa sửa** vì không thuộc danh sách lỗi FAIL.
+
+### QA (QA_REPORT)
+PASS
+
+# QA Report · Pha 8 · Online · Chat & Nhiều Người Trong Thế Giới 3D (`T21`, `T31`, `T22`, `T32`)
+
+- **Chế độ:** `MODE: VERIFY` (vòng tái kiểm thử sau khi Builder sửa 3 lỗi FAIL của vòng 1)
+- **Kết luận:** **PASS** — Cả 3 lỗi vòng 1 đã được sửa triệt để và xác nhận trên trình duyệt Chrome 158 headless CDP (`vite preview`):
+  1. **Lỗi 1 · T31 (đã sửa):** `.vv-chat.is-open` giữ đúng trần `≤ 40%` chiều cao ở cả 3 kích thước mục tiêu (`1280×800`, `390×844`, `844×390`), **0 chồng lấn** trên mobile dọc `390×844` (chừa khoảng hở `4 px` trước `.harbor-minimap`, chiều rộng `244 px`, ô nhập `168 px`) và **0 chồng lấn** trên mobile ngang cảm ứng `844×390` (panel neo đáy bên phải cột `.harbor-controls`, không chạm `.harbor-heading`, `.harbor-quest-pill`, `.harbor-stick`, `.harbor-online-bar`, `.harbor-minimap`, `.harbor-emotes`, lẫn `.harbor-interact` kể cả nút NPC và `FishingBar`).
+  2. **Lỗi 2 · T32 (đã sửa):** `.harbor-room-debug` nằm trong luồng bên trong `[data-debug-overlay]` trên cả 5 vùng `?debug&tp=<vùng>&bots=7`, **0 chồng lấn** với hàng nút TP, vẫn hiển thị khi bấm `"Gọn"`, và không xuất hiện khi thiếu `?debug`.
+  3. **Lỗi 3 · T31 (đã sửa):** `ChatPanel.jsx:173` kiểm tra `[role="dialog"], dialog[open], .vv-modal-backdrop`, khớp đầy đủ mọi modal hiện có trong `/game3d` (`Bộ bài & Địa đồ`, `Kho báu`, `Sổ cá`, `Hộ chiếu`, `Sạp`, `Thử thách`, `Dập triện`, `Bạn bè`) và tắt sạch khi đóng modal.
+- **Test hồi quy bổ sung:** Đã thêm 2 test tĩnh vào `frontend/tests/T31-chat-view.test.mjs` và `frontend/tests/T32-remote-bots.test.mjs` để khóa 3 bản sửa trên (tổng **108/108 pass**).
+
+---
+
+## 1. Kết quả từng lệnh kiểm thử
+
+| Lệnh | Kết quả | Ghi chú |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (108/108, 0 fail)** | 21 suites, `416.8 ms`. Gồm 106 test trước đó + 2 test hồi quy UI cho T31 & T32. |
+| `npm --prefix frontend run build` | **PASS (0 lỗi)** | `764 modules`, `3.21 s`. Chunk trang chủ `index-DPR-ay_D.js`: **`81.64 kB`** (gzip `26.37 kB`, file `83.927 B`) — so với Pha 7 (`81.61 kB`) tăng **`+0.04%`** (`<< 20%`). `index-sJxkt5gO.css`: `69.09 kB` (không đổi). `ChatPanel-BfFXHVjk.js`: `13.76 kB` (lazy), `online-kCoHmlgl.css`: `13.67 kB` (lazy), `transport-BElRZbZ8.js`: `19.27 kB` (lazy). Kiểm tra nội dung `index-DPR-ay_D.js`: không rò `BANNED_EXACT`, `vv-chat`, `harbor-remote-label`, `DECK_CARDS`, `rooms_full`. |
+| `node scripts/verify-t02-registry.mjs` | **PASS** | 12 ô neo V1 walkable & cách nhau ≥ 3 m, 7 lá bài cũ, 3 NPC công khai (4 tổng). |
+| `node scripts/verify-t04-terrain.mjs` | **PASS** | 12 ô neo V2 walkable, Đồi Trúc 3 tầng (`1.20 m → 2.68 m → 4.62 m`), gầm Cầu Vòm `2.93 m`, đường thuyền thông, rào Đảo Sương Mù đúng. |
+| `node scripts/cards/build-deck.mjs` | **PASS** | 58 lá (`40` thường, `16` phép, `2` đặc biệt), `git diff` trên `deckCards.js` rỗng. |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338` | **Đạt toàn bộ kịch bản & 5 vùng** | 4 vòng thoát/vào `/game3d` (`liveGL=0`, `activeAudio=0`), 5 vùng ngày/đêm/lễ hội `< 90` draw calls (`lang 66/67/72`, `doi-truc 64/65/70`, `hai-dang 68/70/76`, `cho-noi 72/74/78`, `dao-suong-mu 55/56/61`), 3 dấu mực đêm, đào kho báu, chèo/câu cá, Đảo Sương Mù, Lễ hội Hồi 4, Hộ chiếu PNG `1080×1350`, bàn phím & mobile. Chỉ gặp 4 thông báo driver SwiftShader `GPU stall due to ReadPixels` ở cuối — `0` lỗi ứng dụng / WebGL / Audio. |
+| Kiểm thử trình duyệt Pha 8 (Chrome `158.0.8127.107` headless CDP trên `vite preview`) | **PASS** | Xác nhận 5 vùng + `bots=7`, `.harbor-room-debug` không đè nút TP (cả mở & `"Gọn"`), 3 vòng SPA không rò GPU buffer, gõ `wasd` trong ô chat, chặn `Enter` trên toàn bộ modal `<dialog open>` / `.vv-modal-backdrop`, SEO/ảnh/cô lập mạng, và bố cục HUD đa kích thước. |
+
+---
+
+## 2. Số đo & vị trí đo
+
+### 2.1 Draw calls, tam giác, FPS, chuyển động bot & kiểm tra `.harbor-room-debug` ở 5 vùng (`T32`)
+Đo trên Chrome headless SwiftShader (`1280×800`, DPR 1), lấy đỉnh 4 mẫu cách nhau `400 ms`:
+
+| Vùng (`?debug&tp=`) | Tọa độ đo `(x, y, z)` | Không bot: Calls / Tris / FPS | `&bots=7`: Calls / Tris / FPS | Chênh Calls | Nhãn `Lữ khách 1..7` | `.harbor-room-debug` trong overlay & `"Gọn"` |
+|---|---:|---:|---:|---:|---|---|
+| `lang` | `(0.0, 0.74, 3.5)` | **66** / `136.950` / `8` | **68** / `138.938` / `6` | **+2** (`≤ +3`) | `7/7` hiện, `7/7` đi | Trong `[data-debug-overlay]` (`y=110.8, h=20.5`), **0 đè TP**, hiện khi `"Gọn"` |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | **64** / `132.090` / `7` | **66** / `134.078` / `7` | **+2** (`≤ +3`) | `7/7` hiện, `7/7` đi | Trong `[data-debug-overlay]` (`y=110.8, h=20.5`), **0 đè TP**, hiện khi `"Gọn"` |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | **68** / `111.320` / `8` | **70** / `113.308` / `8` | **+2** (`≤ +3`) | `7/7` hiện, `7/7` đi | Trong `[data-debug-overlay]` (`y=110.8, h=20.5`), **0 đè TP**, hiện khi `"Gọn"` |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | **72** / `123.420` / `6` | **74** / `125.408` / `8` | **+2** (`≤ +3`) | `7/7` hiện, `7/7` đi | Trong `[data-debug-overlay]` (`y=110.8, h=20.5`), **0 đè TP**, hiện khi `"Gọn"` |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | **55** / `75.478` / `10` | **57** / `77.466` / `9` | **+2** (`≤ +3`) | `7/7` hiện, `7/7` đi | Trong `[data-debug-overlay]` (`y=110.8, h=20.5`), **0 đè TP**, hiện khi `"Gọn"` |
+
+- **Ngân sách draw call:** Mọi vùng `< 90` (cao nhất `74/90` tại `cho-noi`), chênh cố định **`+2`** (`≤ +3`).
+- **Cổng `?debug`:** `/game3d?bots=7` (không có `debug`) → `hasDebug=false`, `hasRoomDebug=false`, `hasRemoteLabels=false`. `/game3d?debug&tp=lang` (không bot, ngoại tuyến) → `hasDebug=true`, `hasRoomDebug=false`.
+- **Ẩn khi ra xa:** Đứng ở `lang` (`bots=7`, `7` nhãn hiện) → bấm nút TP `dao-suong-mu` (`> 40 m`) → nhãn hiện giảm còn **`0`**, draw calls hạ xuống **`57`**.
+
+### 2.2 Vòng đời WebGL / Audio & bộ nhớ GPU (`T32` Ca 9)
+- 3 vòng SPA `/game3d?debug&tp=lang&bots=7` → bấm `← Vietverse` về `/` → `history.back()`:
+  - Cả 3 vòng: `liveGL` chuyển `1 → 0 → 1`, `activeAudio = 0`, **`0` lỗi console / WebGL / Audio / exception**.
+  - Buffer WebGL tạo mỗi phiên cố định **`+336`** (`336 → 672 → 1008`) và `deleteBuffer` tường minh **`+202`** mỗi lần rời cảnh (`202 → 404 → 606`).
+- So sánh `?debug&tp=lang` (`325` tạo / `191` xóa) vs `?debug&tp=lang&bots=7` (`336` tạo / `202` xóa): chênh **`+11` tạo / `+11` xóa** → giải phóng **100% (`11/11`)** GPU buffer của `RemotePlayers`.
+
+### 2.3 Kiểm thử Web, SEO, ảnh & cô lập mạng (`Skill: web`)
+- `/`: `title = "Vietverse | Văn hóa Việt thăng hoa"`, `1` `<h1>`, `13/13` ảnh có `alt`, `overflowX = false`, `0` lỗi console, `0` chunk online.
+- `/explore`: `title = "Vietverse | Khám Phá"`, `2/2` ảnh có `alt`, `overflowX = false`, `0` lỗi console, `0` chunk online.
+- `/profile`: `title = "Vietverse | Hồ Sơ Cá Nhân"`, `1` `<h1>`, `1/1` ảnh có `alt`, `overflowX = false`, `0` lỗi console, `0` chunk online.
+- `/game3d?offline`: `title = "Bến Vạn Sắc · Vietverse"`, `1` `<h1>`, `1/1` ảnh có `alt`, `hasChat = false`, `hasRemoteLabels = false`, `0` request `/online/`, `0` chunk `ChatPanel`/`FriendsPanel`/`transport`/`firebaseStore`/`online-*.css`, `0` lỗi console.
+
+### 2.4 Bàn phím `WASD`, chặn `Enter` trên modal & bố cục HUD (`T31`)
+- **Gõ `WASD` khi focus `#vv-chat-input` (`/game3d?debug&tp=lang`):** nhận đúng `"wasd n"`, dịch chuyển **`0.0000 m`**, ánh sáng giữ nguyên; bỏ focus và giữ `D` `600 ms` → đi **`0.5604 m`**; draw calls tại `lang` giữ mức baseline `65–66` (DOM chat không thêm draw call WebGL).
+- **Chặn phím `Enter` trên modal (`ChatPanel.jsx:173`):** Kiểm trực tiếp trên `/game3d` với bộ chọn `[role="dialog"], dialog[open], .vv-modal-backdrop`:
+  - `Bộ bài & Địa đồ` → khớp `DIV.vv-modal-backdrop[role="dialog"]`, đóng bằng `Esc` sạch.
+  - `Kho báu` → khớp `DIALOG[open].harbor-treasure-dialog`, đóng bằng `Esc` sạch.
+  - `Sổ cá` → khớp `DIALOG[open].harbor-activity-dialog`, đóng bằng `Esc` sạch.
+  - `Hộ chiếu` → khớp `DIALOG[open].vv-passport-dialog`, đóng bằng `Esc` sạch.
+- **Đo bố cục HUD (kèm `.harbor-online-bar` đã đăng nhập gồm `Trực tuyến` + `Bạn bè` có badge `3`, và `.harbor-interact` hiện):**
+
+| Viewport | Trạng thái chat | Rect `.vv-chat` (`x, y, w×h`) | % cao | Chồng lấn HUD | Chi tiết nội dung bên trong |
+|---|---|---|---:|---|---|
+| Desktop `1280×800` | Thu gọn | `(18, 643.9, 340×44)` | `5.5%` | **0 chồng lấn** | — |
+| Desktop `1280×800` | Mở (0 / 20 tin) | `(18, 507.9, 340×180)` / `(18, 367.9, 340×320)` | `22.5%` / `40.0%` | **0 chồng lấn** | 2 tab đủ chữ, ô nhập `264 px`, `listH` `76–216 px` |
+| Mobile dọc `390×844` (touch) | Thu gọn | `(18, 578, 244×44)` (`≤ 44 px`, `≤ 70vw`) | `5.2%` | **0 chồng lấn** | Trên `.harbor-stick` (`y=732`) |
+| Mobile dọc `390×844` (touch) | Mở (0 / 20 tin) | `(18, 462, 244×160)` / `(18, 284.4, 244×337.6)` | `19.0%` / `40.0%` | **0 chồng lấn** | Mép phải `262 < 266` (`.harbor-minimap`), ô nhập `168 px`, nút Gửi `56×44`, Đóng `44×44`, `listH` `56–233.6 px`, không tràn ngang |
+| Mobile ngang `844×390` (touch) | Thu gọn | `(18, 174, 340×44)` | `11.3%` | **0 chồng lấn** | Trên `.harbor-online-bar` + `.harbor-stick` |
+| Mobile ngang `844×390` (touch) | Mở (0 / 20 tin) | `(240.3, 232, 300×140)` / `(240.3, 216, 300×156)` | `35.9%` / `40.0%` | **0 chồng lấn** | Mép phải `540.3` cách `.harbor-emotes` (`646`) `105.7 px`, cách nút NPC (`650.1`) `109.8 px`, cách cả `FishingBar` (`569.5`) `29.2 px`, cách `.harbor-minimap` (`680`) `139.7 px`; ô nhập `224 px`, `listH` `36–52 px` |
+| Android ngang `740×360` (touch) | Mở (20 tin) | `(240.3, 198, 296×144)` | `40.0%` | **0 chồng lấn** | Mép phải `536.3 < 542` (`.harbor-emotes`), `listH = 40 px`, ô nhập `220 px` |
+
+---
+
+## 3. Ghi chú không chặn (cho Reviewer / cải thiện sau)
+1. **Viewport biên rất hẹp / phi-cảm-ứng khi mở chat ở `max-height: 440px`:**
+   - Trên màn hình điện thoại ngang nhỏ `667×375` (iPhone SE ngang, touch), khi mở chat (`x = 240.3..507.1`) mép phải chạm `38.1 × 36 px` vào nút đầu tiên của `.harbor-emotes` (`x = 469..655`).
+   - Trên cửa sổ desktop không cảm ứng bị kéo thấp xuống `844×390` (nhiều chuột nên `.harbor-keys` rộng `379.6 px` vẫn hiện), quy tắc `@media (max-height: 440px) and (orientation: landscape)` đặt `.vv-chat.is-open` ở `left: calc(100% + 12px)` (`x = 409.6..709.6`) sẽ đè lên `.harbor-emotes` và mép `.harbor-minimap`. Có thể siết media query thêm `and (any-pointer: coarse)` và giới hạn `width` theo không gian còn lại ở vòng đánh bóng sau.
+2. **Tab `Bạn bè` có chấm chưa đọc trên mobile dọc `390×844`:** Khi bề rộng `.vv-chat` là `244 px`, tab `Bạn bè` có `clientW = 66` vs `scrollW = 77` (chữ `Bạn bè` vẫn đọc rõ, nhưng `.vv-chat-dot` có thể bị cắt nhẹ ở mép phải nếu tên vùng quá dài).
+3. **Ghi chú giữ lại từ vòng 1 (ngoài phạm vi sửa lỗi vòng này):**
+   - `database.rules.json` đã kiểm JSON + cấu trúc tĩnh; kiểm tra emulator đầy đủ sẽ chạy ở `T27`.
+   - `RemotePlayers.jsx:60`: `hull.toNonIndexed()` / `prow.toNonIndexed()` tạo 2 `BufferGeometry` trung gian trên CPU chưa gọi `.dispose()` (đã xác nhận 0 rò bộ nhớ GPU `11/11`).
+   - `roomService.js:85-96` (`readRooms`): dừng sau phòng rỗng đầu tiên đúng spec `T22`; khi làm `T33` cần đọc thêm các phòng trong `preferRoomIds`.

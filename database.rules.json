@@ -143,6 +143,183 @@
             }
           }
         }
+      },
+      "chat": {
+        "region": {
+          "$region": {
+            ".read": "auth != null && $region.matches(/^(lang|doi-truc|hai-dang|cho-noi|dao-suong-mu)$/)",
+            ".indexOn": ["at"],
+            "$msg": {
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('from').val() == auth.uid && $region.matches(/^(lang|doi-truc|hai-dang|cho-noi|dao-suong-mu)$/) && (!root.child('online/chatMeta/' + auth.uid + '/lastMessageAt').exists() || root.child('online/chatMeta/' + auth.uid + '/lastMessageAt').val() <= now - 2000) && newData.parent().parent().parent().parent().child('chatMeta/' + auth.uid + '/lastMessageAt').val() == now) || (data.exists() && !newData.exists() && (data.child('from').val() == auth.uid || data.child('at').val() < now - 86400000)))",
+              ".validate": "newData.hasChildren(['from', 'name', 'text', 'at'])",
+              "from": {
+                ".validate": "newData.isString() && newData.val() == auth.uid"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 240"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() == now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      },
+      "dm": {
+        "$pair": {
+          ".read": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+          ".indexOn": ["at"],
+          "$msg": {
+            ".write": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid)) && ((!data.exists() && newData.exists() && newData.child('from').val() == auth.uid && root.child('online/friends/' + auth.uid + '/' + $pair.replace(auth.uid, '').replace('_', '')).exists() && !root.child('online/blocks/' + $pair.replace(auth.uid, '').replace('_', '') + '/' + auth.uid).exists() && (!root.child('online/chatMeta/' + auth.uid + '/lastMessageAt').exists() || root.child('online/chatMeta/' + auth.uid + '/lastMessageAt').val() <= now - 2000) && newData.parent().parent().parent().child('chatMeta/' + auth.uid + '/lastMessageAt').val() == now) || (data.exists() && !newData.exists() && data.child('at').val() < now - 2592000000))",
+            ".validate": "newData.hasChildren(['from', 'text', 'at'])",
+            "from": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 240"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "dmIndex": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          "$other": {
+            ".write": "auth != null && (auth.uid == $uid || (auth.uid == $other && root.child('online/friends/' + $uid + '/' + $other).exists()))",
+            ".validate": "newData.hasChildren(['at', 'from', 'last'])",
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "from": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "last": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "$other2": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "dmRead": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
+          "$other": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "chatMeta": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          "lastMessageAt": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "newData.isNumber() && newData.val() == now"
+          }
+        }
+      },
+      "reports": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid == $uid || root.child('online/admins/' + auth.uid).val() == true)",
+          "$reportId": {
+            ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['target', 'channel', 'messageId', 'text', 'reason', 'at'])",
+            "target": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "channel": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "messageId": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "reason": {
+              ".validate": "newData.isString() && newData.val().matches(/^(spam|harass|inappropriate|other)$/)"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": false
+        }
+      },
+      "rooms": {
+        "$room": {
+          ".read": "auth != null && $room.matches(/^kp-([1-9]|1[0-9]|20)$/)",
+          "seats": {
+            "$seat": {
+              ".write": "auth != null && $room.matches(/^kp-([1-9]|1[0-9]|20)$/) && $seat.matches(/^[0-7]$/) && ((newData.val() == auth.uid && (!data.exists() || data.val() == auth.uid || !root.child('online/rooms/' + $room + '/players/' + data.val()).exists() || root.child('online/rooms/' + $room + '/players/' + data.val() + '/at').val() < now - 60000)) || (!newData.exists() && (data.val() == auth.uid || !root.child('online/rooms/' + $room + '/players/' + data.val()).exists() || root.child('online/rooms/' + $room + '/players/' + data.val() + '/at').val() < now - 60000)))",
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            }
+          },
+          "players": {
+            "$uid": {
+              ".write": "auth != null && $room.matches(/^kp-([1-9]|1[0-9]|20)$/) && (auth.uid == $uid || (!newData.exists() && data.child('at').val() < now - 60000))",
+              ".validate": "newData.hasChildren(['seat', 'j', 'n', 'c', 'x', 'z', 'f', 'a', 's', 'at']) && newData.parent().parent().child('seats/' + newData.child('seat').val()).val() == $uid",
+              "seat": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 == 0"
+              },
+              "j": {
+                ".validate": "newData.isNumber()"
+              },
+              "n": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "c": {
+                ".validate": "newData.isString() && newData.val().length <= 16"
+              },
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= -80 && newData.val() <= 80"
+              },
+              "z": {
+                ".validate": "newData.isNumber() && newData.val() >= -80 && newData.val() <= 80"
+              },
+              "f": {
+                ".validate": "newData.isNumber() && newData.val() >= -3.2 && newData.val() <= 3.2"
+              },
+              "a": {
+                ".validate": "newData.isNumber() && (newData.val() == 0 || newData.val() == 1)"
+              },
+              "s": {
+                ".validate": "newData.isNumber()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() == now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
       }
     },
     "$legacy": {

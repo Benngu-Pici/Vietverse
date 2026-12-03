@@ -142,25 +142,25 @@
 
 ## Pha 8 · Online · Chat & Nhiều Người Trong Thế Giới 3D
 
-- [ ] T21 — Chat (logic + dịch vụ): nhắn riêng 1-1 giữa bạn bè, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo
+- [x] T21 — Chat (logic + dịch vụ): nhắn riêng 1-1 giữa bạn bè, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo
   - **Skill:** web
   - **Spec:** `docs/specs/T21.md`
   - **Phạm vi:** tạo `online/logic/chatFilter.js`, `online/logic/bannedWords.js`, `online/logic/rateLimit.js`, `online/transport/chatService.js`; sửa `online/transport/index.js`, `database.rules.json` (nhánh `online/chat`, `online/dm`, `online/chatMeta`, `online/reports`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T21-*.test.mjs` xanh (cắt 240 ký tự, chặn tin < 2 s, che từ cấm có/không dấu, ẩn tin người bị chặn, chỉ lấy 30 tin mới nhất, báo cáo lưu bản sao tin); rules có kiểm `from == auth.uid`, `at == now`, độ dài và khoảng cách 2 s.
 
-- [ ] T31 — Giao diện chat trong `/game3d` (kênh Vùng / Bạn bè, báo cáo, chặn)
+- [x] T31 — Giao diện chat trong `/game3d` (kênh Vùng / Bạn bè, báo cáo, chặn)
   - **Skill:** web
   - **Spec:** `docs/specs/T31.md`
   - **Phạm vi:** tạo `frontend/src/components/online/ChatPanel.jsx`, `online/logic/chatView.js`, `online/hooks/useChat.js`; sửa `components/online/online.css`, `game/GameRoute.jsx`.
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T31-*.test.mjs` xanh (reducer `chatView`: đổi kênh theo vùng, đếm chưa đọc, giữ nháp theo kênh); gõ chữ W/A/S/D trong ô chat không làm nhân vật đi; panel thu gọn không che joystick cảm ứng ở 390×844; draw calls không đổi.
 
-- [ ] T22 — Phòng khám phá & đồng bộ vị trí (logic + dịch vụ): ghế 0..7, chọn phòng, chủ phòng, 4 Hz khi di chuyển, nội suy
+- [x] T22 — Phòng khám phá & đồng bộ vị trí (logic + dịch vụ): ghế 0..7, chọn phòng, chủ phòng, 4 Hz khi di chuyển, nội suy
   - **Skill:** game
   - **Spec:** `docs/specs/T22.md`
   - **Phạm vi:** tạo `online/logic/positionCodec.js`, `online/logic/interpolation.js`, `online/logic/roomPick.js`, `online/logic/hostElection.js`, `online/transport/roomService.js`; sửa `online/transport/index.js`, `database.rules.json` (nhánh `online/rooms`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T22-*.test.mjs` xanh (chọn phòng còn ghế, phòng 8 người từ chối người thứ 9, chủ phòng chuyển giao khi rời, đứng yên không gửi, nội suy/ngoại suy ≤ 250 ms, dịch chuyển > 8 m thì nhảy thẳng, onDisconnect giải phóng ghế).
 
-- [ ] T32 — Hiển thị người chơi khác trong cảnh 3D (InstancedMesh, nhãn tên, bong bóng chat) + `?debug&bots=N`
+- [x] T32 — Hiển thị người chơi khác trong cảnh 3D (InstancedMesh, nhãn tên, bong bóng chat) + `?debug&bots=N`
   - **Skill:** game
   - **Spec:** `docs/specs/T32.md`
   - **Phạm vi:** tạo `frontend/src/game/actors/RemotePlayers.jsx`, `frontend/src/game/ui/RemoteLabels.jsx`, `online/logic/bots.js`, `online/hooks/useRoom.js`; sửa `game/world/Voyage.jsx`, `game/GameRoute.jsx`, `game.css`.

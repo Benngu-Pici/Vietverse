@@ -36,7 +36,7 @@ switch ($Agent) {
   'architect' { $exe = 'claude'; $args2 = @('--agent', 'architect', '--permission-mode', 'acceptEdits', '--allowedTools') + $allowArchitect + @('--disallowedTools') + $deny }
   'builder'   { $exe = 'claude'; $args2 = @('--agent', 'builder', '--permission-mode', 'acceptEdits', '--allowedTools') + $allowBuilder + @('--disallowedTools') + $deny }
   'qa'        { $m = if ($Model) { $Model } else { 'gemini-pro-orchestrator-neon' }; $exe = 'agy'; $args2 = @('--agent', 'qa-tester', '--model', $m, '--settings', (Join-Path $Root 'agy-settings.json')) }
-  'reviewer'  { $m = if ($Model) { $Model } else { 'claude-opus-5-5-high' }; $exe = 'agy'; $args2 = @('--agent', 'reviewer', '--model', $m, '--settings', (Join-Path $Root 'agy-settings-review.json')) }
+  'reviewer'  { $m = if ($Model) { $Model } else { 'gemini-4-hydrogen-high' }; $exe = 'agy'; $args2 = @('--agent', 'reviewer', '--model', $m, '--settings', (Join-Path $Root 'agy-settings-review.json')) }
 }
 if ($Model -and $exe -eq 'claude') { $args2 += @('--model', $Model) }
 
