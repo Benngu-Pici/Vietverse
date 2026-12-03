@@ -1,17 +1,17 @@
 # Graph Report - Vietverse - demo  (2026-12-03)
 
 ## Corpus Check
-- 235 files · ~399,985 words
+- 249 files · ~406,980 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .glb 10, (none) 5, .mind 4)
 
 ## Summary
-- 1890 nodes · 4265 edges · 113 communities (102 shown, 11 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 187 edges (avg confidence: 0.92)
+- 2009 nodes · 4390 edges · 134 communities (119 shown, 15 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 192 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `42df9b97`
+- Built from commit: `7ef44133`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,16 +37,16 @@
 - data.js
 - three
 - Voyage.jsx
-- surface
+- properties
 - package.json
-- Vietverse · Kỹ năng Web
+- getDeckCard
 - soundscape
 - GameRoute.jsx
 - ChatPanel.jsx
 - orchestrator.ps1
 - LivingWorld.jsx
 - useHarborProgress.js
-- terrain.js
+- Vietverse · Kỹ năng Game 3D
 - neo4j
 - T21 · Chat (logic + dịch vụ): nhắn riêng 1-1, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo
 - chapters.js
@@ -64,7 +64,7 @@
 - T33 · Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội
 - TreasureMapModal.jsx
 - AGENTS.md — Quy Ước Làm Việc Cho AI Agent (Vietverse · Bến Vạn Sắc)
-- profileService.js
+- T27 · Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người
 - config.js
 - QA / Tester · Vietverse Bến Vạn Sắc
 - Reviewer / Auditor · Vietverse Bến Vạn Sắc
@@ -87,42 +87,63 @@
 - T35-card-duel.test.mjs
 - matchMachine.js
 - HANDOFF — Pha 6 · lô T28 (vòng sửa sau QA/Review FAIL)
-- LOG — Nhật Ký Tiến Độ Mở Rộng Quần Đảo Bến Vạn Sắc (V2)
-- HomePage.jsx
+- NpcManager.jsx
+- P9-online-regression.test.mjs
 - DebugOverlay.jsx
 - roomService.js
-- verifyOfflineSolo
+- LOG.md
 - build-deck.mjs
 - T35 · Minigame Ghép Thẻ đối kháng 2 người — **ĐANG CHỜ NGƯỜI DÙNG CHỐT LUẬT** (`[~]`)
 - bots.js
 - T26 · Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)
-- boatRace.js
+- index.js
 - 2. Số đo & vị trí đo
 - playtest-expedition.mjs
 - HANDOFF — Builder · Pha 10 · Vòng sửa lỗi theo QA_REPORT.md / REVIEW.md (FAIL)
 - T21-chat.test.mjs
-- T27 · Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người
+- memoryStore.js
 - FriendsPanel.jsx
 - T28 — Thẻ bài phần 2 · Thay ảnh bài cũ bằng `DECK_CARDS`, gắn 7 Mảnh Ấn với lá mới
-- NpcManager.jsx
-- ProfilePage.jsx
+- properties
+- usePlayerLook.js
 - config.js
 - shopItems.js
 - T25 · Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao
 - Bảng kiểm thử online · 3 tài khoản (T27)
-- T35-card-duel.test.mjs
-- CoopSites.jsx
+- ONLINE_DESIGN.md
+- index.js
 - Báo Cáo QA (VERIFY) — Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người (Vòng Xác Nhận Sau Sửa Lỗi)
-- ExplorePage.jsx
+- CoopSites.jsx
 - T23 · Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game
-- T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)
-- vvLearn.js
-- LOG.md
-- PLUGIN_REQUIRED
+- verify-t02-registry.mjs
+- ref_node_url
+- HANDOFF — Builder · Pha 11 · Vòng sửa lỗi (QA FAIL + Review FAIL)
+- verifyOfflineSolo
 - surface
 - ChallengeModal.jsx
-- Brief · T28 Thẻ bài phần 2 (chốt 2026-12-03, người dùng giao Claude quyết định)
+- properties
+- CardDuelGame
+- friends.js
+- presence.js
+- height
+- T20 · Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ
+- HANDOFF — Builder · Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè
+- T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)
+- ohmygame.json
+- T34 · Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)
+- T22-rooms-sync.test.mjs
+- RemotePlayers.jsx
+- items
+- board.schema.json
+- id
+- useFriends.js
+- target
+- viewport
+- ModelBoundary
+- canvas/AGENTS.md
+- canvas/README.md
 - EMPTY_LOBBIES
+- PLUGIN_REQUIRED
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 73 edges
@@ -139,59 +160,59 @@
 ## Surprising Connections (you probably didn't know these)
 - `3. Schema RTDB & rules` --references--> `replayDuel()`  [INFERRED]
   docs/specs/T35.md → frontend/src/online/logic/cardDuel.js
-- `Lỗi 2 · `useMatch` kéo người chơi quay lại sau khi rời trận / kẹt ở sảnh `stale` (T25)` --references--> `useMatch()`  [INFERRED]
-  LOG.md → frontend/src/online/hooks/useMatch.js
+- `Bảng thay thế` --references--> `summarizePresence()`  [INFERRED]
+  docs/ONLINE_DESIGN.md → frontend/src/online/logic/presence.js
+- `2026-12-01 17:19 · T08..T10 (hoàn tất Pha 3) — 15 Kho Báu 3D, Radar Rồng Hồng, Bản Đồ Xé Mảnh & 4 Câu Đố Môi Trường` --references--> `TreasureMapModal()`  [INFERRED]
+  LOG.md → frontend/src/game/ui/TreasureMapModal.jsx
 - `Ước tính băng thông (hạn Spark 10 GB tải xuống/tháng, 100 kết nối đồng thời)` --references--> `useHarborProgress()`  [INFERRED]
   docs/ONLINE_DESIGN.md → frontend/src/game/progress/useHarborProgress.js
 - `4. Thưởng vào ví hiện có — `useHarborProgress.js`` --references--> `useHarborProgress()`  [INFERRED]
   docs/specs/T24.md → frontend/src/game/progress/useHarborProgress.js
-- `2026-12-01 15:54 · T07 — Minimap giấy dó mực tàu (`MinimapHud.jsx`)` --references--> `terrainHeight()`  [INFERRED]
-  LOG.md → frontend/src/game/world/terrain.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (113 total, 11 thin omitted)
+## Communities (134 total, 15 thin omitted)
 
 ### Community 0 - "cardDuel.js"
-Cohesion: 0.16
-Nodes (23): 5. Ca kiểm thử (`frontend/tests/T35-*.test.mjs`), CARD_BY_ID, CardDuelGame(), ERROR_TEXT, PLAYER_COLORS, createRng(), applyMove(), buildDuelLayout() (+15 more)
+Cohesion: 0.14
+Nodes (25): 5. Ca kiểm thử (`frontend/tests/T35-*.test.mjs`), CARD_BY_ID, ERROR_TEXT, PLAYER_COLORS, applyMove(), buildDuelLayout(), createDuelPlugin(), DUEL_CARDS (+17 more)
 
 ### Community 1 - "react"
-Cohesion: 0.21
-Nodes (16): App(), GameRoute, PreserveQueryRedirect(), LegacyModuleHost(), RouteTransition(), AdminArPage(), AdminDashboardPage(), AdminExplorePage() (+8 more)
+Cohesion: 0.06
+Nodes (63): App(), GameRoute, PreserveQueryRedirect(), AmbientParticles(), ChatWidget(), escapeHtml(), formatMessage(), SUGGESTIONS (+55 more)
 
 ### Community 2 - "Archipelago.jsx"
-Cohesion: 0.16
-Nodes (30): beamBetween(), box(), colorPart(), DRUM_PLAZA, DRUM_SOCKETS, finishParts(), makeBambooHill(), makeBridges() (+22 more)
+Cohesion: 0.12
+Nodes (42): BOOST_FROM, BOOST_HALF_WIDTH, BOOST_TO, RACE_HALF_WIDTH, beamBetween(), box(), colorPart(), DRUM_SOCKETS (+34 more)
 
 ### Community 3 - "ground.js"
-Cohesion: 0.06
-Nodes (43): NPC_ANCHOR_BY_ID, NPC_ANCHORS, DEFAULT_APPEARANCE, DEFAULT_NPC_BY_ID, DEFAULT_NPCS, normalizeDialogue(), normalizeNpcRecord(), RAW_DEFAULT_NPCS (+35 more)
+Cohesion: 0.12
+Nodes (23): bankHeight(), bankRings, BRIDGE_END, bridgePosts, CAMERA_ANGLE, canRow(), clearLine(), deckHeight() (+15 more)
 
 ### Community 4 - "Adventure.jsx"
-Cohesion: 0.22
-Nodes (9): Journey(), close(), story(), sync(), travel(), numeral(), commit(), initial (+1 more)
+Cohesion: 0.21
+Nodes (12): actions, Adventure(), Journey(), close(), story(), sync(), travel(), numeral() (+4 more)
 
 ### Community 5 - "test_ai.py"
 Cohesion: 0.12
 Nodes (12): chat(), health(), index(), is_rate_limited(), serve_file_or_page(), ask(), find_col(), looks_corrupted() (+4 more)
 
 ### Community 6 - "GlbTravelers.jsx"
-Cohesion: 0.24
-Nodes (18): Explorer(), ImportedActor(), LittleDragon(), ModelBoundary, AccessoryMesh(), DragonNeckwear(), DragonScarfTail(), lanternGeometry() (+10 more)
+Cohesion: 0.29
+Nodes (17): ImportedActor(), LittleDragon(), AccessoryMesh(), DragonNeckwear(), DragonScarfTail(), lanternGeometry(), neckwearGeometry(), paintedMesh() (+9 more)
 
 ### Community 7 - "coop.js"
-Cohesion: 0.13
-Nodes (18): STONE_LANTERNS, COOP_BY_ID, COOP_CHALLENGES, COOP_RESULT_COOLDOWN_MS, coopClaimId(), dayKey(), evaluateCoop(), pad2() (+10 more)
+Cohesion: 0.28
+Nodes (12): useCoopChallenges(), COOP_CHALLENGES, COOP_RESULT_COOLDOWN_MS, coopAvailable(), coopClaimId(), coopLitMask(), coopSiteNear(), dayKey() (+4 more)
 
 ### Community 8 - "build_travelers.py"
 Cohesion: 0.17
 Nodes (15): ao_dai(), bands(), build(), build_female(), build_studio(), figure(), hair_cap(), joint() (+7 more)
 
 ### Community 9 - "playtest-harbor.mjs"
-Cohesion: 0.12
-Nodes (12): [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot], cliArgs, downloads, errors, netWatch, ONLINE_PERF_REGIONS, onlinePerf, pending (+4 more)
+Cohesion: 0.11
+Nodes (15): [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot], cliArgs, closeWithEscape(), downloads, errors, key(), netWatch, ONLINE_PERF_REGIONS (+7 more)
 
 ### Community 10 - "VV"
 Cohesion: 0.25
@@ -226,48 +247,48 @@ Cohesion: 0.12
 Nodes (14): three@0.170.0, clueWords, guides, keepers, legacy, stops, trails, workshop() (+6 more)
 
 ### Community 21 - "Voyage.jsx"
-Cohesion: 0.07
-Nodes (42): 3. Nối vào cảnh — `Voyage.jsx`, `BoatRace.jsx`, crossesRaceGate(), raceBoostAt(), treasureIsUnlocked(), treasureIsVisible(), MIST_SHRINE, CAMERA_ANGLE, clearLine() (+34 more)
+Cohesion: 0.08
+Nodes (40): 3. Nối vào cảnh — `Voyage.jsx`, `BoatRace.jsx`, crossesRaceGate(), raceBoostAt(), treasureIsUnlocked(), treasureIsVisible(), MIST_SHRINE, clearLine(), isOnBridge() (+32 more)
 
-### Community 22 - "surface"
-Cohesion: 0.14
-Nodes (19): createBannerTexture(), createSignTexture(), StoryKeepers(), VietverseBrandSignage(), WorldRestoration(), getNpcAnchor(), accessoryShop, cabins (+11 more)
+### Community 22 - "properties"
+Cohesion: 0.05
+Nodes (40): additionalProperties, additionalProperties, properties, required, type, type, description, maximum (+32 more)
 
 ### Community 23 - "package.json"
 Cohesion: 0.10
-Nodes (22): dependencies, firebase@^10.14.1, react@^18.3.1, react-dom@^18.3.1, react-router-dom@^6.28.0, @react-three/drei@9.122.0, @react-three/fiber@8.18.0, devDependencies (+14 more)
+Nodes (21): dependencies, firebase@^10.14.1, react@^18.3.1, react-dom@^18.3.1, react-router-dom@^6.28.0, @react-three/drei@9.122.0, @react-three/fiber@8.18.0, devDependencies (+13 more)
 
-### Community 24 - "Vietverse · Kỹ năng Web"
-Cohesion: 0.29
-Nodes (6): 1. Đồng bộ dữ liệu (Firebase Auth + RTDB/Firestore), 2. SEO & truy cập, 3. Hiệu năng tải trang, 4. Thẩm mỹ & cấu trúc, 5. Tự kiểm trước khi bàn giao, Vietverse · Kỹ năng Web
+### Community 24 - "getDeckCard"
+Cohesion: 0.14
+Nodes (12): 1. Đồng bộ dữ liệu (Firebase Auth + RTDB/Firestore), 2. SEO & truy cập, 3. Hiệu năng tải trang, 4. Thẩm mỹ & cấu trúc, 5. Tự kiểm trước khi bàn giao, Vietverse · Kỹ năng Web, 7 Mảnh Ấn → lá trong bộ mới (`DECK_CARDS`), Brief · T28 Thẻ bài phần 2 (chốt 2026-12-03, người dùng giao Claude quyết định) (+4 more)
 
 ### Community 25 - "soundscape"
 Cohesion: 0.10
 Nodes (23): makeAmbience(), makeEffectNoise(), NIGHT_LEVEL, REGION_MIX, soundscape(), noise(), notes(), tone() (+15 more)
 
 ### Community 26 - "GameRoute.jsx"
-Cohesion: 0.08
-Nodes (31): 4. UI — `frontend/src/components/online/RaceMatchHud.jsx`, countFishingHauls(), Joystick(), useHelm(), CanvasBoundary, ChatPanel, debugNow(), EmoteIcon() (+23 more)
+Cohesion: 0.09
+Nodes (24): 4. UI — `frontend/src/components/online/RaceMatchHud.jsx`, countFishingHauls(), Joystick(), useHelm(), CanvasBoundary, ChatPanel, debugNow(), EmoteIcon() (+16 more)
 
 ### Community 27 - "ChatPanel.jsx"
-Cohesion: 0.08
-Nodes (36): ChatPanel(), errorText(), hhmm(), isTypingTarget(), pad2(), REASON_LABELS, SenderMenu(), EMPTY (+28 more)
+Cohesion: 0.07
+Nodes (43): ChatPanel(), errorText(), hhmm(), isTypingTarget(), pad2(), REASON_LABELS, SenderMenu(), EMPTY (+35 more)
 
 ### Community 28 - "orchestrator.ps1"
 Cohesion: 0.16
 Nodes (15): Cleanup-OrphanPreview(), Clear-BatchFiles(), Finalize-Batch(), First-Line(), Get-NextBatch(), Get-WorkspaceStamp(), Mark-TasksDone(), Notify() (+7 more)
 
 ### Community 29 - "LivingWorld.jsx"
-Cohesion: 0.13
-Nodes (28): PlacedSeals(), AtmosphereParticles(), BambooGrove(), COLOR, DUMMY, EffectParticles(), FESTIVAL_COLORS, FestivalLights() (+20 more)
+Cohesion: 0.15
+Nodes (25): AtmosphereParticles(), BambooGrove(), COLOR, DUMMY, EffectParticles(), FESTIVAL_COLORS, FestivalLights(), FloatingSampan() (+17 more)
 
 ### Community 30 - "useHarborProgress.js"
 Cohesion: 0.24
 Nodes (20): applyShopAction(), sanitizeShop(), activitiesFrom(), addExpedition(), applyOnlineReward(), EMPTY_STATE, expeditionFrom(), GUEST (+12 more)
 
-### Community 31 - "terrain.js"
-Cohesion: 0.06
-Nodes (50): BOAT_HEADROOM, BOAT_HULL_RADIUS, BOAT_MIN_DEPTH, BRIDGE_META, bridgeAt(), bridgeClearance(), canRow(), DRY_LAND_HEIGHT (+42 more)
+### Community 31 - "Vietverse · Kỹ năng Game 3D"
+Cohesion: 0.29
+Nodes (6): 1. Vòng lặp cập nhật (`useFrame`), 2. Bộ nhớ & vòng đời, 3. Ngân sách hiển thị, 5. Thẩm mỹ, 6. Tự kiểm trước khi bàn giao, Vietverse · Kỹ năng Game 3D
 
 ### Community 32 - "neo4j"
 Cohesion: 0.12
@@ -278,11 +299,11 @@ Cohesion: 0.17
 Nodes (11): 1. Hằng số (`online/config.js`), 2. Schema RTDB, 3. Logic thuần, 4. `online/transport/chatService.js`, 5. Ca kiểm thử (`frontend/tests/T21-*.test.mjs`), 6. Ràng buộc, 7. Câu hỏi chờ người dùng (không chặn — đã đặt mặc định), `online/logic/bannedWords.js` (+3 more)
 
 ### Community 34 - "chapters.js"
-Cohesion: 0.16
-Nodes (21): ATLAS_ENTRIES, canAccessMistIsland(), CHAPTER_BY_ID, CHAPTERS, countHeritageSeals(), HERITAGE_SEALS, MIST_SEALS_REQUIRED, MIST_SHRINE_SEAL (+13 more)
+Cohesion: 0.15
+Nodes (22): ATLAS_ENTRIES, canAccessMistIsland(), CHAPTER_BY_ID, CHAPTERS, countHeritageSeals(), HERITAGE_SEALS, MIST_SEALS_REQUIRED, MIST_SHRINE_SEAL (+14 more)
 
 ### Community 35 - "T25-match-framework.test.mjs"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (5): __dirname, loadMatchMachine(), loadMatchService(), REPO_ROOT, SRC_DIR
 
 ### Community 36 - "T22 · Phòng khám phá & đồng bộ vị trí (logic + dịch vụ)"
@@ -295,11 +316,11 @@ Nodes (11): FISH, FISHING_DURATION, FISHING_LOOT_BY_ID, fishingCatch(), fishingN
 
 ### Community 38 - "puzzleActivity.js"
 Cohesion: 0.14
-Nodes (18): activatePuzzle(), advancePuzzles(), beacon, createPuzzleActivity(), distanceTo(), DRUM_NOTES, expeditionSurface(), failDrum() (+10 more)
+Nodes (20): DRUM_PLAZA, activatePuzzle(), advancePuzzles(), beacon, distanceTo(), DRUM_NOTES, expeditionSurface(), failDrum() (+12 more)
 
 ### Community 39 - "P10-online-regression.test.mjs"
-Cohesion: 0.13
-Nodes (26): 2.2 `cardCatalog.js` (sửa, giữ API), RACE_MOORING, RACE_REWARD, CARD_BY_ID, CARD_CATALOG, DECK_CARD_BY_ID, getCardById(), getCardImage() (+18 more)
+Cohesion: 0.17
+Nodes (17): RACE_BOOST, RACE_GATES, RACE_MOORING, RACE_REWARD, RACE_SECONDS, ROUTE, CARD_BY_ID, CARD_CATALOG (+9 more)
 
 ### Community 40 - "T29 · Hiện diện online/offline/đang chơi nhiều tab + công tắc online"
 Cohesion: 0.20
@@ -311,39 +332,39 @@ Nodes (8): Clean-StaleArtifacts(), Cleanup-OrphanPreview(), Notify(), Remove-Tem
 
 ### Community 42 - "T28-seal-cards.test.mjs"
 Cohesion: 0.12
-Nodes (13): resolveNpcCardImage(), DECK_IMAGE_DIR, DECK_THUMB_DIR, SEAL_CARD_BY_LEGACY_ID, SEAL_CARDS, SEAL_SOURCE, __dirname, EXPECTED_SEALS (+5 more)
+Nodes (16): DECK_CARD_BY_ID, DECK_IMAGE_DIR, DECK_THUMB_DIR, getArLink(), getSealCard(), SEAL_CARD_BY_LEGACY_ID, SEAL_CARDS, SEAL_SOURCE (+8 more)
 
 ### Community 43 - "TeamPanel.jsx"
-Cohesion: 0.17
-Nodes (14): ERROR_TEXT, errorText(), LeaderHat(), remainText(), TeamPanel(), TEAM_INVITE_TTL_MS, TEAM_MAX, EMPTY (+6 more)
+Cohesion: 0.22
+Nodes (11): ERROR_TEXT, errorText(), LeaderHat(), remainText(), TeamPanel(), TeamPanel, TEAM_INVITE_TTL_MS, TEAM_MAX (+3 more)
 
 ### Community 44 - "T32 · Hiển thị người chơi khác trong cảnh 3D (InstancedMesh, nhãn tên, bong bóng chat) + `?debug&bots=N`"
 Cohesion: 0.20
 Nodes (9): 1. Ngân sách & hiệu năng (bắt buộc), 2. Logic thuần `online/logic/bots.js`, 3. Hook `online/hooks/useRoom.js`, 4. `game/actors/RemotePlayers.jsx`, 5. `game/ui/RemoteLabels.jsx` (DOM, ngoài Canvas), 6. Nối `GameRoute.jsx`, 7. Ca kiểm thử, 8. Ràng buộc (+1 more)
 
 ### Community 45 - "terrainHeight"
-Cohesion: 0.09
-Nodes (30): 1. Vòng lặp cập nhật (`useFrame`), 2. Bộ nhớ & vòng đời, 3. Ngân sách hiển thị, 4. Mã nguồn sẵn có cần dùng lại, 5. Thẩm mỹ, 6. Tự kiểm trước khi bàn giao, Vietverse · Kỹ năng Game 3D, buildBaseMapCanvas() (+22 more)
+Cohesion: 0.05
+Nodes (70): 4. Mã nguồn sẵn có cần dùng lại, buildBaseMapCanvas(), LABEL_OFFSETS, mapCoordinate(), MinimapHud(), drawBackdrop(), applyRamp(), ARCH_THICKNESS (+62 more)
 
 ### Community 46 - "T33 · Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội"
 Cohesion: 0.20
 Nodes (9): 1. Schema bổ sung, 2. Thay đổi service, 3. Logic thuần (`online/logic/teams.js` thêm), 4. Nối, 5. Ca kiểm thử (`frontend/tests/T33-*.test.mjs`), 6. Ràng buộc, `chatService` (T21), T33 · Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội (+1 more)
 
 ### Community 47 - "TreasureMapModal.jsx"
-Cohesion: 0.20
-Nodes (14): HERITAGE_CHESTS, MAP_FRAGMENTS, MAP_PICKUPS, TREASURE_BY_ID, TREASURES, paintMap(), paperPieces, projectX() (+6 more)
+Cohesion: 0.22
+Nodes (13): HERITAGE_CHESTS, MAP_FRAGMENTS, MAP_PICKUPS, TREASURE_BY_ID, TREASURES, paintMap(), paperPieces, projectX() (+5 more)
 
 ### Community 48 - "AGENTS.md — Quy Ước Làm Việc Cho AI Agent (Vietverse · Bến Vạn Sắc)"
 Cohesion: 0.20
 Nodes (9): 0. Phân Vai Agent, 1. Lệnh Chạy & Kiểm Thử Chuẩn, 2. Cấu Trúc Thư Mục `frontend/src/game/`, 3. Quy Tắc Bắt Buộc Cho Mọi Lần Chạy Agent, AGENTS.md — Quy Ước Làm Việc Cho AI Agent (Vietverse · Bến Vạn Sắc), Kiểm thử, Quy tắc định tuyến model Antigravity (Model Routing), Đường dẫn kiểm thử nhanh trên trình duyệt (+1 more)
 
-### Community 49 - "profileService.js"
-Cohesion: 0.16
-Nodes (16): 1. Hằng số & logic thuần — `online/logic/quiz.js`, 2. Schema RTDB, 3. `online/transport/matchService.js` (thêm), 4. UI — `frontend/src/components/online/QuizGame.jsx`, 5. Ca kiểm thử (`frontend/tests/T34-*.test.mjs`), 6. Ràng buộc, 7. Câu hỏi chờ người dùng (không chặn), T34 · Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`) (+8 more)
+### Community 49 - "T27 · Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người"
+Cohesion: 0.20
+Nodes (9): 1. Kiểm tĩnh rules — `scripts/check-rules.mjs` (tạo mới), 2. Rà & sửa `database.rules.json`, 3. `firebase.json`, 4. `docs/ONLINE_TEST_CHECKLIST.md` (tạo mới) — bảng kiểm thử 3 tài khoản, 5. Playtest — `scripts/playtest-harbor.mjs`, 6. Ca kiểm thử (`frontend/tests/T27-*.test.mjs`), 7. Ràng buộc, 8. Câu hỏi chờ người dùng (không chặn task — ảnh hưởng việc deploy) (+1 more)
 
 ### Community 50 - "config.js"
-Cohesion: 0.08
-Nodes (32): DM_RETENTION_MS, FRIEND_CODE_ALPHABET, FRIEND_CODE_LENGTH, FRIEND_CODE_PREFIX, INTERP_DELAY_MS, INTERP_MAX_EXTRAP_MS, INTERP_SNAP_DIST, NAME_MIN (+24 more)
+Cohesion: 0.15
+Nodes (15): INTERP_DELAY_MS, INTERP_MAX_EXTRAP_MS, INTERP_SNAP_DIST, POSE_KEEPALIVE_MS, POSE_MIN_MOVE, POSE_MIN_TURN, WORLD_LIMIT, lerpAngle() (+7 more)
 
 ### Community 51 - "QA / Tester · Vietverse Bến Vạn Sắc"
 Cohesion: 0.33
@@ -354,12 +375,12 @@ Cohesion: 0.33
 Nodes (5): Danh mục kiểm tra, Mức độ, Phạm vi rà, Reviewer / Auditor · Vietverse Bến Vạn Sắc, Đầu ra (in ra màn hình, không ghi file)
 
 ### Community 53 - "teams.js"
-Cohesion: 0.27
-Nodes (13): asMap(), canInvite(), freeTeamSlot(), initialOf(), inviteValid(), nextLeader(), teammateDots(), teamRoster() (+5 more)
+Cohesion: 0.32
+Nodes (11): asMap(), canInvite(), freeTeamSlot(), initialOf(), inviteValid(), nextLeader(), teammateDots(), teamRoster() (+3 more)
 
 ### Community 54 - "until"
-Cohesion: 0.35
-Nodes (17): at(), click(), clickControl(), evaluate(), measure(), pause(), pngDownload(), query() (+9 more)
+Cohesion: 0.42
+Nodes (13): at(), click(), clickControl(), measure(), pause(), pngDownload(), query(), stats() (+5 more)
 
 ### Community 55 - "architect.md"
 Cohesion: 0.33
@@ -378,72 +399,72 @@ Cohesion: 0.10
 Nodes (19): 1. Kiến trúc chung, 2. Interface `OnlineStore` (cả firebaseStore và memoryStore cài đúng), 3. Quy ước dữ liệu & rules, 4. Quy ước kiểm thử (QA), 5.1 `online/config.js`, 5.2 `online/logic/friendCode.js`, 5.3 `online/logic/names.js`, 5.4 Schema RTDB (+11 more)
 
 ### Community 63 - "useOnline"
-Cohesion: 0.05
-Nodes (47): Bảng thay thế, Chat, thử thách đội và kết quả, Chi phí và giới hạn, Dữ liệu, danh tính và quyền truy cập, Hiện trạng và điểm tích hợp, Lớp giao tiếp thay được, Phòng, vị trí và đồ họa, Phương án 0 đồng (đã duyệt 02/12/2026) (+39 more)
+Cohesion: 0.24
+Nodes (11): ONLINE_ENABLED_KEY, lookSignature(), OFF, readStored(), useOnline(), hooks, registerOnlineShutdown(), shutdownOnline() (+3 more)
 
 ### Community 64 - "T31 · Giao diện chat trong `/game3d` (kênh Vùng / Bạn bè, báo cáo, chặn)"
 Cohesion: 0.25
 Nodes (7): 1. Hành vi, 2. Logic thuần `online/logic/chatView.js`, 3. Hook `online/hooks/useChat.js`, 4. UI `components/online/ChatPanel.jsx`, 5. Ca kiểm thử (`frontend/tests/T31-*.test.mjs`), 6. Ràng buộc, T31 · Giao diện chat trong `/game3d` (kênh Vùng / Bạn bè, báo cáo, chặn)
 
 ### Community 65 - "quiz.js"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (21): ERROR_TEXT, KEY_TO_CHOICE, Leaders(), QuizGame(), MATCH_TYPES, buildQuiz(), canDesc(), canImage() (+13 more)
 
 ### Community 66 - "T27-online-security-hardening.test.mjs"
-Cohesion: 0.11
-Nodes (15): applyQuery(), compareKeys(), compareValues(), isObj(), isSv(), normalize(), rank(), SV_TIMESTAMP (+7 more)
+Cohesion: 0.15
+Nodes (7): CHECK_RULES_SCRIPT, __dirname, listJsFiles(), loadCheckRules(), REPO_ROOT, RULES_PATH, SRC_DIR
 
 ### Community 67 - "Brief · Online T19–T27 theo phương án 0 đồng (người dùng chốt 2026-12-02)"
 Cohesion: 0.33
 Nodes (5): Brief · Online T19–T27 theo phương án 0 đồng (người dùng chốt 2026-12-02), Ràng buộc cứng, Thay thế cho các phần cần máy chủ, Việc của Architect, Yêu cầu kiến trúc
 
 ### Community 70 - "ref_node_assert"
-Cohesion: 0.08
-Nodes (31): TELEPORT_SPOTS_V2, __dirname, SRC_DIR, __dirname, loadConfig(), loadMemoryStore(), loadNames(), loadTransport() (+23 more)
+Cohesion: 0.13
+Nodes (16): ONLINE_ROOT, __dirname, SRC_DIR, __dirname, REPO_ROOT, SRC_DIR, __dirname, loadMemoryStore() (+8 more)
 
 ### Community 71 - "T27-online-security-hardening.test.mjs"
 Cohesion: 0.26
 Nodes (13): byteLength(), checkRules(), EXPECTED_PATHS, getAt(), indexHas(), isFalse(), isPlainObject(), isTrue() (+5 more)
 
 ### Community 72 - "2. Số Đo & Vị Trí Đo"
-Cohesion: 0.18
-Nodes (12): 1. Kết Quả Từng Lệnh Kiểm Thử, 2.1 Dung Lượng Chunk Trang Chủ & Cô Lập Bundle (`frontend/dist/assets/`), 2.2 Hiệu Năng 8 Người (5 Vùng ± 7 Bot & `mprace`, Chrome 158 Headless CDP `1280×800`, DPR 1), 2.3 Rò Bộ Nhớ GPU (3 Vòng Ra/Vào SPA `/game3d?debug&bots=7` → `/` → `history.back()`), 2.4 Chế Độ `?offline` & Kiểm Thử Trang Web (`Skill: web`), 2.5 Rà Soát Rules, An Toàn UI & Checklist, 2. Số Đo & Vị Trí Đo, 3. Ghi Chú Không Chặn (Cho Reviewer / Architect / Người Dùng) (+4 more)
+Cohesion: 0.14
+Nodes (15): 1. Kết Quả Từng Lệnh Kiểm Thử, 2026-12-03 13:15 (UTC+7) - T35 - Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn (autopilot 4 agent), 2.1 Dung Lượng Chunk Trang Chủ & Cô Lập Bundle (`frontend/dist/assets/`), 2.2 Hiệu Năng 8 Người (5 Vùng ± 7 Bot & `mprace`, Chrome 158 Headless CDP `1280×800`, DPR 1), 2.3 Rò Bộ Nhớ GPU (3 Vòng Ra/Vào SPA `/game3d?debug&bots=7` → `/` → `history.back()`), 2.4 Chế Độ `?offline` & Kiểm Thử Trang Web (`Skill: web`), 2.5 Rà Soát Rules, An Toàn UI & Checklist, 2. Số Đo & Vị Trí Đo (+7 more)
 
 ### Community 73 - "MatchLobby.jsx"
-Cohesion: 0.23
-Nodes (10): CANCEL_TEXT, ERROR_TEXT, errorText(), Leaderboards(), MATCH_VIEWS, MatchLobby(), secText(), RaceMatchHud() (+2 more)
+Cohesion: 0.18
+Nodes (21): CANCEL_TEXT, ERROR_TEXT, errorText(), Leaderboards(), MATCH_VIEWS, MatchLobby(), secText(), RaceMatchHud() (+13 more)
 
 ### Community 74 - "T35-card-duel.test.mjs"
-Cohesion: 0.13
-Nodes (18): RACE_GATES, RACE_SECONDS, createMemoryBackend(), splitPath(), createFirebaseOnline(), createOnline(), pickRemoteConfig(), makeOnlineTrio() (+10 more)
+Cohesion: 0.09
+Nodes (22): DECK_CARDS, MATCH_REWARDS, createMemoryBackend(), createOnline(), makeOnlineTrio(), __dirname, loadMatchMachine(), loadRaceMatch() (+14 more)
 
 ### Community 75 - "matchMachine.js"
-Cohesion: 0.14
-Nodes (30): ONLINE_ROOT, useMatch(), asMap(), canJoin(), canStart(), derivePhase(), freshPlayers(), hostDuties() (+22 more)
+Cohesion: 0.17
+Nodes (16): DEFAULT_PLUGIN, LOBBY_MAX_MS, MATCH_COUNTDOWN_MS, MATCH_GRACE_MS, MATCH_HB_MS, MATCH_ID_RE, MATCH_MIN_PLAYERS, MATCH_RESULT_HOLD_MS (+8 more)
 
 ### Community 76 - "HANDOFF — Pha 6 · lô T28 (vòng sửa sau QA/Review FAIL)"
 Cohesion: 0.12
 Nodes (16): 1. Kết quả từng lệnh kiểm thử, 2026-12-03 11:45 (UTC+7) - T25..T26 - Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người (autopilot 4 agent), 2.1 Dung lượng chunk trang chủ (`frontend/dist/assets/`), 2.2 Xác minh bố cục quạt hero trang chủ `/` (Lỗi 1 + mục nên sửa 1), 2.4 Hiệu năng `/game3d` ở 5 vùng (`scripts/playtest-harbor.mjs`, `1280×800`, Chrome headless mặc định), 2. Số đo & vị trí đo, 3. Ghi chú không chặn (để Reviewer/Architect lưu ý), Builder (HANDOFF) (+8 more)
 
-### Community 77 - "LOG — Nhật Ký Tiến Độ Mở Rộng Quần Đảo Bến Vạn Sắc (V2)"
-Cohesion: 0.14
-Nodes (14): 2026-12-01 13:18 · T02 — `cardCatalog.js`, `npcAnchors.js` (12 ô neo) & `npcRegistry.js`, 2026-12-01 15:54 · T07 — Minimap giấy dó mực tàu (`MinimapHud.jsx`), 2026-12-01 16:44 · T07 (hoàn tất Pha 2) — Hoàn thiện Minimap giấy dó mực tàu, La bàn B-Đ-N-T & đồng bộ rào sương, 2026-12-01 17:19 · T08..T10 (hoàn tất Pha 3) — 15 Kho Báu 3D, Radar Rồng Hồng, Bản Đồ Xé Mảnh & 4 Câu Đố Môi Trường, 2026-12-01 18:02 · T11..T13 (hoàn tất Pha 4) — Câu Cá & Chai Thư, Đường Đua Thuyền Hoa Đăng & Sạp Phụ Kiện Rồng Hồng, 2026-12-01 18:54 · T16 (Pha 6) — Hệ Thống Âm Thanh V2 Theo 5 Vùng, 17 Sự Kiện & Bảng Chỉnh Âm Lượng, 2026-12-01 19:06 · T18 (Pha 7) — Tài Liệu Thiết Kế Kiến Trúc Online (`docs/ONLINE_DESIGN.md`), 2026-12-01 · 20:54 (UTC+7) · Tổng kiểm tra A–Z & Deploy Demo (+6 more)
+### Community 77 - "NpcManager.jsx"
+Cohesion: 0.09
+Nodes (26): appendColoredPart(), buildNpcGeometries(), _euler, finalizeParts(), _mat, NpcManager(), _pos, _quat (+18 more)
 
-### Community 78 - "HomePage.jsx"
-Cohesion: 0.12
-Nodes (25): AmbientParticles(), ChatWidget(), escapeHtml(), formatMessage(), SUGGESTIONS, HeritageCurtain(), NAV_ITEMS, Navbar() (+17 more)
+### Community 78 - "P9-online-regression.test.mjs"
+Cohesion: 0.13
+Nodes (13): createPuzzleActivity(), STONE_LANTERNS, SPAWN_V2, __dirname, REPO_ROOT, SRC_DIR, __dirname, loadCoopLogic() (+5 more)
 
 ### Community 79 - "DebugOverlay.jsx"
-Cohesion: 0.29
-Nodes (7): DEBUG_TELEPORT_BY_ID, DEBUG_TELEPORT_SPOTS, DebugOverlay(), DRAW_CALL_BUDGET, formatTriangles(), styles, 2026-12-01 12:16 · T01 — Chế độ `?debug` & dịch chuyển nhanh `?debug&tp=`
+Cohesion: 0.25
+Nodes (8): DEBUG_TELEPORT_BY_ID, DEBUG_TELEPORT_SPOTS, DebugOverlay(), DRAW_CALL_BUDGET, formatTriangles(), styles, TELEPORT_SPOTS_V2, 2026-12-01 12:16 · T01 — Chế độ `?debug` & dịch chuyển nhanh `?debug&tp=`
 
 ### Community 80 - "roomService.js"
-Cohesion: 0.23
+Cohesion: 0.22
 Nodes (16): PLAYER_STALE_MS, ROOM_PREFIX, ROOM_SEATS_MAX, electHost(), createPoseSender(), freeSeat(), isLive(), liveCount() (+8 more)
 
-### Community 81 - "verifyOfflineSolo"
-Cohesion: 0.29
-Nodes (10): Điểm QA / Reviewer cần soi kỹ, clickGround(), closeWithEscape(), key(), navigate(), pointerClick(), screenshot(), send() (+2 more)
+### Community 81 - "LOG.md"
+Cohesion: 0.12
+Nodes (15): Các sửa trong `database.rules.json` (đường dẫn · trước → sau · lý do), Câu hỏi chờ người dùng (không chặn task), HANDOFF · Builder · Pha 8 · Vòng sửa lỗi QA (FAIL → sửa), HANDOFF — Pha 11 · lô T27, Kết quả, Lỗi 1 · T31 — `.vv-chat.is-open` vượt 40vh (mobile ngang) & đè minimap (mobile dọc) — Skill: web, Lỗi 2 · T32 — `.harbor-room-debug` đè hàng nút TP của `DebugOverlay` — Skill: game, Lỗi 3 · T31 — Phím `Enter` không chặn modal `<dialog open>` / `.vv-modal-backdrop` — Skill: web (+7 more)
 
 ### Community 82 - "build-deck.mjs"
 Cohesion: 0.17
@@ -454,16 +475,16 @@ Cohesion: 0.22
 Nodes (8): 1. Luật đề xuất "Lật cặp", 2. Logic thuần — `online/logic/cardDuel.js`, 3. Schema RTDB & rules, 4. Service & UI, 6. Ràng buộc, 7. Câu hỏi chờ người dùng (CHẶN task — trả lời xong Architect mở `[ ]`), 8. Đã chốt (2026-12-03, người dùng giao Claude quyết định) — THAY THẾ mục 7, T35 · Minigame Ghép Thẻ đối kháng 2 người — **ĐANG CHỜ NGƯỜI DÙNG CHỐT LUẬT** (`[~]`)
 
 ### Community 84 - "bots.js"
-Cohesion: 0.31
-Nodes (9): BOT_COLORS, clampCount(), createBots(), MAX_BOTS, nearestWalkable(), parseBotsQuery(), round3(), segmentOk() (+1 more)
+Cohesion: 0.21
+Nodes (15): roomNow(), useRoom(), BOT_COLORS, botPose(), clampCount(), createBots(), createRng(), MAX_BOTS (+7 more)
 
 ### Community 85 - "T26 · Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)"
 Cohesion: 0.29
 Nodes (6): 1. Logic thuần — `online/logic/raceMatch.js`, 2. Dữ liệu & rules, 5. Ca kiểm thử (`frontend/tests/T26-*.test.mjs`), 6. Ràng buộc, 7. Câu hỏi chờ người dùng (không chặn — đã đặt mặc định), T26 · Minigame Đua Thuyền Hoa Đăng nhiều người (10 cổng, 45 s, tốc độ công bằng)
 
-### Community 86 - "boatRace.js"
-Cohesion: 0.23
-Nodes (11): BOOST_FROM, BOOST_HALF_WIDTH, BOOST_TO, RACE_BOOST, RACE_HALF_WIDTH, ROUTE, ACTIVE, BoatRace() (+3 more)
+### Community 86 - "index.js"
+Cohesion: 0.11
+Nodes (18): AI_BACKEND_URL, app, firebaseConfig, createFirebaseOnline(), pickRemoteConfig(), __dirname, loadConfig(), loadFriendCode() (+10 more)
 
 ### Community 87 - "2. Số đo & vị trí đo"
 Cohesion: 0.20
@@ -478,36 +499,36 @@ Cohesion: 0.20
 Nodes (10): Chưa làm (gợi ý của Reviewer, không chặn), HANDOFF — Builder · Pha 10 · Vòng sửa lỗi theo QA_REPORT.md / REVIEW.md (FAIL), Lỗi 1 · CSS `.vv-quiz-options` / `.vv-quiz-opt` đụng `ChallengeModal` (T34), Lỗi 2 · `useMatch` kéo người chơi quay lại sau khi rời trận / kẹt ở sảnh `stale` (T25), Lỗi 3 · Rules xóa `matches/$match` so sánh `null > number` (T25), Lỗi chặn đã sửa, Mục "nên sửa" / gợi ý đã làm cùng đợt (ít rủi ro), QA (QA_REPORT) (+2 more)
 
 ### Community 90 - "T21-chat.test.mjs"
-Cohesion: 0.38
-Nodes (6): REGIONS, __dirname, loadMemoryStore(), loadTransport(), REPO_ROOT, setupTwoUsers()
+Cohesion: 0.18
+Nodes (16): CHAT_MAX_LEN, BANNED_ASCII, BANNED_EXACT, filterChatText(), foldChar(), isWordChar(), lowerChar(), markWord() (+8 more)
 
-### Community 91 - "T27 · Hoàn thiện & an toàn online: rà rules toàn bộ nhánh `online/`, kiểm tĩnh rules, bảng kiểm thử 3 tài khoản, đo hiệu năng 8 người"
-Cohesion: 0.20
-Nodes (9): 1. Kiểm tĩnh rules — `scripts/check-rules.mjs` (tạo mới), 2. Rà & sửa `database.rules.json`, 3. `firebase.json`, 4. `docs/ONLINE_TEST_CHECKLIST.md` (tạo mới) — bảng kiểm thử 3 tài khoản, 5. Playtest — `scripts/playtest-harbor.mjs`, 6. Ca kiểm thử (`frontend/tests/T27-*.test.mjs`), 7. Ràng buộc, 8. Câu hỏi chờ người dùng (không chặn task — ảnh hưởng việc deploy) (+1 more)
+### Community 91 - "memoryStore.js"
+Cohesion: 0.27
+Nodes (9): applyQuery(), compareKeys(), compareValues(), isObj(), isSv(), normalize(), rank(), splitPath() (+1 more)
 
 ### Community 92 - "FriendsPanel.jsx"
-Cohesion: 0.10
-Nodes (32): 1. Schema RTDB, 2. Logic thuần `online/logic/friends.js`, 3. `online/transport/friendsService.js`, 4. Hook `online/hooks/useFriends.js`, 5. UI `components/online/FriendsPanel.jsx` + `components/online/online.css`, 6. Ca kiểm thử (`frontend/tests/T20-*.test.mjs`), 7. Ràng buộc, T20 · Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ (+24 more)
+Cohesion: 0.27
+Nodes (11): 5. UI `components/online/FriendsPanel.jsx` + `components/online/online.css`, ACTION_LABEL, ERROR_TEXT, errorText(), FriendsPanel(), ProfileFriendsSection(), StatusDot(), TABS (+3 more)
 
 ### Community 93 - "T28 — Thẻ bài phần 2 · Thay ảnh bài cũ bằng `DECK_CARDS`, gắn 7 Mảnh Ấn với lá mới"
-Cohesion: 0.18
-Nodes (10): 1. File & phạm vi, 2.1 `frontend/src/game/content/sealCards.js` (mới, logic thuần, không import), 2.3 `chapters.js`, 2.4 Hiển thị, 2. Interface, 3. Dữ liệu & tương thích, 4. Ca kiểm thử (QA viết `frontend/tests/T28-seal-cards.test.mjs`, `node --test`), 5. Ràng buộc & tiêu chí đo (+2 more)
+Cohesion: 0.16
+Nodes (14): 0. Hiện trạng (Architect đã kiểm), 1. File & phạm vi, 2.1 `frontend/src/game/content/sealCards.js` (mới, logic thuần, không import), 2.2 `cardCatalog.js` (sửa, giữ API), 2.3 `chapters.js`, 2.4 Hiển thị, 2. Interface, 3. Dữ liệu & tương thích (+6 more)
 
-### Community 94 - "NpcManager.jsx"
-Cohesion: 0.21
-Nodes (12): appendColoredPart(), buildNpcGeometries(), _euler, finalizeParts(), _mat, NpcManager(), _pos, _quat (+4 more)
+### Community 94 - "properties"
+Cohesion: 0.20
+Nodes (10): properties, source, sourceHandle, type, maxLength, minLength, type, minLength (+2 more)
 
-### Community 95 - "ProfilePage.jsx"
-Cohesion: 0.11
-Nodes (29): actions, Adventure(), keyFor(), Wardrobe(), AI_BACKEND_URL, app, auth, firebaseConfig (+21 more)
+### Community 95 - "usePlayerLook.js"
+Cohesion: 0.23
+Nodes (11): Wardrobe(), auth, rtdb, coats, defaultLook, guestLookKey, hats, normalizeLook() (+3 more)
 
 ### Community 96 - "config.js"
-Cohesion: 0.12
-Nodes (24): CHAT_MAX_LEN, CHAT_MIN_INTERVAL_MS, CHAT_PER_MINUTE, NAME_MAX, REGION_IDS, REGION_RETENTION_MS, REPORT_REASONS, BANNED_ASCII (+16 more)
+Cohesion: 0.14
+Nodes (19): CHAT_MIN_INTERVAL_MS, CHAT_PER_MINUTE, DEFAULT_ONLINE_CONFIG, DM_RETENTION_MS, FRIEND_CODE_ALPHABET, FRIEND_CODE_LENGTH, FRIEND_CODE_PREFIX, NAME_MAX (+11 more)
 
 ### Community 97 - "shopItems.js"
-Cohesion: 0.25
-Nodes (7): EMPTY_SHOP, SHOP_GROUPS, SHOP_ITEMS, SHOP_NAME, HarborActivityDialog(), RECEIPTS, ShopModal()
+Cohesion: 0.31
+Nodes (6): EMPTY_SHOP, SHOP_GROUPS, SHOP_ITEMS, SHOP_NAME, HarborActivityDialog(), RECEIPTS
 
 ### Community 98 - "T25 · Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao"
 Cohesion: 0.14
@@ -517,69 +538,137 @@ Nodes (13): 1. Hằng số — `online/logic/matchMachine.js`, 2. Schema RTDB, 3
 Cohesion: 0.17
 Nodes (11): 0. Trước khi chạy: deploy rules, 1. Bật / tắt chế độ trực tuyến, 2. Hồ sơ & bạn bè, 3. Chat, 4. Phòng (Bến khám phá), 5. Đội & hợp tác, 6. Minigame (quiz & đua thuyền), 7. Thử ghi trái phép (Console trình duyệt) (+3 more)
 
-### Community 100 - "T35-card-duel.test.mjs"
-Cohesion: 0.18
-Nodes (8): MATCH_COUNTDOWN_MS, MATCH_GRACE_MS, MATCH_REWARDS, __dirname, loadCardDuel(), makeDuelClients(), REPO_ROOT, SRC_DIR
+### Community 100 - "ONLINE_DESIGN.md"
+Cohesion: 0.12
+Nodes (16): Bảng thay thế, Chat, thử thách đội và kết quả, Chi phí và giới hạn, Dữ liệu, danh tính và quyền truy cập, Hiện trạng và điểm tích hợp, Lớp giao tiếp thay được, Phòng, vị trí và đồ họa, Phương án 0 đồng (đã duyệt 02/12/2026) (+8 more)
 
-### Community 101 - "CoopSites.jsx"
+### Community 101 - "index.js"
 Cohesion: 0.27
-Nodes (9): CHEST_Y, CoopSites(), makeChest(), mergeParts(), RING_IDLE, RING_LIT, tintedPart(), COOP_CHEST (+1 more)
+Nodes (11): NAME_MIN, PROFILE_SEARCH_LIMIT, generateFriendCode(), nameKey(), publicAvatar(), sanitizeDisplayName(), avatarSig(), createProfileService() (+3 more)
 
 ### Community 102 - "Báo Cáo QA (VERIFY) — Pha 10 · Online · Khung Minigame, Quiz Thẻ Bài & Đua Thuyền Nhiều Người (Vòng Xác Nhận Sau Sửa Lỗi)"
 Cohesion: 0.14
 Nodes (14): 1. Kết Quả Từng Lệnh Kiểm Thử, 2026-12-03 12:17 (UTC+7) - T27 - Pha 11 · Online · Ghép Thẻ Đối Kháng & Hoàn Thiện An Toàn (autopilot 4 agent), 2.1 Lỗi 1 (Chặn · T34 + hồi quy `ChallengeModal`) — ĐÃ SỬA & XÁC MINH TRÊN CHROME, 2.2 Lỗi 2 (Chặn · T25 `useMatch.js`) — ĐÃ SỬA & XÁC MINH, 2.3 Lỗi 3 (Chặn · T25 `database.rules.json`) — ĐÃ SỬA & XÁC MINH BẰNG BỘ ĐÁNH GIÁ NGHIÊM NGẶT, 2.4 Các Mục "Nên Sửa" Đã Làm Cùng Đợt, 2. Xác Minh Các Lỗi Đã Sửa Từ Vòng Trước, 3.1 Dung lượng chunk sau build (`frontend/dist/assets/`) (+6 more)
 
-### Community 103 - "ExplorePage.jsx"
-Cohesion: 0.33
-Nodes (9): 0. Hiện trạng (Architect đã kiểm), db, CardThumb(), ExplorePage(), fmtNumber(), ImageSlot(), PROVINCE_LIST, useAnimatedStat() (+1 more)
+### Community 103 - "CoopSites.jsx"
+Cohesion: 0.27
+Nodes (9): CHEST_Y, CoopSites(), makeChest(), mergeParts(), RING_IDLE, RING_LIT, tintedPart(), COOP_CHEST (+1 more)
 
 ### Community 104 - "T23 · Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game"
 Cohesion: 0.22
 Nodes (8): 1. Hằng số (`online/config.js`), 2. Schema RTDB, 3. Logic thuần `online/logic/teams.js`, 4. `online/transport/teamService.js`, 5. Hook & UI, 6. Ca kiểm thử (`frontend/tests/T23-*.test.mjs`), 7. Ràng buộc, T23 · Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game
 
-### Community 105 - "T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)"
+### Community 105 - "verify-t02-registry.mjs"
+Cohesion: 0.10
+Nodes (26): NPC_ANCHOR_BY_ID, NPC_ANCHORS, DEFAULT_APPEARANCE, DEFAULT_NPC_BY_ID, DEFAULT_NPCS, fetchHarborNpcs(), getDefaultNpcs(), mergeNpcRecords() (+18 more)
+
+### Community 106 - "ref_node_url"
+Cohesion: 0.24
+Nodes (8): __dirname, loadConfig(), loadMemoryStore(), loadTeamsLogic(), loadTransport(), REPO_ROOT, setupClients(), SRC_DIR
+
+### Community 107 - "HANDOFF — Builder · Pha 11 · Vòng sửa lỗi (QA FAIL + Review FAIL)"
+Cohesion: 0.29
+Nodes (7): useEffect(), CHẶN, HANDOFF — Builder · Pha 11 · Vòng sửa lỗi (QA FAIL + Review FAIL), Kết quả, Lỗi đã sửa, NÊN SỬA / GỢI Ý (chỉ phần nằm trong `CardDuelGame.jsx`), Số đo (web)
+
+### Community 108 - "verifyOfflineSolo"
+Cohesion: 0.36
+Nodes (10): Điểm QA / Reviewer cần soi kỹ, clickGround(), evaluate(), navigate(), pointerClick(), screenshot(), send(), stageFixture() (+2 more)
+
+### Community 109 - "surface"
+Cohesion: 0.09
+Nodes (30): createBannerTexture(), createSignTexture(), StoryKeepers(), VietverseBrandSignage(), WorldRestoration(), getNpcAnchor(), accessoryShop, cabins (+22 more)
+
+### Community 110 - "ChallengeModal.jsx"
+Cohesion: 0.52
+Nodes (6): getCardById(), ChallengeModal(), CustomNpcModal(), MatchStage(), ProofreadStage(), TimelineStage()
+
+### Community 111 - "properties"
+Cohesion: 0.22
+Nodes (9): maxItems, type, maxItems, type, properties, edges, nodes, version (+1 more)
+
+### Community 112 - "CardDuelGame"
+Cohesion: 0.24
+Nodes (10): CardDuelGame(), 1. Xác Minh Các Lỗi Đã Sửa Từ Vòng 1, 2. Kết Quả Từng Lệnh Kiểm Thử, 3.1 Dung lượng chunk & cô lập bundle (`frontend/dist/assets/`), 3.2 Kiểm thử 5 route web (`http://127.0.0.1:5195`, Chrome headless CDP `1280×800`), 3.3 Bố cục `CardDuelGame` trên mobile `390×844` (DPR 2, Chrome CDP), 3.4 Hiệu năng 3D & hồi quy 5 vùng (`playtest-harbor.mjs --online-perf`, `http://127.0.0.1:5195`, `1280×800`, DPR 1), 3. Số Đo & Vị Trí Đo (+2 more)
+
+### Community 113 - "friends.js"
+Cohesion: 0.28
+Nodes (11): friendAction(), has(), MAX_PENDING_SENT, pairId(), pickLegacyFriends(), STATUS_RANK, asMap(), createFriendsService() (+3 more)
+
+### Community 114 - "presence.js"
+Cohesion: 0.29
+Nodes (7): hasOfflineParam(), LABELS, onlineGate(), PRESENCE, summarizePresence(), createPresenceService(), T29 · Hiện diện nhiều tab + công tắc online
+
+### Community 115 - "height"
+Cohesion: 0.22
+Nodes (9): maximum, minimum, type, height, width, properties, maximum, minimum (+1 more)
+
+### Community 116 - "T20 · Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ"
+Cohesion: 0.29
+Nodes (6): 1. Schema RTDB, 2. Logic thuần `online/logic/friends.js`, 3. `online/transport/friendsService.js`, 4. Hook `online/hooks/useFriends.js`, 7. Ràng buộc, T20 · Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ
+
+### Community 117 - "HANDOFF — Builder · Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè"
+Cohesion: 0.15
+Nodes (13): 1. Kết quả từng lệnh kiểm thử, 2026-12-03 07:13 (UTC+7) - T21..T32 - Pha 8 · Online · Chat & Nhiều Người Trong Thế Giới 3D (autopilot 4 agent), 2.1 Hiệu năng & draw calls `/game3d` (Chrome headless SwiftShader, `1280×800`, DPR 1), 2.3 Số đo bố cục & vùng chạm HUD `/game3d` (sau vòng sửa), 2. Số đo & vị trí đo, 3. Ghi chú không chặn (cho Architect / Reviewer), Builder (HANDOFF), HANDOFF — Builder · Pha 7 · Online · Nền Tảng, Hiện Diện & Bạn Bè (+5 more)
+
+### Community 118 - "T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)"
 Cohesion: 0.22
 Nodes (8): 1. Định nghĩa thử thách (`online/logic/coop.js`), 2. Schema RTDB, 3. `online/transport/coopService.js`, 4. Thưởng vào ví hiện có — `useHarborProgress.js`, 5. Cảnh 3D & tương tác, 6. Ca kiểm thử (`frontend/tests/T24-*.test.mjs`), 7. Câu hỏi chờ người dùng (không chặn — đã đặt mặc định), T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)
 
-### Community 106 - "vvLearn.js"
-Cohesion: 0.42
-Nodes (8): findRelated(), key(), learnUrl(), matchScore(), norm(), readQuery(), relatedScore(), toArr()
+### Community 120 - "T34 · Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)"
+Cohesion: 0.22
+Nodes (8): 1. Hằng số & logic thuần — `online/logic/quiz.js`, 2. Schema RTDB, 3. `online/transport/matchService.js` (thêm), 4. UI — `frontend/src/components/online/QuizGame.jsx`, 5. Ca kiểm thử (`frontend/tests/T34-*.test.mjs`), 6. Ràng buộc, 7. Câu hỏi chờ người dùng (không chặn), T34 · Minigame mẫu: Đố Vui Thẻ Bài thời gian thực (8 câu sinh từ `DECK_CARDS`)
 
-### Community 107 - "LOG.md"
-Cohesion: 0.12
-Nodes (15): Các sửa trong `database.rules.json` (đường dẫn · trước → sau · lý do), Câu hỏi chờ người dùng (không chặn task), HANDOFF · Builder · Pha 8 · Vòng sửa lỗi QA (FAIL → sửa), HANDOFF — Pha 11 · lô T27, Kết quả, Lỗi 1 · T31 — `.vv-chat.is-open` vượt 40vh (mobile ngang) & đè minimap (mobile dọc) — Skill: web, Lỗi 2 · T32 — `.harbor-room-debug` đè hàng nút TP của `DebugOverlay` — Skill: game, Lỗi 3 · T31 — Phím `Enter` không chặn modal `<dialog open>` / `.vv-modal-backdrop` — Skill: web (+7 more)
+### Community 121 - "T22-rooms-sync.test.mjs"
+Cohesion: 0.22
+Nodes (7): DEFAULT_POSE, __dirname, loadConfig(), loadMemoryStore(), loadRoomPick(), loadTransport(), REPO_ROOT
 
-### Community 109 - "surface"
-Cohesion: 0.12
-Nodes (18): buildGeometries(), LACQUER_COLORS, MAX_REMOTE, RemotePlayers(), Mark(), MemoryInk(), rubbings, rubbingTexture() (+10 more)
+### Community 122 - "RemotePlayers.jsx"
+Cohesion: 0.33
+Nodes (5): buildGeometries(), LACQUER_COLORS, MAX_REMOTE, RemotePlayers(), WATER_LEVEL
 
-### Community 110 - "ChallengeModal.jsx"
-Cohesion: 0.60
-Nodes (5): ChallengeModal(), CustomNpcModal(), MatchStage(), ProofreadStage(), TimelineStage()
-
-### Community 111 - "Brief · T28 Thẻ bài phần 2 (chốt 2026-12-03, người dùng giao Claude quyết định)"
+### Community 123 - "items"
 Cohesion: 0.40
-Nodes (4): 7 Mảnh Ấn → lá trong bộ mới (`DECK_CARDS`), Brief · T28 Thẻ bài phần 2 (chốt 2026-12-03, người dùng giao Claude quyết định), Các câu hỏi còn lại trong T28 — chốt cho phạm vi T28, Phạm vi (giữ như dòng T28 trong TASKS.md)
+Nodes (6): items, additionalProperties, allOf, required, type, items
+
+### Community 124 - "board.schema.json"
+Cohesion: 0.40
+Nodes (4): additionalProperties, required, $schema, type
+
+### Community 125 - "id"
+Cohesion: 0.40
+Nodes (5): maxLength, minLength, pattern, type, id
+
+### Community 126 - "useFriends.js"
+Cohesion: 0.60
+Nodes (4): 6. Ca kiểm thử (`frontend/tests/T20-*.test.mjs`), EMPTY_STATE, useFriends(), sortFriends()
+
+### Community 127 - "target"
+Cohesion: 0.50
+Nodes (4): target, maxLength, minLength, type
+
+### Community 128 - "viewport"
+Cohesion: 0.50
+Nodes (4): viewport, additionalProperties, required, type
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `EMPTY_LOBBIES`, `PLUGIN_REQUIRED`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 727 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 800 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `cardDuel.js`, `Archipelago.jsx`, `GlbTravelers.jsx`, `Voyage.jsx`, `surface`, `package.json`, `soundscape`, `GameRoute.jsx`, `ChatPanel.jsx`, `LivingWorld.jsx`, `useHarborProgress.js`, `terrain.js`, `chapters.js`, `fishing.js`, `TeamPanel.jsx`, `terrainHeight`, `TreasureMapModal.jsx`, `useOnline`, `quiz.js`, `MatchLobby.jsx`, `HomePage.jsx`, `DebugOverlay.jsx`, `boatRace.js`, `FriendsPanel.jsx`, `NpcManager.jsx`, `ProfilePage.jsx`, `shopItems.js`, `CoopSites.jsx`, `ExplorePage.jsx`, `surface`, `ChallengeModal.jsx`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `cardDuel.js`, `Archipelago.jsx`, `Adventure.jsx`, `GlbTravelers.jsx`, `Voyage.jsx`, `package.json`, `soundscape`, `GameRoute.jsx`, `ChatPanel.jsx`, `LivingWorld.jsx`, `useHarborProgress.js`, `chapters.js`, `fishing.js`, `puzzleActivity.js`, `TeamPanel.jsx`, `terrainHeight`, `TreasureMapModal.jsx`, `useOnline`, `quiz.js`, `MatchLobby.jsx`, `NpcManager.jsx`, `DebugOverlay.jsx`, `bots.js`, `FriendsPanel.jsx`, `usePlayerLook.js`, `shopItems.js`, `CoopSites.jsx`, `surface`, `ChallengeModal.jsx`, `RemotePlayers.jsx`, `useFriends.js`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `GameRoute()` (e.g. with `4. UI — `frontend/src/components/online/RaceMatchHud.jsx`` and `0. Hiện trạng (Architect đã kiểm)`) actually correct?**
   _`GameRoute()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `EMPTY_LOBBIES`, `PLUGIN_REQUIRED` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `ground.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.0611764705882353 - nodes in this community are weakly interconnected._
-- **Why does `createOnline()` connect `T35-card-duel.test.mjs` to `coop.js`, `T21 · Chat (logic + dịch vụ): nhắn riêng 1-1, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo`, `T25-match-framework.test.mjs`, `T22 · Phòng khám phá & đồng bộ vị trí (logic + dịch vụ)`, `P10-online-regression.test.mjs`, `T29 · Hiện diện online/offline/đang chơi nhiều tab + công tắc online`, `profileService.js`, `teams.js`, `T19 · Lớp giao tiếp online (store + transport) và hồ sơ công khai + mã bạn`, `useOnline`, `T27-online-security-hardening.test.mjs`, `ref_node_assert`, `matchMachine.js`, `roomService.js`, `FriendsPanel.jsx`, `config.js`, `T25 · Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao`, `T35-card-duel.test.mjs`, `T23 · Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game`, `T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Should `cardDuel.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.13675213675213677 - nodes in this community are weakly interconnected._
+- **Why does `createOnline()` connect `T35-card-duel.test.mjs` to `coop.js`, `T21 · Chat (logic + dịch vụ): nhắn riêng 1-1, kênh vùng đảo, giới hạn tốc độ, lọc từ, báo cáo`, `T25-match-framework.test.mjs`, `T22 · Phòng khám phá & đồng bộ vị trí (logic + dịch vụ)`, `P10-online-regression.test.mjs`, `T29 · Hiện diện online/offline/đang chơi nhiều tab + công tắc online`, `teams.js`, `T19 · Lớp giao tiếp online (store + transport) và hồ sơ công khai + mã bạn`, `T27-online-security-hardening.test.mjs`, `ref_node_assert`, `matchMachine.js`, `P9-online-regression.test.mjs`, `roomService.js`, `index.js`, `config.js`, `T25 · Khung minigame: sảnh, vào trận (≤ 8 ghế), sẵn sàng, đếm ngược, kết quả, bảng xếp hạng, chủ trận chuyển giao`, `index.js`, `T23 · Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game`, `friends.js`, `presence.js`, `T20 · Kết bạn: tìm theo tên/mã, lời mời, danh bạ + trạng thái, chặn, chuyển bạn cũ`, `T24 · Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người)`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Voyage()` (e.g. with `3. Nối vào cảnh — `Voyage.jsx`, `BoatRace.jsx`` and `4. UI — `frontend/src/components/online/RaceMatchHud.jsx``) actually correct?**
   _`Voyage()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **Should `test_ai.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11827956989247312 - nodes in this community are weakly interconnected._
+- **Should `react` be split into smaller, more focused modules?**
+  _Cohesion score 0.05787545787545788 - nodes in this community are weakly interconnected._

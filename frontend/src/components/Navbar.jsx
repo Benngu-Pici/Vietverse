@@ -24,8 +24,8 @@ const NAV_ITEMS = [
     ),
   },
   {
-    to: '/minigame',
-    label: 'Minigame',
+    to: '/game3d',
+    label: 'Game',
     dividerAfter: true,
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">

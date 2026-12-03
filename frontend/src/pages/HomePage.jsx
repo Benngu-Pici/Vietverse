@@ -41,9 +41,9 @@ const ECOSYSTEM_MODULES = [
   },
   {
     num: '04',
-    to: '/minigame',
-    title: 'Trò Chơi & Kiến Tạo Map',
-    desc: 'Nhập vai khám phá đa người chơi, đối thoại cùng NPC và tự thiết kế bản đồ giáo dục.',
+    to: '/game3d',
+    title: 'Thế Giới Mở 3D & Minigame',
+    desc: 'Khám phá các vùng đảo cùng bạn bè, trò chuyện với NPC, lập đội và đấu minigame Đố Vui Thẻ Bài, Đua Thuyền, Ghép Thẻ.',
   },
 ];
 

@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/Navbar.jsx": {
-    "mtime": 1796051843.9508033,
-    "seen": 1796098914.1081576,
-    "ast_hash": "83d8e10b1c0b3a1c818dc92426707f16",
+    "mtime": 1796278701.2879455,
+    "seen": 1796278712.470673,
+    "ast_hash": "e7738cc02d5f34477b8ce0f079244189",
     "semantic_hash": ""
   },
   "frontend/src/components/RouteTransition.css": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/HomePage.jsx": {
-    "mtime": 1796264779.0181603,
-    "seen": 1796264799.8917205,
-    "ast_hash": "d8de0916266dec204d2032aeec8ebd64",
+    "mtime": 1796278701.4577808,
+    "seen": 1796278712.47077,
+    "ast_hash": "da596ddc736be4d52e94904c32f77fc3",
     "semantic_hash": ""
   },
   "frontend/src/pages/LibraryPage.css": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ProfilePage.jsx": {
-    "mtime": 1796230571.141852,
-    "seen": 1796230585.8014984,
-    "ast_hash": "8490509a771a7e1f41f59549519be3c9",
+    "mtime": 1796278701.7252462,
+    "seen": 1796278712.470776,
+    "ast_hash": "ea18f0c53b77c84b9342a65c19cbaa9b",
     "semantic_hash": ""
   },
   "frontend/src/pages/admin/AdminArPage.jsx": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/deckCards.js": {
-    "mtime": 1796276999.0473697,
-    "seen": 1796277302.538976,
+    "mtime": 1796277441.3969998,
+    "seen": 1796278514.6008081,
     "ast_hash": "7c5a2cc4a9c3cc3233267aa8f6897638",
     "semantic_hash": ""
   },
@@ -1104,15 +1104,15 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796275044.2561817,
-    "seen": 1796275048.4981022,
-    "ast_hash": "c08cc8fcd9f743ffdb12fbb270311546",
+    "mtime": 1796278509.227345,
+    "seen": 1796278514.6009314,
+    "ast_hash": "a1ddaebe73b03316e5efe5bb2267e475",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796275215.110879,
-    "seen": 1796276039.888626,
-    "ast_hash": "2b950a28f9c4b5d951db1377ccd8877f",
+    "mtime": 1796278488.9935083,
+    "seen": 1796278514.6009333,
+    "ast_hash": "b1cb3cb6f642adf33f9655ebe7720a32",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2907,6 +2907,90 @@
     "mtime": 1796276954.430851,
     "seen": 1796277302.539077,
     "ast_hash": "4daf03bd40561c16f81c7e9c20af1766",
+    "semantic_hash": ""
+  },
+  ".ohmygame/settings.json": {
+    "mtime": 1796278182.0135846,
+    "seen": 1796278514.6007407,
+    "ast_hash": "f81c49a8f867f80e4cfa58f715a80146",
+    "semantic_hash": ""
+  },
+  "ohmygame.json": {
+    "mtime": 1796278182.016094,
+    "seen": 1796278514.6009123,
+    "ast_hash": "d9d14ffe19ef71407f3a0e13f71ee043",
+    "semantic_hash": ""
+  },
+  "canvas/assets.json": {
+    "mtime": 1796278670.5519788,
+    "seen": 1796278712.4706411,
+    "ast_hash": "d810c0a67db8cafa263b21b39bd842d4",
+    "semantic_hash": ""
+  },
+  "canvas/boards/fbf29210-3446-4db3-9d05-37626b074f17.json": {
+    "mtime": 1796278670.5439262,
+    "seen": 1796278712.470643,
+    "ast_hash": "7151964fc337eaad816e9a3ef0103769",
+    "semantic_hash": ""
+  },
+  "canvas/editor/fbf29210-3446-4db3-9d05-37626b074f17.json": {
+    "mtime": 1796278670.5469723,
+    "seen": 1796278712.4706438,
+    "ast_hash": "24e05f51a9bdbb8c6c36751bd3765eb5",
+    "semantic_hash": ""
+  },
+  "canvas/index.json": {
+    "mtime": 1796278670.573978,
+    "seen": 1796278712.4706445,
+    "ast_hash": "e1a0d8f8e95cbca1ad1b968c6b4b0899",
+    "semantic_hash": ""
+  },
+  "canvas/jobs.json": {
+    "mtime": 1796278670.7266412,
+    "seen": 1796278712.4706452,
+    "ast_hash": "58e0494c51d30eb3494f7c9198986bb9",
+    "semantic_hash": ""
+  },
+  "canvas/schemas/assets.schema.json": {
+    "mtime": 1796278670.5639794,
+    "seen": 1796278712.470646,
+    "ast_hash": "d6742e9e9dd21a7026946dc6dd5ade7f",
+    "semantic_hash": ""
+  },
+  "canvas/schemas/board.schema.json": {
+    "mtime": 1796278670.558977,
+    "seen": 1796278712.4706466,
+    "ast_hash": "42b7a0f4d2551d8006f0f341cd52e170",
+    "semantic_hash": ""
+  },
+  "canvas/schemas/index.schema.json": {
+    "mtime": 1796278670.555981,
+    "seen": 1796278712.4706476,
+    "ast_hash": "3e10d7a585e8870aa46218c9661091fa",
+    "semantic_hash": ""
+  },
+  "canvas/schemas/layout.schema.json": {
+    "mtime": 1796278670.5609796,
+    "seen": 1796278712.4706483,
+    "ast_hash": "a63c549ce26a175fb48bab0abf804749",
+    "semantic_hash": ""
+  },
+  "canvas/schemas/table.schema.json": {
+    "mtime": 1796278670.5669806,
+    "seen": 1796278712.4706488,
+    "ast_hash": "ef96dea4fc7361a42f47e1c77badc6bf",
+    "semantic_hash": ""
+  },
+  "canvas/AGENTS.md": {
+    "mtime": 1796278670.5689776,
+    "seen": 1796278712.4708247,
+    "ast_hash": "2fc38b5311c45a7c78c05fd6d8b86ff4",
+    "semantic_hash": ""
+  },
+  "canvas/README.md": {
+    "mtime": 1796278670.571979,
+    "seen": 1796278712.4708252,
+    "ast_hash": "d751cf1acfab7b8d051a718ab5a19146",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

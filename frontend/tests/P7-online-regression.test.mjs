@@ -48,10 +48,11 @@ describe('Hồi quy Pha 7 · Bảo vệ API cũ & cô lập bundle trang chủ',
     }
   });
 
-  test('ProfilePage.jsx giữ nguyên nút "Bạn bè & Minigame" cũ và không import tĩnh online/transport hay firebaseStore', () => {
+  // 2026-12-03: người dùng yêu cầu thay tab Minigame bằng trò chơi 3D -> nút dẫn tới /game3d
+  test('ProfilePage.jsx giữ nút "Bạn bè & Trò chơi" (dẫn tới /game3d) và không import tĩnh online/transport hay firebaseStore', () => {
     const src = fs.readFileSync(path.join(SRC_DIR, 'pages/ProfilePage.jsx'), 'utf8');
-    assert.match(src, /to="\/minigame"/, 'ProfilePage phải giữ liên kết /minigame');
-    assert.match(src, /Bạn bè &amp; Minigame/, 'ProfilePage phải giữ nút "Bạn bè & Minigame"');
+    assert.match(src, /to="\/game3d"/, 'ProfilePage phải có liên kết /game3d');
+    assert.match(src, /Bạn bè &amp; Trò chơi/, 'ProfilePage phải giữ nút "Bạn bè & Trò chơi"');
     assert.match(src, /nav-badge/, 'ProfilePage phải giữ badge lời mời cũ');
     assert.doesNotMatch(
       src,
