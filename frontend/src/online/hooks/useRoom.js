@@ -16,15 +16,19 @@ export const roomNow = () => (typeof performance !== 'undefined' ? performance.n
 
 /**
  * @param {Online|null} online
- * @param {{ enabled:boolean, me:{name:string, color:string}, mapStateRef:React.MutableRefObject, bots:number, botCenter:{x,z} }} opt
+ * @param {{ enabled:boolean, me:{name:string, color:string}, mapStateRef:React.MutableRefObject, bots:number, botCenter:{x,z},
+ *           preferRoomIds?:string[], teamId?:string|null }} opt
+ *   T33: `preferRoomIds` (từ teammateRooms) được truyền vào rooms.join; khi đổi phòng/đội → teams.setMyRoom(roomId|null).
  * @returns {{ remoteRef, roomId:string|null, hostUid:string|null, count:number, tick:(now:number)=>void, applyBubbles:(map)=>void }}
  */
 export function useRoom(online, opt = {}) {
-  const { enabled = false, me, mapStateRef, bots = 0, botCenter } = opt;
+  const { enabled = false, me, mapStateRef, bots = 0, botCenter, preferRoomIds, teamId = null } = opt;
   const remoteRef = useRef(new Map());
   const [status, setStatus] = useState({ roomId: null, hostUid: null, count: 0 });
   const meRef = useRef(me);
   meRef.current = me;
+  const preferRef = useRef(preferRoomIds);
+  preferRef.current = preferRoomIds;
 
   const live = useRef({
     rooms: null, // online.rooms khi đã vào phòng
@@ -83,10 +87,12 @@ export function useRoom(online, opt = {}) {
       entry.buffer.push({ t: roomNow(), x: d.x, z: d.z, f: d.facing, a: d.aboard ? 1 : 0 });
     };
 
+    const prefer = Array.isArray(preferRef.current) && preferRef.current.length ? preferRef.current : undefined;
     rooms.join({
       name: m.name,
       color: m.color,
       pose: { x: ms?.x ?? 0, z: ms?.z ?? 0, facing: ms?.facing ?? 0, aboard: Boolean(ms?.aboard) },
+      preferRoomIds: prefer,
     }).then((res) => {
       if (!active) {
         rooms.leave().catch(() => {});
@@ -113,6 +119,21 @@ export function useRoom(online, opt = {}) {
       setStatus(st);
     };
   }, [online, enabled, mapStateRef]);
+
+  // T33 · đồng bộ phòng hiện tại lên đội (members/me/room) khi phòng hoặc đội đổi. Không có đội → service tự no-op.
+  const roomId = status.roomId;
+  useEffect(() => {
+    const teams = online?.teams;
+    if (!teams?.setMyRoom || !teamId) return undefined;
+    teams.setMyRoom(roomId || null).catch(() => {});
+    return undefined;
+  }, [online, teamId, roomId]);
+  useEffect(() => {
+    const teams = online?.teams;
+    if (!teams?.setMyRoom) return undefined;
+    // Rời /game3d hoặc đổi `online` → xóa phòng khỏi đội.
+    return () => { teams.setMyRoom(null).catch(() => {}); };
+  }, [online]);
 
   // Gọi mỗi khung hình từ RemotePlayers (useFrame). Không cấp phát khi không có việc.
   const tick = useCallback((now) => {

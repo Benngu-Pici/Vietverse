@@ -15,6 +15,10 @@ import {
 const MAP_RES = 160;
 const POSITION_STEP = 0.1;
 const HEADING_STEP = 0.02;
+// T33 · chấm đồng đội: son Sơn Mài viền giấy dó, bán kính 4 px + chữ cái đầu.
+const TEAMMATE_FILL = '#8E191B';
+const TEAMMATE_RING = '#FAF7F0';
+const TEAMMATE_RADIUS = 4;
 const LABEL_OFFSETS = {
   lang: -19,
   'doi-truc': -5,
@@ -99,7 +103,7 @@ function buildBaseMapCanvas(woodInk) {
   return canvas;
 }
 
-export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnlocked = false }) {
+export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnlocked = false, teammatesRef = null }) {
   const [collapsed, setCollapsed] = useState(false);
   const mapId = useId();
   const canvasRef = useRef(null);
@@ -186,8 +190,10 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
     }
 
     let previous = null;
+    let previousDots = null; // tham chiếu mảng teammateDots đã vẽ (GameRoute thay mảng mới tối đa 4 lần/giây)
     let rafId;
     let disposed = false;
+    const dotFont = `700 7px ${styles.getPropertyValue('--vv-font-sans').trim()}`;
     drawBackdrop();
     if (document.fonts?.status === 'loading') {
       document.fonts.ready.then(() => {
@@ -200,13 +206,38 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
     const draw = () => {
       rafId = requestAnimationFrame(draw);
       const map = mapStateRef.current;
-      if (previous && previous.aboard === map.aboard &&
+      const dots = teammatesRef?.current ?? null;
+      if (previous && previous.aboard === map.aboard && dots === previousDots &&
         Math.abs(previous.x - map.x) < POSITION_STEP && Math.abs(previous.z - map.z) < POSITION_STEP &&
         Math.abs(previous.boatX - map.boatX) < POSITION_STEP && Math.abs(previous.boatZ - map.boatZ) < POSITION_STEP &&
         Math.abs(previous.facing - map.facing) < HEADING_STEP) return;
 
       previous = Object.assign(previous ?? {}, map);
+      previousDots = dots;
       ctx.drawImage(backdrop, 0, 0);
+
+      // T33 · đồng đội cùng phòng (vẽ dưới mũi tên của mình). Không có đội → mảng rỗng/null, không vẽ gì.
+      if (dots && dots.length) {
+        ctx.save();
+        ctx.font = dotFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < dots.length; i += 1) {
+          const d = dots[i];
+          const px = mapCoordinate(d.x);
+          const py = mapCoordinate(d.z);
+          ctx.beginPath();
+          ctx.arc(px, py, TEAMMATE_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = TEAMMATE_FILL;
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = TEAMMATE_RING;
+          ctx.stroke();
+          ctx.fillStyle = TEAMMATE_RING;
+          ctx.fillText(d.initial || '', px, py + 0.5);
+        }
+        ctx.restore();
+      }
 
       // Keep the boat symbol visible around the player's arrow when they share a position.
       ctx.save();
@@ -252,7 +283,7 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
       disposed = true;
       cancelAnimationFrame(rafId);
     };
-  }, [collapsed, mapStateRef, npcPins, mistUnlocked]);
+  }, [collapsed, mapStateRef, npcPins, mistUnlocked, teammatesRef]);
 
   return (
     <aside

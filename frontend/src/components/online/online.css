@@ -433,6 +433,7 @@
   margin-left: 6px;
   border-radius: 50%;
   background: var(--vv-lacquer, #8e191b);
+  flex: none;
 }
 
 .vv-chat.is-open {
@@ -482,6 +483,38 @@
 .vv-chat-tab.is-active {
   color: var(--vv-lacquer, #8e191b);
   border-bottom-color: var(--vv-lacquer, #8e191b);
+}
+
+/* T33: tab Bạn bè/Đội giữ đủ chữ + chấm/badge; chỉ tab đầu "Vùng · …" co giãn (ellipsis). */
+.vv-chat-tab {
+  flex: 0 0 auto;
+}
+
+.vv-chat-tab:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.vv-chat-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vv-chat-tab .vv-chat-badge {
+  flex: none;
+}
+
+@media (max-width: 620px), (max-height: 440px) and (orientation: landscape) {
+  .vv-chat-tab {
+    gap: 4px;
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+  .vv-chat-dot {
+    margin-left: 2px;
+  }
 }
 
 .vv-chat-close {
@@ -769,12 +802,77 @@ button.vv-chat-name {
 @media (max-height: 440px) and (orientation: landscape) {
   .vv-chat.is-open {
     position: absolute;
-    left: calc(100% + 12px);
+    left: calc(100% + 8px);
     bottom: 0;
     z-index: 30;
-    width: min(300px, 40vw);
+    /* Cột .harbor-online-bar gọn (~260px, game.css) + 8px + 230px → mép phải ≈ 515px < .harbor-interact (~541px ở 844×390). */
+    width: min(230px, 34vw);
     min-height: 0;
     max-height: 40vh;
     max-height: 40dvh;
   }
+}
+
+/* ===== T23 · Bảng Đội (gốc .vv-team, dùng lại khung .vv-friends-*) ===== */
+.vv-team .vv-team-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vv-bronze, #9c7a3c);
+}
+
+.vv-team-slots {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.vv-team-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--vv-border-bronze, rgba(156, 122, 60, 0.34));
+  border-radius: var(--vv-radius-sm, 6px);
+  background: var(--vv-paper, #f5efe4);
+}
+
+.vv-team-slot.is-empty {
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+}
+
+.vv-team-free {
+  font-size: 13px;
+  color: var(--vv-ink-muted, #7d6d64);
+}
+
+.vv-team-slot strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vv-team-hat {
+  width: 16px;
+  height: 16px;
+  color: var(--vv-lacquer, #8e191b);
+}
+
+.vv-team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vv-team-pick {
+  margin-top: 4px;
+}
+
+.vv-team-error {
+  color: var(--vv-lacquer, #8e191b);
 }

@@ -122,10 +122,13 @@ function Get-WorkspaceStamp {
   $paths = @('docs', 'frontend\src', 'frontend\tests', 'scripts', 'TASKS.md', 'HANDOFF.md', 'QA_REPORT.md', 'REVIEW.md')
   $latest = [datetime]::MinValue
   foreach ($p in $paths) {
-    if (-not (Test-Path $p)) { continue }
-    $f = Get-ChildItem $p -Recurse -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $f) { $f = Get-Item $p -ErrorAction SilentlyContinue }
-    if ($f -and $f.LastWriteTime -gt $latest) { $latest = $f.LastWriteTime }
+    # File dang bi agent ghi co the bao "Access is denied" -> bo qua, khong lam sap orchestrator
+    try {
+      if (-not (Test-Path $p)) { continue }
+      $f = Get-ChildItem $p -Recurse -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+      if (-not $f) { $f = Get-Item $p -ErrorAction SilentlyContinue }
+      if ($f -and $f.LastWriteTime -gt $latest) { $latest = $f.LastWriteTime }
+    } catch {}
   }
   return $latest
 }

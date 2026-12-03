@@ -19,6 +19,8 @@ export function useChat(online, me) {
   const [view, dispatch] = useReducer(chatViewReducer, regionId, initialChatView);
   const [regionMsgs, setRegionMsgs] = useState(EMPTY);
   const [dmMsgs, setDmMsgs] = useState(EMPTY);
+  const [teamMsgs, setTeamMsgs] = useState(EMPTY);
+  const teamId = me?.teamId || null;
   const [conversations, setConversations] = useState(EMPTY);
   const [social, setSocial] = useState(EMPTY_FRIENDS);
   const [error, setError] = useState(null);
@@ -84,6 +86,28 @@ export function useChat(online, me) {
     };
   }, [online, uid, dmWith]);
 
+  // T33 · kênh đội (chỉ khi đang có đội). watchTeam kiểm thành viên trước khi gắn listener.
+  useEffect(() => {
+    dispatch({ type: 'team', teamId });
+    setTeamMsgs(EMPTY);
+    if (!online || !uid || !teamId || !online.chat.watchTeam) return undefined;
+    let active = true;
+    let off = null;
+    const channel = `team:${teamId}`;
+    online.chat.watchTeam(teamId, (msgs) => {
+      if (!active || online.store.uid() !== uid) return;
+      setTeamMsgs(msgs);
+      dispatch({ type: 'messages', channel, messages: msgs, me: uid });
+    }).then((unsub) => {
+      if (active) off = unsub;
+      else unsub();
+    }).catch(() => { /* không còn là thành viên */ });
+    return () => {
+      active = false;
+      off?.();
+    };
+  }, [online, uid, teamId]);
+
   // Đang xem DM và panel mở → đánh dấu đã đọc khi có tin mới.
   const viewingDm = view.open && view.tab === 'friends' && dmWith;
   const lastDmAt = dmMsgs.length ? dmMsgs[dmMsgs.length - 1].at : 0;
@@ -101,7 +125,9 @@ export function useChat(online, me) {
   }, [error]);
 
   const channel = activeChannel(view);
-  const messages = channel?.startsWith('region:') ? regionMsgs : channel?.startsWith('dm:') ? dmMsgs : EMPTY;
+  const messages = channel?.startsWith('region:') ? regionMsgs
+    : channel?.startsWith('dm:') ? dmMsgs
+      : channel?.startsWith('team:') ? teamMsgs : EMPTY;
 
   const send = useCallback(async (text) => {
     if (!online) return false;
@@ -109,6 +135,7 @@ export function useChat(online, me) {
     try {
       if (view.tab === 'region') await online.chat.sendRegion(view.regionId, text, nameRef.current);
       else if (view.tab === 'friends' && view.dmWith) await online.chat.sendDm(view.dmWith, text);
+      else if (view.tab === 'team' && view.teamId) await online.chat.sendTeam(view.teamId, text, nameRef.current);
       else return false;
       return true;
     } catch (err) {
@@ -117,7 +144,7 @@ export function useChat(online, me) {
       else if (code !== 'empty') setError(code);
       return false;
     }
-  }, [online, view.tab, view.regionId, view.dmWith]);
+  }, [online, view.tab, view.regionId, view.dmWith, view.teamId]);
 
   const report = useCallback(async (r) => {
     if (!online) return null;

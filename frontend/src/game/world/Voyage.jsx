@@ -11,6 +11,8 @@ import LivingWorld from './LivingWorld';
 import Treasures, { DIG_DURATION, DIG_IMPACT, MAP_PICKUP_SITES, TREASURE_SITES, isTreasureLockLit } from './Treasures';
 import Puzzles from './Puzzles';
 import BoatRace from './BoatRace';
+import CoopSites from './CoopSites';
+import { coopAvailable, coopSiteNear } from '../../online/logic/coop.js';
 import { activatePuzzle, advancePuzzles, createPuzzleActivity, expeditionSurface as surface, findPuzzleAction, lighthouseWalkOverride } from './puzzleActivity';
 import { treasureIsUnlocked, treasureIsVisible } from '../content/treasures';
 import { FISHING_DURATION, fishingCatch, fishingNeedle } from '../content/fishing';
@@ -160,6 +162,8 @@ export default function Voyage({
   teleportCommand = null,
   mapStateRef = null,
   remote = null,
+  // T24: ref { teamActive, teamInRoom, litMask, chestOpen, onActivate(challengeId, siteId) } do GameRoute cập nhật.
+  coopRef = null,
 }) {
   const look = usePlayerLook();
   const shrineReady = mistUnlocked && !progress.heritageSeals[MIST_SHRINE_SEAL];
@@ -636,6 +640,13 @@ export default function Voyage({
       }
     }
     const fieldAvailable = !dig && !fishingWasActive && !craft.aboard && !modalOpenRef.current && ps.grounded;
+    // T24 · điểm hợp tác gần nhất (chỉ khi có đội và đủ người cùng phòng).
+    const coopState = coopRef?.current;
+    let coopHere = null;
+    if (coopState?.teamActive && !craft.aboard && !modalOpenRef.current && !dig && !fishingWasActive) {
+      const near = coopSiteNear(p.x, p.z);
+      if (near && coopAvailable(near.challenge, coopState.teamInRoom)) coopHere = near;
+    }
     const puzzles = puzzleActivity.current;
     const fieldTime = h.fieldQueued === null ? t : t - Math.max(0, performance.now() / 1000 - h.fieldQueued);
     const puzzleContext = {
@@ -665,7 +676,10 @@ export default function Voyage({
         fieldTarget = { kind: 'fragment', site, label: site.label };
       }
       const puzzleTarget = findPuzzleAction(puzzles, { ...puzzleContext, lantern: lanternPosRef.current, bestDistance });
-      if (puzzleTarget) fieldTarget = puzzleTarget;
+      // T24: đủ đội tại đúng Trụ Đèn Đá → hành động hợp tác (phím E) thay cho bản solo, không ghi trạng thái T10.
+      if (puzzleTarget && !(puzzleTarget.kind === 'stone' && coopHere && coopHere.site.id === puzzleTarget.site.id)) {
+        fieldTarget = puzzleTarget;
+      }
     }
     if ((!fieldTarget || fieldTarget.disabled) && !dig && !race && !fishingWasActive && !modalOpenRef.current
         && (craft.aboard || ps.grounded)) {
@@ -737,7 +751,14 @@ export default function Voyage({
 
     // Proximity check for Story Keepers & Vietverse Printing Press Station
     let nextNear = null;
-    if (!craft.aboard && !modalOpenRef.current && !dig && !cast) {
+    if (coopHere && !cast) {
+      const { challenge, site } = coopHere;
+      nextNear = {
+        kind: 'coop',
+        id: `${challenge.id}:${site.id}`,
+        label: challenge.id === 'coop-den-da' ? `Thắp cùng đội · trụ ${site.id}` : 'Mở cùng đội · Rương Đồng Tâm',
+      };
+    } else if (!craft.aboard && !modalOpenRef.current && !dig && !cast) {
       const dPress = Math.hypot(p.x - PRESS_POSITION_V2.x, p.z - PRESS_POSITION_V2.z);
       if (dPress < 2.55) {
         nextNear = { kind: 'press', id: 'press', label: 'Bàn Triện Vietverse' };
@@ -781,7 +802,8 @@ export default function Voyage({
           triggerRipple(boat.x, boat.z, t);
           playSound('splash');
         } else if (nextNear) {
-          if (nextNear.kind === 'press' || nextNear.kind === 'plaza') onOpenSealStation?.(nextNear.kind);
+          if (nextNear.kind === 'coop') coopState?.onActivate?.(coopHere.challenge.id, coopHere.site.id);
+          else if (nextNear.kind === 'press' || nextNear.kind === 'plaza') onOpenSealStation?.(nextNear.kind);
           else if (nextNear.kind === 'shrine') onMistShrine?.();
           else if (nextNear.kind === 'shop') onOpenShop?.();
           else (onSelectNpc || onSelectChapter)?.(nextNear.id);
@@ -1569,6 +1591,7 @@ export default function Voyage({
       <BoatRace raceRef={raceRef} />
       {/* T32 · người chơi khác (≤ 3 draw call, chỉ khi có phòng hoặc ?debug&bots) */}
       {remote && <RemotePlayers {...remote} />}
+      <CoopSites coopRef={coopRef} />
       <mesh ref={floatRef} visible={false} name="Phao câu">
         <capsuleGeometry args={[0.09, 0.11, 4, 10]} />
         <meshStandardMaterial color="#8e191b" emissive="#8e191b" emissiveIntensity={0.38} roughness={0.56} />

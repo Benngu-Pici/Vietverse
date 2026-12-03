@@ -170,19 +170,19 @@
 
 ## Pha 9 · Online · Lập Đội & Thử Thách Hợp Tác
 
-- [ ] T23 — Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game
+- [x] T23 — Lập đội: tạo/mời/nhận/rời, đội trưởng chuyển giao, tối đa 4 người, bảng Đội trong game
   - **Skill:** web
   - **Spec:** `docs/specs/T23.md`
   - **Phạm vi:** tạo `online/logic/teams.js`, `online/transport/teamService.js`, `online/hooks/useTeam.js`, `frontend/src/components/online/TeamPanel.jsx`; sửa `online/transport/index.js`, `game/GameRoute.jsx`, `components/online/online.css`, `database.rules.json` (nhánh `online/teams`, `online/teamOf`, `online/teamInbox`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T23-*.test.mjs` xanh (đội trưởng rời → người vào sớm nhất lên thay, người thứ 5 bị từ chối, lời mời quá 5 phút hết hạn, hai lời mời cùng lúc chỉ vào được 1 đội); mời bạn từ bảng Bạn bè hoạt động.
 
-- [ ] T33 — Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội
+- [x] T33 — Chat đội + chấm đồng đội trên minimap + vào chung phòng với đồng đội
   - **Skill:** game
   - **Spec:** `docs/specs/T33.md`
   - **Phạm vi:** sửa `online/transport/chatService.js` (kênh `team`), `components/online/ChatPanel.jsx` (tab Đội), `game/ui/MinimapHud.jsx` (prop `teammatesRef`), `online/hooks/useRoom.js` (truyền `preferRoomIds` = phòng của đồng đội), `online/logic/teams.js` (thêm `teammateDots`), `game/GameRoute.jsx`, `database.rules.json` (nhánh `online/chat/team`).
   - **Tiêu chí hoàn thành:** build 0 lỗi; `T33-*.test.mjs` xanh (`chatService` từ chối mở/gửi kênh đội khi không là thành viên, ưu tiên phòng đồng đội khi còn ghế, lọc chấm minimap chỉ đồng đội cùng phòng); minimap hiện chấm đồng đội cùng phòng, draw calls WebGL không đổi.
 
-- [ ] T24 — Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người), biên nhận thưởng một lần
+- [x] T24 — Hai thử thách hợp tác: Thắp 3 Trụ Đèn Đá cùng lúc (3 người) và Rương Đồng Tâm (2 người), biên nhận thưởng một lần
   - **Skill:** game
   - **Spec:** `docs/specs/T24.md`
   - **Phạm vi:** tạo `online/logic/coop.js`, `online/transport/coopService.js`, `frontend/src/game/world/CoopSites.jsx`; sửa `online/transport/index.js`, `game/world/Voyage.jsx`, `game/GameRoute.jsx`, `game/progress/useHarborProgress.js` (thêm `grantOnlineReward`), `database.rules.json` (nhánh `online/coop`, `online/rewardClaims`).

@@ -1,6 +1,6 @@
-import { provinceData } from '../../utils/provinces';
-import VV from '../../utils/vvLearn';
-import { CARD_CATALOG } from './cardCatalog';
+import { provinceData } from '../../utils/provinces.js';
+import VV from '../../utils/vvLearn.js';
+import { CARD_CATALOG } from './cardCatalog.js';
 
 const SEAL_SOURCES = {
   the1: 'Gõ đúng nhịp Trống Đồng Cộng Hưởng ở Làng Bến.',

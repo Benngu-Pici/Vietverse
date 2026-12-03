@@ -621,3 +621,169 @@ PASS
    - `database.rules.json` đã kiểm JSON + cấu trúc tĩnh; kiểm tra emulator đầy đủ sẽ chạy ở `T27`.
    - `RemotePlayers.jsx:60`: `hull.toNonIndexed()` / `prow.toNonIndexed()` tạo 2 `BufferGeometry` trung gian trên CPU chưa gọi `.dispose()` (đã xác nhận 0 rò bộ nhớ GPU `11/11`).
    - `roomService.js:85-96` (`readRooms`): dừng sau phòng rỗng đầu tiên đúng spec `T22`; khi làm `T33` cần đọc thêm các phòng trong `preferRoomIds`.
+
+## 2026-12-03 08:21 (UTC+7) - T23..T24 - Pha 9 · Online · Lập Đội & Thử Thách Hợp Tác (autopilot 4 agent)
+
+- **Quy trinh:** Architect (spec) -> QA viet test -> Builder (claude) -> QA kiem thu: PASS -> Reviewer: PASS.
+- **Deploy:** Deploy kenh preview `demo-react` thanh cong: https://vvss-b7a49--demo-react-g7duiaip.web.app/game3d
+
+### Builder (HANDOFF)
+# HANDOFF · Pha 9 · Online · Lập Đội & Thử Thách Hợp Tác
+
+- **Phạm vi lô:** `T23`, `T33`, `T24` (theo thứ tự BATCH_PLAN)
+- **Test:** `node --test frontend/tests/` → **148/148 pass**, 0 fail (gồm 3 test hồi quy QA mới `Ca 13b`, `Ca 2b`, `Ca 5b`). Không sửa test của QA.
+- **Build:** `npm --prefix frontend run build` → **PASS (0 lỗi)**, 771 modules.
+  - Chunk trang chủ `index-DJ35l2Mo.js`: **81.75 kB** (gzip 26.42 kB) — không đổi so với vòng 1 (sửa lỗi chỉ chạm chunk lười / CSS game). `HomePage`/`App` không import `online/`.
+
+---
+
+## Vòng sửa lỗi 1 (theo `QA_REPORT.md` + `REVIEW.md` FAIL) — chỉ sửa 4 lỗi CHẶN
+| Lỗi | Skill | File | Sửa |
+|---|---|---|---|
+| 1 · rules dùng `.numChildren()` | web | `database.rules.json:352` | `online/teams/$team/.write`: tạo đội đòi `slots/0 == auth.uid` và `slots/1..3` không tồn tại; người cuối xóa đội đòi `members/<uid>` tồn tại và mỗi `slots/0..3` hoặc không tồn tại hoặc bằng `auth.uid`. Không còn `numChildren`. |
+| 2 · `readRooms` bỏ qua `preferRoomIds` | game | `online/transport/roomService.js` (`readRooms`, `claimSeat`) | `readRooms(preferRoomIds)` đọc bổ sung mọi id hợp lệ `kp-1..kp-<maxRooms>` trong `preferRoomIds` chưa có trong `rooms` (áp cho cả join thường và nối lại `preferRoomIds: [roomId]`). |
+| 3 · `unread` kênh đội cũ bị kẹt | game | `online/logic/chatView.js` (`case 'team'`) | Khi rời/đổi đội: xóa `unread`, `lastSeenAt`, `latestAt` của `team:<teamId cũ>` (sao chép object, không mutate state). |
+| 4a · chat chồng `.harbor-interact` ở 844×390 | web | `game/game.css` (media landscape ≤440px), `components/online/online.css` | `.harbor-online-bar` không xuống dòng, nút gọn (`padding 6px 8px`, `11px`); `.vv-chat.is-open` neo `left: calc(100% + 8px)`, `width: min(230px, 34vw)` → mép phải ước tính ≈ 500–520 px. |
+| 4b · tab Đội cắt badge, chấm bị bóp | web | `online.css` | `.vv-chat-dot { flex: none }`; `.vv-chat-tab { flex: 0 0 auto }`, chỉ tab đầu `flex: 0 1 auto; min-width: 0` + nhãn ellipsis; badge `flex: none`; màn hẹp giảm `gap/padding/font`. |
+| 4c · toast mời đội nằm sau modal | web | `game.css` `.harbor-toast` | `z-index: 70` (> `.vv-friends-backdrop` 60). |
+
+**Không xử lý (mục NÊN SỬA / GỢI Ý của Reviewer):** đối soát `onlineReceipts` trước `grantOnlineReward`, `accept()` song song chiếm 2 ghế, lọc lời mời hết hạn lúc render, `L.handled` reset, double-click "Mời vào đội" — theo quy tắc vòng sửa chỉ sửa lỗi chặn; để Architect xếp task sau.
+
+**QA cần đo lại (Builder không mở trình duyệt):**
+- 844×390 đủ 3 nút (`Trực tuyến`, `Bạn bè 3`, `Đội 4/4 2`) + chat mở + `.harbor-interact`: mép phải `.vv-chat.is-open` phải < 530 px. Bề rộng cột phụ thuộc bề rộng thực của `.harbor-online-bar` (ước ~260 px, chưa đo); nếu vẫn chạm, cần thu thêm nhãn nút.
+- 390×844 và 844×390: tab `Bạn bè` thấy chấm đỏ 8×8, tab `Đội 2` thấy đủ badge, tab `Vùng · …` co ellipsis.
+- Bảng Bạn bè mở → bấm "Mời vào đội" → toast hiện trên nền mờ.
+  - Chunk lười mới/đổi: `TeamPanel` 6.85 kB, `teams` 9.77 kB (logic đội + coop dùng chung), `transport` 25.80 kB, `ChatPanel` 14.86 kB, `GameRoute` 230.20 kB.
+
+---
+
+## T23 · Lập đội (Skill: web — `vietverse-web`)
+**Tóm tắt:** Tạo/mời/nhận/từ chối/rời/mời ra; chuyển đội trưởng theo `j` nhỏ nhất (hòa thì uid nhỏ hơn); tối đa 4 ghế, chiếm ghế bằng transaction; lời mời hết hạn sau 5 phút; `watchMine` tự dọn `teamOf` khi mình không còn trong đội; `watchInbox` lọc lời mời hết hạn (và tự xóa chúng khỏi hộp thư của mình).
+
+**File:**
+- Tạo: `frontend/src/online/logic/teams.js`, `frontend/src/online/transport/teamService.js`, `frontend/src/online/hooks/useTeam.js`, `frontend/src/components/online/TeamPanel.jsx`.
+- Sửa: `frontend/src/online/config.js` (`TEAM_MAX`, `TEAM_INVITE_TTL_MS`, path builder `team/teamSlots/teamMembers/teamInvite/teamOf/teamInbox` + path cho T33/T24), `frontend/src/online/transport/index.js` (`teams`, `coop`), `frontend/src/components/online/online.css` (khối `.vv-team*`), `frontend/src/game/GameRoute.jsx` (nút HUD **Đội** cạnh **Bạn bè**, badge lời mời, `TeamPanel` nạp lười, tính vào `modalOpen`, ESC đóng, `onInviteTeam` cho `FriendsPanel`), `database.rules.json` (`online/teams`, `online/teamOf`, `online/teamInbox`).
+
+## T33 · Chat đội + chấm minimap + vào chung phòng (Skill: game — `vietverse-game3d`)
+**Tóm tắt:** `chatService.sendTeam/watchTeam` (kiểm thành viên trước khi gửi/gắn listener → `not_member`; dùng chung limiter và `chatMeta` với kênh vùng/DM). `teamService.setMyRoom` (no-op khi không có đội / đã bị mời ra). `teammateDots`, `teammateRooms`, `teamRoster` thêm `room`. `useRoom` nhận `preferRoomIds` + `teamId`, gọi `teams.setMyRoom(roomId|null)` khi phòng/đội đổi và khi rời. `MinimapHud` nhận `teammatesRef`, vẽ chấm `#8E191B` viền `#FAF7F0` bán kính 4 px + chữ cái đầu trong **vòng rAF sẵn có** (chỉ vẽ lại khi tham chiếu mảng đổi). `ChatPanel` có tab **Đội** khi có đội (kênh `team:<teamId>`). GameRoute tính `teammateDots` mỗi 250 ms (ngoài useFrame), chỉ thay mảng khi vị trí đổi ≥ 0.2 m.
+
+**File sửa:** `online/transport/chatService.js`, `online/transport/teamService.js`, `online/logic/teams.js`, `online/hooks/useRoom.js`, `components/online/ChatPanel.jsx`, `game/ui/MinimapHud.jsx`, `game/GameRoute.jsx`, `database.rules.json` (`online/chat/team/$team`, `members/$m/room`).
+**Ngoài danh sách phạm vi (bắt buộc để tab Đội chạy):** `online/logic/chatView.js` (thêm trường `teamId`, action `'team'`, `activeChannel` trả `team:<id>`; tương thích ngược, test T31 xanh) và `online/hooks/useChat.js` (đăng ký `watchTeam`, gửi `sendTeam`). Spec T33 nói "đã có khóa team" nhưng reducer cũ chưa có kênh team.
+
+## T24 · Hai thử thách hợp tác (Skill: game — `vietverse-game3d`)
+**Tóm tắt:** Logic thuần `coop.js` (`COOP_CHALLENGES`, `coopSiteNear`, `coopAvailable`, `evaluateCoop`, `dayKey` UTC+7, `coopClaimId`, thêm `COOP_SITE_LIST`/`coopLitMask`/`COOP_BY_ID`). `coopService` (`activate`, `watch`, `commitResult` transaction có cooldown 60 s, `claim` transaction 1 lần/ngày/thử thách → `null` nếu đã nhận, `listClaims`). `applyOnlineReward` (thuần, export có tên) + `grantOnlineReward` (runTransaction `players/{uid}`, receipt `onlineReceipts[claimId]`, notice "Thưởng đồng đội"). `CoopSites.jsx`: 1 `InstancedMesh` vòng (5 site, son nhạt ↔ vàng đồng `#9C7A3C`, chỉ hiện khi có đội và đang trong phòng) + 1 mesh gộp Rương Đồng Tâm (đổi geometry đóng/mở, không đổi số draw call), dispose đầy đủ, không castShadow, không cấp phát trong useFrame. Voyage: khi có đội & đủ người cùng phòng tại đúng site → nearAction `coop` (phím **E**: "Thắp cùng đội · trụ …" / "Mở cùng đội · Rương Đồng Tâm"), và **ẩn hành động solo F của đúng trụ đó** (trạng thái T10 không bị ghi). GameRoute: hook nội bộ `useCoopChallenges` (watch → evaluate 500 ms → commitResult → claim → grantOnlineReward, HUD "Còn 7 s · 2/3 trụ" trong khung `.harbor-interact`), đối soát biên nhận coop 7 ngày gần nhất khi online sẵn sàng.
+
+**File:**
+- Tạo: `frontend/src/online/logic/coop.js`, `frontend/src/online/transport/coopService.js`, `frontend/src/game/world/CoopSites.jsx`.
+- Sửa: `online/transport/index.js`, `game/world/Voyage.jsx` (prop `coopRef`, gắn `<CoopSites>`), `game/GameRoute.jsx`, `game/progress/useHarborProgress.js` (`applyOnlineReward`, `grantOnlineReward`; thêm đuôi `.js` cho import tương đối), `database.rules.json` (`online/coop`, `online/rewardClaims`).
+- **Ngoài danh sách phạm vi (QA đã yêu cầu trong QA_REPORT để Node import được):** `game/content/chapters.js`, `game/content/fishing.js` — chỉ thêm đuôi `.js` vào import tương đối.
+- `COOP_CHEST` giữ nguyên `(-6, 8)`: walkable, `regionAt = 'lang'` (test Ca 1 xanh); cách NPC v2 gần nhất > 4 m, Trống Đồng `(0,-2)` ~11.7 m, Sạp `(8.8,-8.6)` > 20 m.
+
+---
+
+## Số đo dự kiến (Builder không mở trình duyệt — QA đo)
+- Baseline LOG: `tp=lang` 66–70 draw calls, `tp=doi-truc` < 90.
+- T33: minimap là Canvas 2D → **+0 draw call**.
+- T24: rương luôn hiển thị → **+1** khi rương trong khung nhìn (lang; có thể cả doi-truc vì far=120); vòng sáng **+1** chỉ khi đang có đội và đã vào phòng. Tối đa **+2** → dự kiến `lang` ≤ 72, `doi-truc` ≤ baseline+2, đều < 90.
+- Không có đội: hành vi minimap, phím F tại Trụ Đèn Đá và câu đố T10 giữ nguyên (test hồi quy P9 xanh).
+
+## Điểm QA & Reviewer cần soi kỹ / chưa chắc chắn
+1. **Rules chưa chạy trên emulator** (chỉ kiểm tĩnh). Cần soi: `teams/$team/.write` (tạo + người cuối xóa cả đội), `leader/.write` (chuyển giao khi leader rời), `slots/$slot` (chiếm ghế bằng invite `at > now - 300000`), `members/$m` (kiểm `slots/<slot> == $m`, `j` không đổi sau khi tạo), `teamOf` (dựa `newData.parent().parent()`), `rewardClaims` `.validate` theo `kind`. `kind` hiện chỉ cho `coop` (`/^(coop)$/`) — T25 cần mở thêm `match`.
+2. **Gian lận chấp nhận** (theo spec): `day` trong biên nhận do client tự đặt, rules không đối chiếu với `now` → client sửa mã có thể nhận nhiều lần/ngày. `acts` cũ không tự dọn (rules cho phép xóa act > 60 s nhưng code chưa dọn).
+3. **`evaluateCoop`**: `participants` gồm **mọi** uid trong đội có act hợp lệ (kể cả 2 người cùng một trụ), không chỉ 1 người/site — để ai góp sức đều nhận thưởng. Test xanh với cả hai cách hiểu; nếu Architect muốn đúng 1 người/site cần sửa.
+4. **`watchTeam` là async** (trả Promise của hàm hủy) vì test Ca 3 yêu cầu `reject not_member`; spec ghi kiểu trả về `() => void`. `useChat` đã xử lý Promise.
+5. **Vào phòng chờ biết đội**: `useRoom` chỉ `join` khi `useTeam.ready` hoặc sau 2.5 s, để `preferRoomIds` có dữ liệu. Phòng vào chậm hơn tối đa 2.5 s nếu RTDB chậm.
+6. **`onInviteTeam` trong GameRoute tự `create` đội nếu chưa có** rồi mới `invite` (spec chỉ ghi `teams.invite(uid)`); lỗi hiển thị qua toast.
+7. `TeamPanel` nhận `friends` tùy chọn; nếu không truyền, panel tự gọi `useFriends(online)` để lấy bạn đang trực tuyến (GameRoute không truyền). Khi panel mở có thêm 2 listener `useTeam` trùng với GameRoute (nhỏ, hủy khi đóng).
+8. `teamService.leave` khi đội còn người: một `update` xóa `members/me`, `slots/k`, `teamOf/me` và đặt `leader = nextLeader` nếu mình là trưởng. Lời mời/inbox cũ của đội đã giải tán vẫn nằm trong hộp thư người được mời cho tới khi hết hạn; nhận thì báo `invite_expired`.
+9. Cần playtest 2–3 tab đăng nhập: lập đội, mời từ bảng Bạn bè, chat tab Đội, chấm minimap khi cùng phòng, thắp 3 trụ trong 10 s, Rương Đồng Tâm 2 người, kiểm `players/{uid}/coins` chỉ +30 một lần mỗi claimId.
+
+### QA (QA_REPORT)
+PASS
+
+# QA Report · Pha 9 · Online · Lập Đội & Thử Thách Hợp Tác (`T23`, `T33`, `T24`)
+
+- **Chế độ:** `MODE: VERIFY` (vòng 2 — sau vòng sửa lỗi 1)
+- **Kết luận:** **PASS** — Toàn bộ **4 lỗi chặn** từ vòng 1 đã được sửa và kiểm chứng đạt (unit/integration test, kiểm tĩnh rules & bundle, và đo trực tiếp trên Chrome headless CDP với bản build production).
+- **Tổng quan:**
+  - `node --test frontend/tests/`: **149/149 PASS**, `0` fail (`31` suites, gồm `Ca 13b`, `Ca 2b`, `Ca 5b` từ vòng 1 và test hồi quy HUD mới cho lỗi 4a–4c).
+  - `npm --prefix frontend run build`: **PASS (`0` lỗi)**, `771 modules`; chunk trang chủ `index-DJ35l2Mo.js` **`81.75 kB`** (gzip `26.42 kB`, `0` rò mã `online/` hay `DECK_CARDS`, `+0.13%` so với Pha 8 `81.64 kB`, `+0.99%` so với baseline `80.95 kB`).
+  - Toàn bộ 5 vùng `?debug&tp=` (ngày, đêm, lễ hội, `&bots=7`) đều **`< 90` draw calls** (cao nhất `78/90` tại `cho-noi` lễ hội đêm).
+  - Vòng đời WebGL/Audio & giải phóng GPU (`3` chu kỳ SPA `/game3d → / → history.back()`): `liveGL: 1 → 0 → 1`, `activeAudio = 0`, `buffersCreated +328` / `buffersDeleted +194` mỗi vòng (`100%` `3/3` buffer của `CoopSites` được `dispose()`), `0` lỗi console/exception.
+  - HUD di động & z-index toast: `844×390` hết chồng lấn với `.harbor-interact` (kể cả chuỗi Coop đầy đủ) và `.harbor-emotes`; `390×844` & `844×390` hiển thị đủ chấm `.vv-chat-dot` (`8×8 px`) và badge tab `Đội` (`0` cắt); `.harbor-toast` (`z-index: 70`) nổi rõ trên `.vv-friends-backdrop` (`z-index: 60`).
+
+---
+
+## 1. Kiểm chứng 4 lỗi chặn vòng 1
+
+| # | Lỗi vòng 1 | Kiểm chứng vòng 2 | Trạng thái |
+|---|---|---|---|
+| 1 | `database.rules.json:352` dùng `.numChildren()` không tồn tại trong Firebase RTDB Security Rules | `teams/$team/.write` kiểm 4 ghế cố định `slots/0..3`; quét toàn bộ phương thức trong `database.rules.json` chỉ gồm API hợp lệ (`beginsWith`, `child`, `endsWith`, `exists`, `hasChildren`, `isBoolean`, `isNumber`, `isString`, `matches`, `parent`, `replace`, `val` — `0` phương thức lạ); `T23` `Ca 13b` **PASS**. | **ĐÃ SỬA** |
+| 2 | `roomService.readRooms()` bỏ qua `preferRoomIds` khi `kp-1` rỗng | `readRooms(preferRoomIds)` đọc bổ sung mọi `kp-1..kp-20` hợp lệ trong `preferRoomIds` chưa có trong `rooms`; `T33` `Ca 5b` (`kp-1` rỗng, đồng đội ở `kp-2` → A vào `kp-2`) **PASS**. | **ĐÃ SỬA** |
+| 3 | `chatViewReducer` không dọn `unread` của kênh đội cũ khi rời/đổi đội | `case 'team'` xóa `unread`, `lastSeenAt`, `latestAt` của `team:<teamId cũ>` bất biến; `T33` `Ca 2b` **PASS**. | **ĐÃ SỬA** |
+| 4a | Mobile ngang `844×390`: `.vv-chat.is-open` đè `.harbor-interact` & `.harbor-emotes` | Đo Chrome CDP `844×390` đủ 3 nút (`Trực tuyến`, `Bạn bè 3`, `Đội 4/4 2`) + chat mở + Coop HUD đầy đủ `"Thắp 3 Trụ Đèn Đá cùng lúc · Còn 7 s · 2/3 trụ"`: `.harbor-online-bar` rộng **`270.9 px`** (`x: 18..288.9`), `.vv-chat.is-open` ở **`x: 296.9..526.9`** (`< 530 px`), cách `.harbor-interact` (`x: 541.4..826`) **`+14.5 px`** và cách `.harbor-emotes` (`x: 646..832`) **`+119.1 px`** — **`0` chồng lấn**. | **ĐÃ SỬA** |
+| 4b | `390×844` & `844×390`: cắt badge tab `Đội` & bóp `.vv-chat-dot` | Đo Chrome CDP cả hai viewport (gồm ca dài `Vùng · Đảo Sương Mù 5` + `Bạn bè` chấm đỏ + `Đội 12`): `.vv-chat-dot` giữ nguyên **`8×8 px`**, badge `Đội 2` (`20×20 px`) & `Đội 12` (`23.8×20 px`) không bị cắt (`clippedInTab: false`, `clippedInWrap: false`), tab đầu co ellipsis sạch, nút đóng `44×44 px` không bị đẩy lệch. | **ĐÃ SỬA** |
+| 4c | `.harbor-toast` (`z-index: 25`) nằm sau `.vv-friends-backdrop` (`z-index: 60`) | Đo Chrome CDP: `toastZ = 70 > backdropZ = 60`, `document.elementFromPoint` tại tâm toast trả về phần tử bên trong `.harbor-toast` (`toastAboveBackdrop: true`). | **ĐÃ SỬA** |
+
+---
+
+## 2. Kết quả từng lệnh kiểm thử
+
+| Lệnh | Kết quả | Ghi chú |
+|---|---|---|
+| `node --test frontend/tests/` | **PASS (`149/149`, `0` fail)** | `31` suites, `524.1 ms`. Bổ sung thêm 1 test hồi quy HUD Pha 9 trong `frontend/tests/T33-team-chat-minimap-room.test.mjs`. |
+| `npm --prefix frontend run build` | **PASS (`0` lỗi)** | `771 modules`, `3.28 s`. Chunk trang chủ `index-DJ35l2Mo.js`: **`81.75 kB`** (gzip `26.42 kB`), `0` rò khóa `online/teams`, `online/coop`, `online/rewardClaims`, `DECK_CARDS`, `TeamPanel`, `CoopSites`. Chunk lười: `TeamPanel-CraoRlU0.js` `6.85 kB`, `teams-C_G3vvDj.js` `9.77 kB`, `ChatPanel-ByYnYeR1.js` `15.17 kB`, `transport-BQeop8KX.js` `26.03 kB`, `GameRoute-BgHQlrtM.js` `230.20 kB`, `online-CyDPE7Pf.css` `14.87 kB`. |
+| `node scripts/verify-t02-registry.mjs` | **PASS** | `12` ô neo V1 walkable & ≥ 3 m, `7` lá bài cũ, `3` NPC công khai (`4` tổng). |
+| `node scripts/verify-t04-terrain.mjs` | **PASS** | `12` ô neo V2 walkable, Đồi Trúc 3 tầng (`1.20 → 2.68 → 4.62 m`), Cầu Vòm `2.93 m`, đường thuyền & rào Đảo Sương Mù đạt. |
+| `node scripts/playtest-harbor.mjs http://127.0.0.1:5195 9338` | **Đạt toàn bộ kịch bản & 5 vùng** | 4 chu kỳ thoát/vào `/game3d`, 5 vùng ngày/đêm/lễ hội `< 90` draw calls, 3 dấu mực đêm, đào kho báu, thuyền/câu cá/đua thuyền, Đảo Sương Mù, Lễ hội Hồi 4, Hộ chiếu PNG `1080×1350`, điều khiển bàn phím/mobile & `/minigame`. Dòng 438 chỉ xuất hiện cảnh báo hiệu năng driver SwiftShader `GL Driver Message: GPU stall due to ReadPixels` của Chrome headless (`0` lỗi ứng dụng / WebGL / Audio). |
+| Kiểm thử Chrome headless CDP Pha 9 (`vite preview` `127.0.0.1:5195`, CDP `9338`) | **PASS** | Đạt toàn bộ: 5 vùng + `&bots=7`, vòng đời WebGL/Audio/GPU buffer `3` chu kỳ, solo T10 Trụ Đèn Đá + `COOP_CHEST`, Web/SEO/ảnh `alt`/cô lập mạng, HUD `1280×800` / `390×844` / `844×390`, z-index toast trên modal. |
+
+---
+
+## 3. Số đo & vị trí đo
+
+### 3.1 Draw calls, tam giác & FPS ở 5 vùng `?debug&tp=` (Chrome headless SwiftShader, `1280×800`, DPR 1)
+
+| Vùng (`?debug&tp=`) | Tọa độ đo `(x, y, z)` | Ngày (không bot) Calls / Tris / FPS | Đêm Calls / Tris / FPS | Lễ hội đêm Calls (đỉnh) / Tris | `&bots=7` (ngày) Calls / Tris / FPS | Chênh `+bots=7` |
+|---|---:|---:|---:|---:|---:|---:|
+| `lang` | `(0.0, 0.74, 3.5)` | **67** / `137.034` / `7–10` | **68** / `137.234` / `6–8` | **73** (`76`) / `150.962` | **69** / `139.022` / `2` | **`+2`** |
+| `doi-truc` | `(0.0, 1.20, -26.5)` | **64** / `132.090` / `8–10` | **65** / `132.290` / `8` | **70** (`70`) / `145.706` | **66** / `134.078` / `7` | **`+2`** |
+| `hai-dang` | `(35.5, 0.78, 2.0)` | **68** / `111.320` / `6–9` | **70** / `111.522` / `9` | **76** (`76`) / `124.718` | **70** / `113.308` / `6` | **`+2`** |
+| `cho-noi` | `(-1.5, 0.68, 30.5)` | **72** / `123.420` / `6–8` | **74** / `123.622` / `8–9` | **78** (`78`) / `136.846` | **74** / `125.408` / `6` | **`+2`** |
+| `dao-suong-mu` | `(-40.5, 1.51, 4.0)` | **55** / `75.478` / `7–10` | **56** / `75.678` / `10` | **61** (`61`) / `88.974` | **57** / `77.466` / `8` | **`+2`** |
+
+- Toàn bộ 5 vùng đều **`< 90` draw calls** (tối đa `78/90` ở `cho-noi` lễ hội đêm; `lang` `+1` cho Rương Đồng Tâm so với Pha 8, 4 vùng còn lại `+0`; Minimap Canvas 2D `+0`).
+
+### 3.2 Vòng đời WebGL / Audio & giải phóng bộ nhớ GPU (`/game3d?debug&tp=lang`, 3 chu kỳ SPA)
+- `enter-1 → leave-1 → reenter-1 → leave-2 → reenter-2 → leave-3 → reenter-3`:
+  - `liveGL`: `1 → 0 → 1 → 0 → 1 → 0 → 1`
+  - `activeAudio`: `0` xuyên suốt
+  - `buffersCreated`: `328 → 656 → 984 → 1312` (`+328`/phiên)
+  - `buffersDeleted`: `194 → 388 → 582` (`+194`/lần rời cảnh — `100%` `3/3` buffer mới của `CoopSites` được `dispose()`)
+  - Lỗi console / uncaught exception: **`0`**.
+
+### 3.3 Bố cục HUD đã đăng nhập (3 nút `.harbor-online-bar` + 3 tab `ChatPanel` + Coop `.harbor-interact`) & z-index toast
+
+| Viewport / Kịch bản | `.harbor-online-bar` `(x, y, w×h)` | `.vv-chat` `(x, y, w×h, % cao)` | Chồng lấn | Tab `ChatPanel` & vùng chạm |
+|---|---|---|---|---|
+| Desktop `1280×800` (mở) | `(18, 695.9, 317.8×44)` | `(18, 507.9, 340×180, 22.5%)` | **0 chồng lấn** | 3 tab đầy đủ (`122.9`, `84.9`, `68.5 px`), chấm `8×8`, badge `20×20`, nút `44 px` |
+| Mobile dọc `390×844` (`Làng Bến`, mở) | `(18, 580, 96.9×144)` | `(18, 412, 244×160, 19.0%)` | **0 chồng lấn** (thu gọn `528..572` cũng `0`) | Tab 1 ellipsis (`69.9 px`), `Bạn bè` chấm **`8×8`** (`clipped: false`), `Đội 2` badge **`20×20`** (`clipped: false`), nút `44 px` |
+| Mobile dọc `390×844` (`Đảo Sương Mù 5` + `Đội 12`) | `(18, 580, 96.9×144)` | `(18, 412, 244×160, 19.0%)` | **0 chồng lấn** | Tab 1 (`66 px`, badge `20×20`), `Bạn bè` (`69.4 px`, chấm `8×8`), `Đội 12` (`62.6 px`, badge `23.8×20`) — **`0` cắt** |
+| Mobile ngang `844×390` (mở + Coop HUD đầy đủ) | `(18, 226, 270.9×44)` | `(296.9, 229.1, 230×142.9, 36.6%)` (`max 40.0%`) | **0 chồng lấn** (cách `.harbor-interact` `x: 541.4` **`+14.5 px`**, cách `.harbor-emotes` `x: 646` **`+119.1 px`**) | Tab 1 ellipsis (`55.9 px`), `Bạn bè` chấm **`8×8`**, `Đội 2` badge **`20×20`** (`0` cắt), nút `44 px` |
+| Mobile ngang `844×390` (`Đảo Sương Mù 5` + `Đội 12`) | `(18, 226, 270.9×44)` | `(296.9, 216, 230×156, 40.0%)` | **0 chồng lấn** | Tab 1 (`52 px`, badge `20×20`), `Bạn bè` (`69.4 px`, chấm `8×8`), `Đội 12` (`62.6 px`, badge `23.8×20`), đóng `44×44` — **`0` cắt** |
+| Mobile ngang `844×390` (thu gọn) | `(18, 226, 270.9×44)` | `(18, 174, 340×44, 11.3%)` | **0 chồng lấn** | `questPill` kết thúc `y = 147.3 < 174`, `stick` ở `y = 278` |
+| Modal `FriendsPanel` + toast mời đội | — | — | Toast nằm trên modal | `.harbor-toast` `z-index: 70` > `.vv-friends-backdrop` `z-index: 60`; `elementFromPoint` trả phần tử trong `.harbor-toast` |
+
+### 3.4 Kiểm thử solo T10 & Web / SEO / cô lập mạng
+- **Solo Trụ Đèn Đá (`doi-truc`, đêm, `(-3.52, -27.12)`):** hiển thị `"Thắp trụ 1010 · 0/3 · thứ tự 1010 → 1054 → 2010 F"` (không hiện `[E]` hợp tác), bấm `F` thắp trụ thành công.
+- **Solo `COOP_CHEST` (`lang`, `(-5.20, 7.79)`):** chỉ hiển thị `"Đào F"` của kho báu gần đó, không hiện `[E]` hợp tác.
+- **`/`:** `title = "Vietverse | Văn hóa Việt thăng hoa"`, `1` `<h1>`, `13/13` ảnh có `alt`, `overflowX = false`, `0` lỗi console/exception, `0` request online.
+- **`/explore`:** `title = "Vietverse | Khám Phá"`, `2/2` ảnh có `alt`, `overflowX = false`, `0` lỗi console/exception, `0` request online.
+- **`/profile`:** `title = "Vietverse | Hồ Sơ Cá Nhân"`, `1` `<h1>`, `1/1` ảnh có `alt`, `overflowX = false`, `0` lỗi console/exception, `0` request online.
+- **`/game3d?offline`:** `title = "Bến Vạn Sắc · Vietverse"`, `1` `<h1>`, `1/1` ảnh có `alt`, `hasTeamBtn = false`, `hasChat = false`, `0` lỗi console/exception, `0` tải chunk/CSS/request của `online/`.
+
+---
+
+## 4. Ghi chú không chặn (để Reviewer / Pha sau tham khảo)
+- Các mục **NÊN SỬA / GỢI Ý** chưa nằm trong vòng sửa lỗi chặn (đã ghi rõ trong `HANDOFF.md`): đối soát `onlineReceipts` trước khi gọi `grantOnlineReward`, chống double-click nút "Mời vào đội" / race `accept()` song song, lọc lời mời hết hạn khi render `TeamPanel`, và reset `L.handled` khi tải lại trang trong vòng 10 phút sau khi hoàn thành Coop.
+- Kiểm thử thực tế 2–3 tài khoản đăng nhập song song trên Firebase RTDB sau khi người dùng deploy `database.rules.json` sẽ được thực hiện theo bảng kiểm ở `T27`.

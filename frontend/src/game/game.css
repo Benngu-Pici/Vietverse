@@ -639,7 +639,8 @@
   box-shadow: var(--vv-shadow-md);
   text-align: center;
   max-width: min(380px, 86vw);
-  z-index: 25;
+  /* T23: trên nền modal Bạn bè/Đội (.vv-friends-backdrop z 60) để phản hồi "Mời vào đội" không bị che. */
+  z-index: 70;
   animation: harborBubblePop 0.28s var(--vv-ease-out);
 }
 .harbor-toast strong {
@@ -1882,6 +1883,20 @@
   }
   .harbor-online-pill {
     white-space: normal;
+  }
+}
+
+/* T23/T33 · Mobile ngang: 3 nút (Trực tuyến · Bạn bè · Đội) gọn lại để cụm điều khiển hẹp,
+   chừa chỗ cho .vv-chat.is-open neo bên phải mà không chạm .harbor-interact / .harbor-emotes. */
+@media (max-height: 440px) and (orientation: landscape) {
+  .harbor-online-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .harbor-online-bar .harbor-home {
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.2;
   }
 }
 

@@ -78,6 +78,14 @@ export function createChatService(store, config = {}) {
     };
   };
 
+  const isTeamMember = async (teamId, uid) => {
+    try {
+      return Boolean(await store.get(paths.teamMembers(teamId, uid)));
+    } catch {
+      return false; // không đọc được (rules) = không là thành viên
+    }
+  };
+
   const service = {
     async sendRegion(regionId, text, name) {
       const me = requireUid();
@@ -106,6 +114,30 @@ export function createChatService(store, config = {}) {
         service.pruneRegion(regionId).catch(() => {});
       }
       return watchChannel(me, paths.regionChat(regionId), cb);
+    },
+
+    /** T33 · kênh đội: chỉ thành viên đội gửi được; dùng chung bộ đếm tốc độ & chatMeta với kênh vùng/DM. */
+    async sendTeam(teamId, text, name) {
+      const me = requireUid();
+      if (!teamId || !(await isTeamMember(teamId, me))) throw fail('not_member');
+      const body = prepareText(text);
+      const displayName = sanitizeChatText(name).slice(0, NAME_MAX).trim() || DEFAULT_DISPLAY_NAME;
+      const id = store.newKey(paths.teamChat(teamId));
+      const ts = store.serverTimestamp();
+      const at = store.now();
+      await store.update({
+        [paths.teamChat(teamId, id)]: { from: me, name: displayName, text: body, at: ts },
+        [`${paths.chatMeta(me)}/lastMessageAt`]: ts,
+      });
+      limiter.record(store.now());
+      return { id, from: me, name: displayName, text: body, at };
+    },
+
+    /** T33 · theo dõi kênh đội. Không là thành viên → Error('not_member'), không gắn listener. */
+    async watchTeam(teamId, cb) {
+      const me = requireUid();
+      if (!teamId || !(await isTeamMember(teamId, me))) throw fail('not_member');
+      return watchChannel(me, paths.teamChat(teamId), cb);
     },
 
     async sendDm(otherUid, text) {

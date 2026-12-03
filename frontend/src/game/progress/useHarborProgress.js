@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { onValue, ref, runTransaction } from 'firebase/database';
-import { auth, rtdb } from '../../config/firebase';
-import { canAccessMistIsland, CHAPTERS, HERITAGE_SEALS, MIST_SHRINE_SEAL } from '../content/chapters';
-import { FISHING_LOOT_BY_ID } from '../content/fishing';
-import { RACE_REWARD, RACE_SECONDS } from '../content/boatRace';
-import { EMPTY_SHOP, applyShopAction, sanitizeShop } from '../content/shopItems';
-import { TREASURES, TREASURE_BY_ID } from '../content/treasures';
+import { auth, rtdb } from '../../config/firebase.js';
+import { canAccessMistIsland, CHAPTERS, HERITAGE_SEALS, MIST_SHRINE_SEAL } from '../content/chapters.js';
+import { FISHING_LOOT_BY_ID } from '../content/fishing.js';
+import { RACE_REWARD, RACE_SECONDS } from '../content/boatRace.js';
+import { EMPTY_SHOP, applyShopAction, sanitizeShop } from '../content/shopItems.js';
+import { TREASURES, TREASURE_BY_ID } from '../content/treasures.js';
 
 const STORAGE_KEY = 'vietverse.harbor.progress.v1';
 const MIGRATION_KEY = `${STORAGE_KEY}.legacyOwner`;
@@ -196,6 +196,26 @@ function mergeSharedExpedition(local, incoming) {
   const before = expeditionFrom(local);
   const next = addExpedition(local, expeditionFrom(incoming));
   return JSON.stringify(expeditionFrom(next)) === JSON.stringify(before) ? local : next;
+}
+
+/**
+ * T24 · Cộng thưởng online đúng một lần cho mỗi claimId (hàm thuần dùng trong runTransaction).
+ * @param {object|null} player bản ghi players/{uid} hiện tại
+ * @param {string} claimId @param {{coins:number, exp:number}} reward
+ * @returns {object|undefined} bản ghi mới; undefined nếu claimId đã nhận (hủy transaction)
+ */
+export function applyOnlineReward(player, claimId, reward) {
+  const p = player && typeof player === 'object' ? player : {};
+  const receipts = p.onlineReceipts && typeof p.onlineReceipts === 'object' ? p.onlineReceipts : {};
+  if (!claimId || receipts[claimId]) return undefined;
+  const coins = Math.max(0, Math.floor(Number(reward?.coins) || 0));
+  const exp = Math.max(0, Math.floor(Number(reward?.exp) || 0));
+  return {
+    ...p,
+    coins: Math.max(0, Number(p.coins) || 0) + coins,
+    exp: Math.max(0, Number(p.exp) || 0) + exp,
+    onlineReceipts: { ...receipts, [claimId]: Date.now() },
+  };
 }
 
 export function useHarborProgress() {
@@ -507,6 +527,25 @@ export function useHarborProgress() {
     return true;
   }, [persistRemote, saveProgress, userInfo.uid]);
 
+  // T24 · thưởng thử thách hợp tác: cộng vào ví players/{uid} đúng một lần mỗi claimId.
+  const grantOnlineReward = useCallback(async (claimId, reward) => {
+    if (!uid || userInfo.wallet !== 'ready' || auth.currentUser?.uid !== uid || !claimId) return 'unavailable';
+    let duplicate = false;
+    try {
+      const result = await runTransaction(ref(rtdb, `players/${uid}`), (current) => {
+        if (auth.currentUser?.uid !== uid) return undefined;
+        const next = applyOnlineReward(current, claimId, reward);
+        duplicate = next === undefined;
+        return next;
+      }, { applyLocally: false });
+      if (!result.committed) return duplicate ? 'duplicate' : 'unavailable';
+      pushNotice('Thưởng đồng đội', `+${Number(reward?.coins) || 0} Xu · +${Number(reward?.exp) || 0} EXP`);
+      return 'granted';
+    } catch {
+      return 'unavailable';
+    }
+  }, [pushNotice, uid, userInfo.wallet]);
+
   const printedCount = CHAPTERS.filter((c) => progress.printed[c.id]).length;
   const solvedCount = CHAPTERS.filter((c) => progress.solved[c.id]).length;
   const rubbingCount = CHAPTERS.filter((c) => progress.rubbings[c.id]).length;
@@ -534,5 +573,6 @@ export function useHarborProgress() {
     shopAction,
     spendHint,
     pushNotice,
+    grantOnlineReward,
   };
 }

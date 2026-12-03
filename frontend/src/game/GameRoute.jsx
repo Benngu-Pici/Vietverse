@@ -30,11 +30,136 @@ import { useOnline } from '../online/hooks/useOnline';
 // T32: phòng khám phá + người chơi khác (logic thuần nhỏ; firebase vẫn chỉ nạp động trong useOnline).
 import { roomNow, useRoom } from '../online/hooks/useRoom';
 import { parseBotsQuery } from '../online/logic/bots';
+// T23/T33/T24: đội + hợp tác (logic thuần & hook nhỏ, không kéo firebase vào chunk).
+import { useTeam } from '../online/hooks/useTeam';
+import { teammateDots, teammateRooms } from '../online/logic/teams';
+import {
+  COOP_BY_ID,
+  COOP_CHALLENGES,
+  COOP_RESULT_COOLDOWN_MS,
+  COOP_REWARD,
+  coopLitMask,
+  dayKey,
+  evaluateCoop,
+} from '../online/logic/coop';
 import RemoteLabels, { createLabelSlots } from './ui/RemoteLabels';
 import './game.css';
 
 const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
 const ChatPanel = React.lazy(() => import('../components/online/ChatPanel.jsx'));
+const TeamPanel = React.lazy(() => import('../components/online/TeamPanel.jsx'));
+
+const TEAM_DOTS_MS = 250;
+const COOP_CLAIM_TTL_MS = 600000; // rules: result/at > now - 600000
+const COOP_RECONCILE_DAYS = 7;
+
+/**
+ * T24 · điều phối thử thách hợp tác cho phòng hiện tại: watch → evaluateCoop → commitResult → claim → grantOnlineReward.
+ * Trạng thái liên tục nằm trong ref (coopRef đọc bởi CoopSites/Voyage); React chỉ nhận dòng HUD khi đổi chữ.
+ */
+function useCoopChallenges({ online, uid, roomId, teamId, rosterRef, coopRef, grantOnlineReward, play, pushNotice }) {
+  const [hud, setHud] = useState(null);
+  const live = useRef({ watched: {}, handled: new Set(), committing: new Set(), hudText: null });
+
+  useEffect(() => {
+    const L = live.current;
+    L.watched = {};
+    coopRef.current.litMask = 0;
+    coopRef.current.chestOpen = false;
+    if (!online?.coop || !uid || !roomId) return undefined;
+    let active = true;
+
+    const evaluate = () => {
+      if (!active) return;
+      const now = online.store.now();
+      const teamUids = teamId ? rosterRef.current.map((r) => r.uid) : [];
+      const lit = {};
+      let chestOpen = false;
+      let hudText = null;
+      for (const ch of COOP_CHALLENGES) {
+        const w = L.watched[ch.id];
+        if (!w) continue;
+        const result = w.result;
+        const resultAt = Number(result?.at) || 0;
+        if (ch.id === 'coop-ruong-dong-tam' && result && resultAt >= now - COOP_RESULT_COOLDOWN_MS) chestOpen = true;
+        if (!teamId) continue;
+        const ev = evaluateCoop(ch, w.acts, { now, teamUids });
+        lit[ch.id] = ev.litSites;
+        const fresh = result && resultAt >= now - COOP_RESULT_COOLDOWN_MS;
+        // Mình đã bấm và cửa sổ đang mở → đếm ngược trên HUD.
+        const mine = w.acts?.[uid];
+        if (!fresh && mine && Number(mine.at) >= now - ch.windowMs && ev.litSites.length < ch.sites.length) {
+          const left = Math.max(0, Math.ceil((Number(mine.at) + ch.windowMs - now) / 1000));
+          const unit = ch.id === 'coop-den-da' ? 'trụ' : 'người';
+          hudText = `${ch.title} · Còn ${left} s · ${ev.litSites.length}/${ch.sites.length} ${unit}`;
+        }
+        const key = `${roomId}:${ch.id}`;
+        if (ev.done && !fresh && ev.participants.includes(uid) && !L.committing.has(key)) {
+          L.committing.add(key);
+          online.coop.commitResult(roomId, ch, ev, teamId).catch(() => false).finally(() => { L.committing.delete(key); });
+        }
+        // Kết quả có mình (do ai ghi cũng được) → nhận thưởng một lần.
+        const claimKey = `${roomId}:${ch.id}:${resultAt}`;
+        if (result && result.participants?.[uid] && resultAt > now - COOP_CLAIM_TTL_MS && !L.handled.has(claimKey)) {
+          L.handled.add(claimKey);
+          play('puzzle-complete');
+          online.coop.claim(roomId, ch).then((c) => {
+            if (!active) return;
+            if (c) grantOnlineReward(c.claimId, c.reward);
+            else pushNotice(ch.title, 'Đội đã hoàn thành! Hôm nay bạn đã nhận thưởng thử thách này rồi.');
+          }).catch(() => {});
+        }
+      }
+      coopRef.current.litMask = coopLitMask(lit);
+      coopRef.current.chestOpen = chestOpen;
+      if (hudText !== L.hudText) {
+        L.hudText = hudText;
+        setHud(hudText);
+      }
+    };
+
+    const offs = COOP_CHALLENGES.map((ch) => online.coop.watch(roomId, ch.id, (s) => {
+      L.watched[ch.id] = s;
+      evaluate();
+    }));
+    const timer = setInterval(evaluate, 500); // cửa sổ hết hạn theo thời gian
+    return () => {
+      active = false;
+      clearInterval(timer);
+      offs.forEach((off) => off());
+      L.watched = {};
+      if (L.hudText !== null) {
+        L.hudText = null;
+        setHud(null);
+      }
+    };
+  }, [online, uid, roomId, teamId, rosterRef, coopRef, grantOnlineReward, play, pushNotice]);
+
+  // Đối soát: biên nhận coop 7 ngày gần nhất chưa vào ví → cộng bù (grantOnlineReward tự chặn trùng).
+  useEffect(() => {
+    if (!online?.coop || !uid) return undefined;
+    let active = true;
+    online.coop.listClaims().then((ids) => {
+      if (!active) return;
+      const since = dayKey(online.store.now() - COOP_RECONCILE_DAYS * 86400000);
+      for (const id of ids) {
+        const [challengeId, day] = id.split('~');
+        if (!COOP_BY_ID[challengeId] || !day || day < since) continue;
+        grantOnlineReward(id, COOP_BY_ID[challengeId].reward || COOP_REWARD);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [online, uid, grantOnlineReward]);
+
+  const activate = useCallback((challengeId, siteId) => {
+    if (!online?.coop || !roomId || !teamId) return;
+    online.coop.activate(roomId, challengeId, siteId).then(() => play('chime')).catch(() => {
+      pushNotice('Chưa ghi được', 'Mất kết nối, thử lại sau nhé.');
+    });
+  }, [online, roomId, teamId, play, pushNotice]);
+
+  return { hud, activate };
+}
 
 class CanvasBoundary extends Component {
   state = { failed: false };
@@ -192,6 +317,7 @@ export default function GameRoute() {
   const [celebrateSeq, setCelebrateSeq] = useState(0);
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [incomingCount, setIncomingCount] = useState(0);
+  const [teamOpen, setTeamOpen] = useState(false);
 
   // V2 Debug Telemetry & Fast Teleport (?debug & ?debug&tp=<region>)
   const location = useLocation();
@@ -273,6 +399,7 @@ export default function GameRoute() {
     shopAction,
     spendHint,
     pushNotice,
+    grantOnlineReward,
   } = useHarborProgress();
   // T29: hiện diện online. Chờ ví (players/{uid}) tải xong để có tên thật trước khi tạo hồ sơ công khai.
   const playerLook = usePlayerLook();
@@ -286,6 +413,24 @@ export default function GameRoute() {
   } = useOnline({ uid: onlineUid, name: userInfo.name, look: playerLook, playing: true });
   const onlineReady = onlineStatus === 'ready' && Boolean(online);
 
+  // T23 · đội của mình (watchMine + hộp thư lời mời).
+  const teamState = useTeam(onlineReady ? online : null);
+  const { teamId, roster: teamRosterList, inbox: teamInbox, ready: teamReady } = teamState;
+  const rosterRef = useRef(teamRosterList);
+  rosterRef.current = teamRosterList;
+  // Chờ biết đội (tối đa 2.5 s) rồi mới vào phòng để ưu tiên phòng của đồng đội (T33).
+  const [teamWaitOver, setTeamWaitOver] = useState(false);
+  useEffect(() => {
+    setTeamWaitOver(false);
+    if (!onlineReady) return undefined;
+    const t = setTimeout(() => setTeamWaitOver(true), 2500);
+    return () => clearTimeout(t);
+  }, [onlineReady]);
+  const preferRoomIds = useMemo(
+    () => teammateRooms(teamRosterList, userInfo.uid),
+    [teamRosterList, userInfo.uid]
+  );
+
   // T32 · phòng khám phá & người chơi khác (+ bot giả lập ?debug&bots=N).
   const bots = useMemo(() => parseBotsQuery(location.search), [location.search]);
   const roomMe = useMemo(
@@ -293,11 +438,13 @@ export default function GameRoute() {
     [userInfo.name, playerLook?.coat]
   );
   const room = useRoom(onlineReady ? online : null, {
-    enabled: onlineReady,
+    enabled: onlineReady && (teamReady || teamWaitOver),
     me: roomMe,
     mapStateRef,
     bots,
     botCenter: mapSpawn,
+    preferRoomIds,
+    teamId,
   });
   const remoteLabelsRef = useRef(null);
   if (remoteLabelsRef.current === null) remoteLabelsRef.current = createLabelSlots();
@@ -321,10 +468,83 @@ export default function GameRoute() {
     setIncomingCount(0);
     if (!onlineReady) {
       setFriendsOpen(false);
+      setTeamOpen(false);
       return undefined;
     }
     return online.friends.watch((s) => setIncomingCount(Object.keys(s.incoming).length));
   }, [online, onlineReady]);
+
+  // T33 · chấm đồng đội cùng phòng cho minimap: tính lại mỗi 250 ms (ngoài vòng khung hình).
+  const teammatesRef = useRef(null);
+  // T24 · trạng thái hợp tác dùng chung cho Voyage (phím E) & CoopSites (vòng sáng, rương).
+  const coopRef = useRef(null);
+  if (coopRef.current === null) {
+    coopRef.current = { teamActive: false, teamInRoom: 1, litMask: 0, chestOpen: false, onActivate: null };
+  }
+  useEffect(() => {
+    const c = coopRef.current;
+    teammatesRef.current = null;
+    c.teamInRoom = 1;
+    if (!teamId || !room.roomId) return undefined;
+    let lastSig = '';
+    const update = () => {
+      const now = roomNow();
+      const poses = {};
+      for (const r of rosterRef.current) {
+        const entry = roomRemoteRef.current.get(r.uid);
+        if (!entry || entry.isBot) continue;
+        const s = entry.buffer.sample(now);
+        if (s) poses[r.uid] = { x: s.x, z: s.z };
+      }
+      const dots = teammateDots(rosterRef.current, poses, userInfo.uid);
+      c.teamInRoom = 1 + dots.length; // đồng đội cùng phòng (gồm mình) cho coopAvailable
+      // Chỉ thay mảng khi vị trí đổi ≥ 0.2 m (minimap vẽ lại khi tham chiếu đổi).
+      const sig = dots.map((d) => `${d.uid}:${Math.round(d.x * 5)}:${Math.round(d.z * 5)}:${d.initial}`).join('|');
+      if (sig !== lastSig) {
+        lastSig = sig;
+        teammatesRef.current = dots;
+      }
+    };
+    update();
+    const timer = setInterval(update, TEAM_DOTS_MS);
+    return () => {
+      clearInterval(timer);
+      teammatesRef.current = null;
+      c.teamInRoom = 1;
+    };
+  }, [teamId, room.roomId, roomRemoteRef, userInfo.uid]);
+
+  const coop = useCoopChallenges({
+    online: onlineReady ? online : null,
+    uid: userInfo.uid,
+    roomId: room.roomId,
+    teamId,
+    rosterRef,
+    coopRef,
+    grantOnlineReward,
+    play,
+    pushNotice,
+  });
+  coopRef.current.teamActive = Boolean(teamId && room.roomId);
+  coopRef.current.onActivate = coop.activate;
+
+  const inviteToTeam = useCallback(async (uid) => {
+    if (!online?.teams) return;
+    try {
+      if (!teamId) await online.teams.create(userInfo.name);
+      await online.teams.invite(uid);
+      pushNotice('Đã gửi lời mời vào đội', 'Lời mời có hạn 5 phút.');
+    } catch (err) {
+      const code = err?.message;
+      const text = code === 'not_leader' ? 'Chỉ đội trưởng mời được người mới.'
+        : code === 'full' ? 'Đội đã đủ 4 người.'
+          : code === 'pending' ? 'Bạn đã mời người này, đang chờ trả lời.'
+            : code === 'target_in_team' ? 'Người này đang ở đội khác.'
+              : code === 'already_member' ? 'Người này đã ở trong đội.'
+                : 'Chưa mời được, thử lại sau nhé.';
+      pushNotice('Mời vào đội', text);
+    }
+  }, [online, teamId, userInfo.name, pushNotice]);
 
   const mistUnlocked = canAccessMistIsland(progress);
   const festivalActive = progress.placedSeals[MIST_SHRINE_SEAL] === true;
@@ -362,7 +582,7 @@ export default function GameRoute() {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -486,6 +706,7 @@ export default function GameRoute() {
         setShopOpen(false);
         setPassportOpen(false);
         setFriendsOpen(false);
+        setTeamOpen(false);
         if (fishingCast) helm.current.cancelFishing = true;
       }
     };
@@ -548,6 +769,7 @@ export default function GameRoute() {
             teleportCommand={teleportCommand}
             mapStateRef={mapStateRef}
             remote={remote}
+            coopRef={coopRef}
           />
         </Canvas>
       </CanvasBoundary>
@@ -678,6 +900,7 @@ export default function GameRoute() {
           npcs={npcs}
           progress={progress}
           mistUnlocked={mistUnlocked}
+          teammatesRef={teammatesRef}
         />
       </div>
 
@@ -705,8 +928,10 @@ export default function GameRoute() {
         </div>
       )}
 
-      {!modalOpen && !fishingCast && (fieldAction || nearAction || skiffAction || race) && (
+      {!modalOpen && !fishingCast && (fieldAction || nearAction || skiffAction || race || coop.hud) && (
         <div className="harbor-interact">
+          {/* T24 · đếm ngược cửa sổ hợp tác ("Còn 7 s · 2/3 trụ") */}
+          {coop.hud && <span className="harbor-field-hint harbor-coop-hud" role="status">{coop.hud}</span>}
           {race && <RaceHud race={race} best={progress.bestRaceSec}
             onStart={() => { helm.current.useQueued = true; }}
             onCancel={() => { helm.current.cancelRace = true; }}
@@ -736,7 +961,10 @@ export default function GameRoute() {
               type="button"
               className="harbor-emote-btn is-active"
               onClick={() => {
-                if (nearAction.kind === 'shop') openShop();
+                if (nearAction.kind === 'coop') {
+                  const [challengeId, siteId] = nearAction.id.split(':');
+                  coop.activate(challengeId, siteId);
+                } else if (nearAction.kind === 'shop') openShop();
                 else if (nearAction.kind === 'press' || nearAction.kind === 'plaza') setSealStation(nearAction.kind);
                 else if (nearAction.kind === 'shrine') handleMistShrine();
                 else openChapter(nearAction.id);
@@ -759,6 +987,7 @@ export default function GameRoute() {
               regionId={audioRegion}
               regionLabel={region}
               onBubbles={handleBubbles}
+              teamId={teamId}
             />
           </React.Suspense>
         )}
@@ -799,6 +1028,18 @@ export default function GameRoute() {
               >
                 Bạn bè
                 {incomingCount > 0 && <span className="harbor-friends-badge" aria-hidden="true">{incomingCount}</span>}
+              </button>
+            )}
+            {onlineReady && (
+              <button
+                type="button"
+                className="harbor-home harbor-friends-trigger harbor-team-trigger"
+                onClick={() => setTeamOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={teamInbox.length > 0 ? `Đội, ${teamInbox.length} lời mời vào đội` : 'Đội'}
+              >
+                Đội{teamId ? ` ${teamRosterList.length}/4` : ''}
+                {teamInbox.length > 0 && <span className="harbor-friends-badge" aria-hidden="true">{teamInbox.length}</span>}
               </button>
             )}
           </div>
@@ -896,7 +1137,17 @@ export default function GameRoute() {
             online={online}
             me={{ uid: userInfo.uid, name: userInfo.name }}
             variant="game"
+            onInviteTeam={inviteToTeam}
             onClose={() => setFriendsOpen(false)}
+          />
+        </React.Suspense>
+      )}
+      {teamOpen && onlineReady && (
+        <React.Suspense fallback={null}>
+          <TeamPanel
+            online={online}
+            me={{ uid: userInfo.uid, name: userInfo.name }}
+            onClose={() => setTeamOpen(false)}
           />
         </React.Suspense>
       )}

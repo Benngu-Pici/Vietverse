@@ -6,6 +6,8 @@ import { createPresenceService } from './presenceService.js';
 import { createFriendsService } from './friendsService.js';
 import { createChatService } from './chatService.js';
 import { createRoomService } from './roomService.js';
+import { createTeamService } from './teamService.js';
+import { createCoopService } from './coopService.js';
 
 /**
  * @param {{ store: OnlineStore, config?: Partial<OnlineConfig> }} deps
@@ -23,6 +25,8 @@ export function createOnline({ store, config } = {}) {
     friends: createFriendsService(store, cfg),
     chat: createChatService(store, cfg),
     rooms: createRoomService(store, cfg, { presence }),
+    teams: createTeamService(store, cfg),
+    coop: createCoopService(store, cfg),
   };
 }
 

@@ -82,7 +82,7 @@ export function createRoomService(store, config = {}, deps = {}) {
     return s;
   };
 
-  const readRooms = async () => {
+  const readRooms = async (preferRoomIds) => {
     const rooms = {};
     const now = store.now();
     for (let i = 1; i <= maxRooms; i += 1) {
@@ -92,13 +92,23 @@ export function createRoomService(store, config = {}, deps = {}) {
       rooms[id] = players;
       if (liveCount(players, { now }) === 0) break; // dừng sau phòng rỗng đầu tiên
     }
+    // Đọc bổ sung phòng ưu tiên (đồng đội / phòng cũ khi nối lại) nằm sau phòng rỗng đầu tiên.
+    if (Array.isArray(preferRoomIds)) {
+      for (const id of preferRoomIds) {
+        if (typeof id !== 'string' || !id.startsWith(ROOM_PREFIX) || id in rooms) continue;
+        const n = Number(id.slice(ROOM_PREFIX.length));
+        if (!Number.isInteger(n) || n < 1 || n > maxRooms || String(n) !== id.slice(ROOM_PREFIX.length)) continue;
+        // eslint-disable-next-line no-await-in-loop
+        rooms[id] = await store.get(paths.roomPlayers(id));
+      }
+    }
     return rooms;
   };
 
   const claimSeat = async (uid, preferRoomIds) => {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
       // eslint-disable-next-line no-await-in-loop
-      const rooms = await readRooms();
+      const rooms = await readRooms(preferRoomIds);
       const now = store.now();
       const pick = pickRoom(rooms, { maxSize, now, preferRoomIds });
       if (!pick) throw new Error('rooms_full');

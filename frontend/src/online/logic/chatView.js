@@ -11,6 +11,7 @@ export function initialChatView(regionId) {
     tab: 'region',
     regionId: regionId || '',
     dmWith: null,
+    teamId: null, // T33 · đội hiện tại (kênh 'team:<teamId>')
     open: false,
     unread: {},
     drafts: {},
@@ -24,6 +25,7 @@ export function activeChannel(state) {
   if (!state) return null;
   if (state.tab === 'region') return state.regionId ? `region:${state.regionId}` : null;
   if (state.tab === 'friends') return state.dmWith ? `dm:${state.dmWith}` : null;
+  if (state.tab === 'team') return state.teamId ? `team:${state.teamId}` : null;
   return null;
 }
 
@@ -66,6 +68,28 @@ export function chatViewReducer(state, action) {
     }
     case 'closeDm':
       return { ...state, dmWith: null };
+    case 'team': {
+      // T33: vào/rời đội. Rời đội khi đang ở tab Đội → về tab Vùng.
+      const teamId = action.teamId || null;
+      if (teamId === (state.teamId ?? null)) return state;
+      const next = { ...state, teamId };
+      if (state.teamId) {
+        // Dọn số chưa đọc/mốc của kênh đội cũ — tab Đội cũ không còn mở lại được.
+        const oldCh = `team:${state.teamId}`;
+        next.unread = { ...state.unread };
+        delete next.unread[oldCh];
+        if (state.lastSeenAt && oldCh in state.lastSeenAt) {
+          next.lastSeenAt = { ...state.lastSeenAt };
+          delete next.lastSeenAt[oldCh];
+        }
+        if (state.latestAt && oldCh in state.latestAt) {
+          next.latestAt = { ...state.latestAt };
+          delete next.latestAt[oldCh];
+        }
+      }
+      if (!teamId && next.tab === 'team') next.tab = 'region';
+      return next.open ? markSeen(next, activeChannel(next)) : next;
+    }
     case 'open': {
       const next = { ...state, open: Boolean(action.open) };
       return next.open ? markSeen(next, activeChannel(next)) : next;

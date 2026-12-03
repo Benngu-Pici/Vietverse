@@ -19,6 +19,7 @@ function errorText(code) {
   if (code === 'not_friends') return 'Chỉ nhắn riêng được với bạn bè';
   if (code === 'blocked') return 'Không gửi được vì đã chặn nhau';
   if (code === 'not_signed_in') return 'Hãy đăng nhập để trò chuyện';
+  if (code === 'not_member') return 'Bạn không còn ở trong đội này';
   return 'Chưa gửi được, hãy thử lại sau';
 }
 
@@ -127,8 +128,9 @@ function SenderMenu({ msg, channel, isFriend, onReport, onBlock, onAddFriend, on
   );
 }
 
-export default function ChatPanel({ online, me, regionId, regionLabel, onBubbles }) {
-  const chat = useChat(online, { uid: me?.uid, name: me?.name, regionId });
+export default function ChatPanel({ online, me, regionId, regionLabel, onBubbles, teamId = null }) {
+  // T33: tab Đội chỉ hiện khi có đội; kênh 'team:<teamId>'.
+  const chat = useChat(online, { uid: me?.uid, name: me?.name, regionId, teamId });
   const { view, dispatch, channel, messages, conversations, friends, unread, send, error, report, block, addFriend, bubbles } = chat;
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -250,7 +252,7 @@ export default function ChatPanel({ online, me, regionId, regionLabel, onBubbles
             className={`vv-chat-tab${view.tab === 'region' ? ' is-active' : ''}`}
             onClick={() => dispatch({ type: 'tab', tab: 'region' })}
           >
-            Vùng · {regionLabel || ''}
+            <span className="vv-chat-tab-label">Vùng · {regionLabel || ''}</span>
             {view.unread[`region:${regionId}`] > 0 && view.tab !== 'region' && (
               <span className="vv-chat-badge">{view.unread[`region:${regionId}`]}</span>
             )}
@@ -265,6 +267,20 @@ export default function ChatPanel({ online, me, regionId, regionLabel, onBubbles
             Bạn bè
             {conversations.some((c) => c.unread) && <span className="vv-chat-dot" aria-label="có tin mới" />}
           </button>
+          {teamId && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view.tab === 'team'}
+              className={`vv-chat-tab${view.tab === 'team' ? ' is-active' : ''}`}
+              onClick={() => dispatch({ type: 'tab', tab: 'team' })}
+            >
+              Đội
+              {view.unread[`team:${teamId}`] > 0 && view.tab !== 'team' && (
+                <span className="vv-chat-badge">{view.unread[`team:${teamId}`]}</span>
+              )}
+            </button>
+          )}
         </div>
         <button type="button" className="vv-chat-close" onClick={collapse} aria-label="Thu gọn trò chuyện" title="Thu gọn (Esc)">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
@@ -357,7 +373,8 @@ export default function ChatPanel({ online, me, regionId, regionLabel, onBubbles
             autoComplete="off"
             enterKeyHint="send"
             maxLength={240}
-            placeholder={view.tab === 'region' ? `Nhắn cả ${regionLabel || 'vùng'}…` : `Nhắn ${dmName}…`}
+            placeholder={view.tab === 'region' ? `Nhắn cả ${regionLabel || 'vùng'}…`
+              : view.tab === 'team' ? 'Nhắn cả đội…' : `Nhắn ${dmName}…`}
             value={draft}
             onChange={(e) => dispatch({ type: 'draft', channel, text: e.target.value })}
           />

@@ -35,6 +35,10 @@ export const INTERP_MAX_EXTRAP_MS = 250;
 export const INTERP_SNAP_DIST = 8; // m — xa hơn coi là dịch chuyển, nhảy thẳng
 export const WORLD_LIMIT = 80; // |x|,|z| ≤ 80
 
+// T23 · đội
+export const TEAM_MAX = 4; // rules: slots 0..3
+export const TEAM_INVITE_TTL_MS = 5 * 60 * 1000;
+
 const withChild =(base, child) => (child === undefined || child === null ? base : `${base}/${child}`);
 
 export const paths = {
@@ -64,4 +68,19 @@ export const paths = {
   room: (roomId) => `${ONLINE_ROOT}/rooms/${roomId}`,
   roomSeats: (roomId, seat) => withChild(`${ONLINE_ROOT}/rooms/${roomId}/seats`, seat),
   roomPlayers: (roomId, uid) => withChild(`${ONLINE_ROOT}/rooms/${roomId}/players`, uid),
+  // T23 · đội
+  teams: () => `${ONLINE_ROOT}/teams`,
+  team: (teamId) => `${ONLINE_ROOT}/teams/${teamId}`,
+  teamSlots: (teamId, slot) => withChild(`${ONLINE_ROOT}/teams/${teamId}/slots`, slot),
+  teamMembers: (teamId, uid) => withChild(`${ONLINE_ROOT}/teams/${teamId}/members`, uid),
+  teamInvite: (teamId, uid) => withChild(`${ONLINE_ROOT}/teams/${teamId}/invites`, uid),
+  teamOf: (uid) => `${ONLINE_ROOT}/teamOf/${uid}`,
+  teamInbox: (uid, teamId) => withChild(`${ONLINE_ROOT}/teamInbox/${uid}`, teamId),
+  // T33 · chat đội
+  teamChat: (teamId, msgId) => withChild(`${ONLINE_ROOT}/chat/team/${teamId}`, msgId),
+  // T24 · hợp tác & biên nhận thưởng
+  coop: (roomId, challengeId) => withChild(`${ONLINE_ROOT}/coop/${roomId}`, challengeId),
+  coopActs: (roomId, challengeId, uid) => withChild(`${ONLINE_ROOT}/coop/${roomId}/${challengeId}/acts`, uid),
+  coopResult: (roomId, challengeId) => `${ONLINE_ROOT}/coop/${roomId}/${challengeId}/result`,
+  rewardClaims: (uid, claimId) => withChild(`${ONLINE_ROOT}/rewardClaims/${uid}`, claimId),
 };

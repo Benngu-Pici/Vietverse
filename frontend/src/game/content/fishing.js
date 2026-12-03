@@ -1,4 +1,4 @@
-import { CHAPTER_BY_ID } from './chapters';
+import { CHAPTER_BY_ID } from './chapters.js';
 
 export const FISH = [
   { id: 'ca-chep', name: 'Cá chép', coins: 4, weight: 14 },
