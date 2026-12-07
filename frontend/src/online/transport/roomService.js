@@ -9,7 +9,7 @@ import {
 } from '../config.js';
 import { createPoseSender, encodePose } from '../logic/positionCodec.js';
 import { electHost } from '../logic/hostElection.js';
-import { liveCount, pickRoom } from '../logic/roomPick.js';
+import { freeSeat, liveCount, pickRoom } from '../logic/roomPick.js';
 
 const MAX_ROOMS_CAP = 20; // rules: kp-1..kp-20
 const MAX_ATTEMPTS = 3;
@@ -82,7 +82,7 @@ export function createRoomService(store, config = {}, deps = {}) {
     return s;
   };
 
-  const readRooms = async (preferRoomIds) => {
+  const readRooms = async (preferRoomIds, reservations) => {
     const rooms = {};
     const now = store.now();
     for (let i = 1; i <= maxRooms; i += 1) {
@@ -90,7 +90,8 @@ export function createRoomService(store, config = {}, deps = {}) {
       // eslint-disable-next-line no-await-in-loop
       const players = await store.get(paths.roomPlayers(id));
       rooms[id] = players;
-      if (liveCount(players, { now }) === 0) break; // dừng sau phòng rỗng đầu tiên
+      if (liveCount(players, { now }) === 0
+        && freeSeat(players, { maxSize, now, reserved: reservations.get(id) }) >= 0) break;
     }
     // Đọc bổ sung phòng ưu tiên (đồng đội / phòng cũ khi nối lại) nằm sau phòng rỗng đầu tiên.
     if (Array.isArray(preferRoomIds)) {
@@ -106,20 +107,23 @@ export function createRoomService(store, config = {}, deps = {}) {
   };
 
   const claimSeat = async (uid, preferRoomIds) => {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const reservations = new Map();
+    for (let attempt = 0; attempt < MAX_ATTEMPTS + maxSize; attempt += 1) {
       // eslint-disable-next-line no-await-in-loop
-      const rooms = await readRooms(preferRoomIds);
+      const rooms = await readRooms(preferRoomIds, reservations);
       const now = store.now();
-      const pick = pickRoom(rooms, { maxSize, now, preferRoomIds });
+      const pick = pickRoom(rooms, { maxSize, now, preferRoomIds, reservations });
       if (!pick) throw new Error('rooms_full');
       const snapshot = asMap(rooms[pick.roomId]);
-      const live = new Set(Object.keys(snapshot).filter((u) => isLive(snapshot[u], now)));
       // eslint-disable-next-line no-await-in-loop
       const res = await store.transaction(paths.roomSeats(pick.roomId, pick.seat), (current) => {
-        if (current === null || current === undefined || current === uid || !live.has(current)) return uid;
+        if (current == null || current === uid) return uid;
+        if (snapshot[current] && !isLive(snapshot[current], now)) return uid;
         return undefined; // ghế đã có người không treo
       });
       if (res && res.committed && res.value === uid) return { ...pick, snapshot, now };
+      if (!reservations.has(pick.roomId)) reservations.set(pick.roomId, new Set());
+      reservations.get(pick.roomId).add(pick.seat);
     }
     throw new Error('rooms_full');
   };
@@ -142,12 +146,20 @@ export function createRoomService(store, config = {}, deps = {}) {
       const seatPath = paths.roomSeats(roomId, seat);
 
       // Đăng ký dọn dẹp phía máy chủ TRƯỚC khi ghi bản ghi người chơi.
-      await store.onDisconnectSet(playerPath, null);
-      await store.onDisconnectSet(seatPath, null);
-
       const ts = store.serverTimestamp();
       const enc = encodePose(lastPose, 0);
-      await store.set(playerPath, { seat, j: ts, n: name, c: color, ...enc, at: ts });
+      try {
+        await store.onDisconnectSet(playerPath, null);
+        await store.onDisconnectSet(seatPath, null);
+        await store.set(playerPath, { seat, j: ts, n: name, c: color, ...enc, at: ts });
+      } catch (error) {
+        await Promise.allSettled([
+          store.remove(seatPath),
+          store.cancelOnDisconnect(seatPath),
+          store.cancelOnDisconnect(playerPath),
+        ]);
+        throw error;
+      }
 
       const sender = createPoseSender({ hz });
       sender.markSent(lastPose, store.now());

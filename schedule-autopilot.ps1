@@ -1,5 +1,5 @@
 # ============================================================================
-# Hen gio cho 4 agent tu chay bang Windows Task Scheduler (tai khoan hien tai, khong can admin).
+# Hen gio cho mot phien Codex bang Windows Task Scheduler.
 #
 #   .\schedule-autopilot.ps1 -At 22:00 -EndAt 06:00          # moi ngay 22h chay, 6h sang dung nhan lo moi
 #   .\schedule-autopilot.ps1 -At 13:30 -Once                 # chi chay 1 lan hom nay/ngay mai luc 13:30
@@ -26,7 +26,7 @@ param(
 )
 
 $TaskName = "Vietverse Autopilot"
-$Root = "E:\Vietverse\Vietverse - demo"
+$Root = $PSScriptRoot
 
 if ($Remove) {
   Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
@@ -59,7 +59,7 @@ if (-not $At) { Write-Host "Can -At HH:mm (vd -At 22:00). Xem huong dan o dau fi
 $time = [datetime]::ParseExact($At, 'HH:mm', $null)
 if ($Once -and $time -lt (Get-Date)) { $time = $time.AddDays(1) }
 
-$orchArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$Root\orchestrator.ps1`" -NtfyTopic `"$NtfyTopic`" -WaitIfBusy"
+$orchArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Root\orchestrator.ps1`" -NtfyTopic `"$NtfyTopic`" -WaitIfBusy"
 if ($EndAt)     { $orchArgs += " -EndAt $EndAt" }
 if ($StopAfter) { $orchArgs += " -StopAfter $StopAfter" }
 if ($NoDeploy)  { $orchArgs += " -NoDeploy" }
@@ -68,11 +68,11 @@ $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $orchArgs 
 $trigger = if ($Once) { New-ScheduledTaskTrigger -Once -At $time } else { New-ScheduledTaskTrigger -Daily -At $time }
 $settings = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries `
   -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 20)
-# Interactive: chay trong phien dang nhap cua ban -> dung duoc dang nhap claude/agy/firebase san co
+# Chay trong phien dang nhap de dung tai khoan Codex hien co.
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
-  -Principal $principal -Description "4 agent Vietverse tu lam TASKS.md (orchestrator.ps1)" -Force | Out-Null
+  -Principal $principal -Description "Mot phien Codex Vietverse tu lam TASKS.md" -Force | Out-Null
 
 $kind = if ($Once) { "mot lan luc $($time.ToString('dd/MM HH:mm'))" } else { "moi ngay luc $At" }
 Write-Host "Da hen '$TaskName' chay $kind."

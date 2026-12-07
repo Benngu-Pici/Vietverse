@@ -8,7 +8,7 @@ import { SHOP_ITEM_BY_ID } from '../content/shopItems';
 
 import { defaultLook } from './appearance';
 
-class ModelBoundary extends Component {
+export class ModelBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }

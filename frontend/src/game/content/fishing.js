@@ -1,19 +1,21 @@
+import { FISHING_COINS } from './economy.js';
+
 import { CHAPTER_BY_ID } from './chapters.js';
 
 export const FISH = [
-  { id: 'ca-chep', name: 'Cá chép', coins: 4, weight: 14 },
-  { id: 'ca-ro-dong', name: 'Cá rô đồng', coins: 4, weight: 14 },
-  { id: 'ca-loc', name: 'Cá lóc', coins: 6, weight: 11 },
-  { id: 'ca-tre', name: 'Cá trê', coins: 5, weight: 11 },
-  { id: 'ca-sac-ran', name: 'Cá sặc rằn', coins: 6, weight: 8 },
-  { id: 'ca-linh', name: 'Cá linh', coins: 7, weight: 7 },
-  { id: 'ca-thac-lac', name: 'Cá thát lát', coins: 8, weight: 6 },
-  { id: 'ca-bong-tuong', name: 'Cá bống tượng', coins: 9, weight: 5 },
+  { id: 'ca-chep', name: 'Cá chép', coins: FISHING_COINS['ca-chep'], weight: 14 },
+  { id: 'ca-ro-dong', name: 'Cá rô đồng', coins: FISHING_COINS['ca-ro-dong'], weight: 14 },
+  { id: 'ca-loc', name: 'Cá lóc', coins: FISHING_COINS['ca-loc'], weight: 11 },
+  { id: 'ca-tre', name: 'Cá trê', coins: FISHING_COINS['ca-tre'], weight: 11 },
+  { id: 'ca-sac-ran', name: 'Cá sặc rằn', coins: FISHING_COINS['ca-sac-ran'], weight: 8 },
+  { id: 'ca-linh', name: 'Cá linh', coins: FISHING_COINS['ca-linh'], weight: 7 },
+  { id: 'ca-thac-lac', name: 'Cá thát lát', coins: FISHING_COINS['ca-thac-lac'], weight: 6 },
+  { id: 'ca-bong-tuong', name: 'Cá bống tượng', coins: FISHING_COINS['ca-bong-tuong'], weight: 5 },
 ];
 
-export const POTTERY = { id: 'pottery', name: 'Đồ Gốm Cổ', coins: 13, weight: 11 };
+export const POTTERY = { id: 'pottery', name: 'Đồ Gốm Cổ', coins: FISHING_COINS['pottery'], weight: 11 };
 export const MEMORY_BOTTLE = {
-  id: 'memory-bottle', name: 'Chai Thư Ký Ức', coins: 10, weight: 13,
+  id: 'memory-bottle', name: 'Chai Thư Ký Ức', coins: FISHING_COINS['memory-bottle'], weight: 13,
   fragment: 'river-bottle',
   story: 'Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định. Hai đơn vị trực thuộc là huyện Tân Bình, thuộc dinh Phiên Trấn, và huyện Phước Long, thuộc dinh Trấn Biên.',
   exploreUrl: CHAPTER_BY_ID.saigon.exploreUrl,

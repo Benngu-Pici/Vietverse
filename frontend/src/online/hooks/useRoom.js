@@ -25,6 +25,9 @@ export function useRoom(online, opt = {}) {
   const { enabled = false, me, mapStateRef, bots = 0, botCenter, preferRoomIds, teamId = null } = opt;
   const remoteRef = useRef(new Map());
   const [status, setStatus] = useState({ roomId: null, hostUid: null, count: 0 });
+  const [joinError, setJoinError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const retryRoom = useCallback(() => setAttempt((value) => value + 1), []);
   const meRef = useRef(me);
   meRef.current = me;
   const preferRef = useRef(preferRoomIds);
@@ -46,8 +49,9 @@ export function useRoom(online, opt = {}) {
     if (!n) return undefined;
     const map = remoteRef.current;
     const list = createBots(n, { seed: BOT_SEED, center: { x: cx, z: cz }, walkable: (x, z) => walkable(x, z) });
-    for (const bot of list) {
-      map.set(bot.uid, { uid: bot.uid, name: bot.name, color: bot.color, buffer: createInterpBuffer(), isBot: true, bot, bubble: null });
+    for (const [index, bot] of list.entries()) {
+      const look = { form: index % 2 ? 'nu' : 'nam', hat: ['non', 'khan', 'toc'][index % 3] };
+      map.set(bot.uid, { uid: bot.uid, name: bot.name, color: bot.color, look, buffer: createInterpBuffer(), isBot: true, bot, bubble: null });
     }
     live.current.botStart = roomNow();
     live.current.nextBotPush = 0;
@@ -59,10 +63,12 @@ export function useRoom(online, opt = {}) {
   // 2) Phòng thật: join một lần mỗi `online`, watchPlayers → bộ đệm nội suy.
   useEffect(() => {
     if (!online || !enabled || !online.rooms) return undefined;
+    setJoinError(null);
     let active = true;
     let offWatch = null;
     const map = remoteRef.current;
     const rooms = online.rooms;
+    const profiles = new Map();
     const ms = mapStateRef?.current;
     const m = meRef.current || {};
 
@@ -71,6 +77,8 @@ export function useRoom(online, opt = {}) {
       if (e.type === 'removed') {
         const entry = map.get(e.uid);
         if (entry && !entry.isBot) map.delete(e.uid);
+        profiles.get(e.uid)?.();
+        profiles.delete(e.uid);
         return;
       }
       const p = e.player;
@@ -79,6 +87,11 @@ export function useRoom(online, opt = {}) {
       if (!entry) {
         entry = { uid: e.uid, name: p.n || 'Nhà Khám Phá', color: p.c || 'blue', buffer: createInterpBuffer(), isBot: false, bubble: null };
         map.set(e.uid, entry);
+        if (online.profile?.subscribeProfile) {
+          profiles.set(e.uid, online.profile.subscribeProfile(e.uid, (profile) => {
+            if (active && map.get(e.uid) === entry) entry.look = profile?.avatar?.look;
+          }));
+        }
       } else {
         if (p.n) entry.name = p.n;
         if (p.c) entry.color = p.c;
@@ -105,6 +118,8 @@ export function useRoom(online, opt = {}) {
       live.current.status = st;
       setStatus(st);
     }).catch((err) => {
+      if (!active) return;
+      setJoinError(err?.message || 'join_failed');
       console.warn('[Vietverse online] Chưa vào được phòng khám phá:', err?.message || err);
     });
 
@@ -112,13 +127,14 @@ export function useRoom(online, opt = {}) {
       active = false;
       live.current.rooms = null;
       try { offWatch?.(); } catch { /* đã huỷ */ }
+      for (const unsubscribe of profiles.values()) unsubscribe();
       for (const [uid, entry] of map) if (!entry.isBot) map.delete(uid);
       rooms.leave().catch(() => {});
       const st = { roomId: null, hostUid: null, count: 0 };
       live.current.status = st;
       setStatus(st);
     };
-  }, [online, enabled, mapStateRef]);
+  }, [online, enabled, mapStateRef, attempt]);
 
   // T33 · đồng bộ phòng hiện tại lên đội (members/me/room) khi phòng hoặc đội đổi. Không có đội → service tự no-op.
   const roomId = status.roomId;
@@ -181,5 +197,5 @@ export function useRoom(online, opt = {}) {
     }
   }, []);
 
-  return { remoteRef, roomId: status.roomId, hostUid: status.hostUid, count: status.count, tick, applyBubbles };
+  return { remoteRef, roomId: status.roomId, hostUid: status.hostUid, count: status.count, tick, applyBubbles, joinError, retryRoom };
 }

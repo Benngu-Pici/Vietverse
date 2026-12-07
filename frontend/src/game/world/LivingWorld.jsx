@@ -93,7 +93,7 @@ function SwayingTrees() {
 }
 
 // Instanced swaying river reeds & coastal grass tufts
-function SwayingReeds() {
+function SwayingReeds({ low }) {
   const meshRef = useRef();
   const blades = useMemo(() => {
     const arr = [];
@@ -120,8 +120,8 @@ function SwayingReeds() {
         });
       }
     }
-    return arr;
-  }, []);
+    return low ? arr.filter((_, index) => index % 2 === 0) : arr;
+  }, [low]);
 
   useEffect(() => {
     const inst = meshRef.current;
@@ -201,13 +201,13 @@ function makeBamboo() {
   return finishParts(parts);
 }
 
-function BambooGrove() {
+function BambooGrove({ low }) {
   const grove = useRef();
   const geometry = useMemo(makeBamboo, []);
   const shoots = useMemo(() => groveSites([
     [-6.5, -31.8], [6.2, -32.7], [-10.2, -38.0], [6.6, -39.8], [-6.3, -45.5],
     [10.0, -45.8], [-10.9, -47.7], [5.2, -49.6],
-  ], 8, 2.1), []);
+  ], low ? 4 : 8, 2.1), [low]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
   React.useLayoutEffect(() => {
@@ -313,7 +313,7 @@ function StaticScenery({ name, makeGeometry, sites, castShadow = false }) {
   );
 }
 
-function RegionalVegetation() {
+function RegionalVegetation({ low }) {
   const melaleuca = useMemo(() => groveSites([
     [-15.2, 41.7], [-15.4, 45.6], [-11.8, 46.9], [13.9, 40.2], [12.7, 43.5], [4.0, 33.4],
   ], 6, 1.95), []);
@@ -329,7 +329,7 @@ function RegionalVegetation() {
 
   return (
     <>
-      <BambooGrove />
+      <BambooGrove low={low} />
       <StaticScenery name="Rạn san hô" makeGeometry={makeCoral} sites={coral} />
       <StaticScenery name="Rừng tràm Nam" makeGeometry={makeMelaleuca} sites={melaleuca} castShadow />
     </>
@@ -1111,12 +1111,12 @@ function FestivalLights({ startedAt }) {
   );
 }
 
-export default function LivingWorld({ moodRef, boatPosRef, skiff, vfxQueueRef, mistUnlocked, festivalActive, festivalStartedAt }) {
+export default function LivingWorld({ moodRef, boatPosRef, skiff, vfxQueueRef, mistUnlocked, festivalActive, festivalStartedAt, low = false }) {
   return (
     <>
       <SwayingTrees />
-      <SwayingReeds />
-      <RegionalVegetation />
+      <SwayingReeds low={low} />
+      <RegionalVegetation low={low} />
       <MarketSkiffs />
       <MistCurtain moodRef={moodRef} unlocked={mistUnlocked} />
       {festivalActive && <FestivalLights startedAt={festivalStartedAt} />}

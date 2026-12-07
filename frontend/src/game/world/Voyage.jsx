@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
 import Archipelago, { DRUM_PLAZA, MIST_SHRINE } from './Archipelago';
+import { DEMO_WAYPOINTS } from '../content/demoScript';
 import Harbor, { SHOP_ENTRANCE } from './Harbor';
 import { PRESS_POSITION_V2, STORY_SITES_V2 } from './storySites';
 import Water from './Water';
@@ -134,6 +135,8 @@ export default function Voyage({
   onReveal,
   playSound,
   onDpr,
+  onSceneReady,
+  qualityMode,
   progress,
   npcs,
   onSelectChapter,
@@ -161,6 +164,7 @@ export default function Voyage({
   festivalStartedAt = null,
   onDebugStats,
   teleportCommand = null,
+  demo = false,
   mapStateRef = null,
   remote = null,
   // T24: ref { teamActive, teamInRoom, litMask, chestOpen, onActivate(challengeId, siteId) } do GameRoute cập nhật.
@@ -203,21 +207,23 @@ export default function Voyage({
 
   const { gl, camera, size, scene } = useThree();
   const compact = Math.min(size.width,size.height) <= 640;
-  const shadowSize = useHarborQuality(compact, sunRef, onDpr);
+  const { shadowSize, low } = useHarborQuality(compact, sunRef, onDpr, qualityMode);
+  useEffect(() => { onSceneReady?.(true); }, [onSceneReady]);
   const [heroBubble, setHeroBubble] = useState('');
   const [dragonBubble, setDragonBubble] = useState('');
   const bubbleTimers = useRef({ hero: 0, dragon: 0 });
 
   // Live interpolated mood state shared with Water, Harbor, and LivingWorld
+  const initialMood = useRef(MOOD_PRESETS[mood] || MOOD_PRESETS.day).current;
   const moodRef = useRef({
-    fogColor: MOOD_PRESETS.day.fog.clone(),
-    sunColor: MOOD_PRESETS.day.sunColor.clone(),
-    sunPos: MOOD_PRESETS.day.sunPos.clone(),
-    waterShallow: MOOD_PRESETS.day.waterShallow.clone(),
-    waterMid: MOOD_PRESETS.day.waterMid.clone(),
-    waterDeep: MOOD_PRESETS.day.waterDeep.clone(),
-    waterFoam: MOOD_PRESETS.day.waterFoam.clone(),
-    nightFactor: 0,
+    fogColor: initialMood.fog.clone(),
+    sunColor: initialMood.sunColor.clone(),
+    sunPos: initialMood.sunPos.clone(),
+    waterShallow: initialMood.waterShallow.clone(),
+    waterMid: initialMood.waterMid.clone(),
+    waterDeep: initialMood.waterDeep.clone(),
+    waterFoam: initialMood.waterFoam.clone(),
+    nightFactor: initialMood.nightFactor,
   });
 
   // Shared refs for water shader & pooled VFX (zero React allocations in useFrame)
@@ -465,8 +471,10 @@ export default function Voyage({
   }, [camera]);
 
   useLayoutEffect(() => {
-    if (!debugEnabled || !teleportCommand || teleportCommand.seq === lastTeleportSeqRef.current) return;
-    const spot = TELEPORT_SPOTS_V2.find((candidate) => candidate.id === teleportCommand.id);
+    if ((!debugEnabled && !demo) || !teleportCommand || teleportCommand.seq === lastTeleportSeqRef.current) return;
+    if (demo && teleportCommand.id === 'shrine' && !mistUnlocked) return;
+    const demoSpot = demo ? DEMO_WAYPOINTS[teleportCommand.id] : null;
+    const spot = demoSpot || (debugEnabled && TELEPORT_SPOTS_V2.find(({ id }) => id === teleportCommand.id));
     if (!spot || !heroGroup.current) return;
     lastTeleportSeqRef.current = teleportCommand.seq;
 
@@ -531,7 +539,7 @@ export default function Voyage({
     targetFocus.copy(focus);
     frameCamera();
     debugPerfRef.current.forceReport = true;
-  }, [debugEnabled, teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd, onFishingChange, onRaceChange]);
+  }, [debugEnabled, demo, mistUnlocked, teleportCommand, helm, focus, targetFocus, onSkiffAction, onEmoteEnd, onFishingChange, onRaceChange]);
 
   useLayoutEffect(() => {
     gl.toneMapping = T.ACESFilmicToneMapping;
@@ -729,6 +737,7 @@ export default function Voyage({
     const puzzleContext = {
       player: p, dt, time: fieldTime, night, progress, available: fieldAvailable, drumSite: DRUM_SITE,
       playSound, record: onExpeditionProgress, notify: onPuzzleNotice,
+      guidedDrum: demo,
     };
     advancePuzzles(puzzles, puzzleContext);
     if (fieldAvailable) {
@@ -1644,16 +1653,16 @@ export default function Voyage({
 
   return (
     <>
-      <color ref={bgRef} attach="background" args={['#d4dbc1']} />
-      <fog ref={fogRef} attach="fog" args={['#d4dbc1', 34, 78]} />
+      <color ref={bgRef} attach="background" args={[initialMood.bg.getHex()]} />
+      <fog ref={fogRef} attach="fog" args={[initialMood.fog.getHex(), 34, 78]} />
 
-      <hemisphereLight ref={hemiRef} args={['#fff9e8', '#958b76', 1.48]} />
+      <hemisphereLight ref={hemiRef} args={[initialMood.hemiSky.getHex(), initialMood.hemiGround.getHex(), initialMood.hemiIntensity]} />
       <directionalLight
         ref={sunRef}
-        position={[-14, 21, 13]}
-        intensity={2.35}
-        color="#ffedc7"
-        castShadow
+        position={initialMood.sunPos}
+        intensity={initialMood.sunIntensity}
+        color={initialMood.sunColor.getHex()}
+        castShadow={!low}
         shadow-mapSize={[shadowSize, shadowSize]}
         shadow-bias={-0.00035}
         shadow-normalBias={0.028}
@@ -1665,14 +1674,14 @@ export default function Voyage({
         shadow-camera-far={60}
       />
       {/* Soft opposite sky rim light to sculpt low-poly silhouettes */}
-      <directionalLight ref={rimRef} position={[16, 10, -14]} intensity={0.45} color="#cfe4df" />
+      <directionalLight ref={rimRef} position={[16, 10, -14]} intensity={initialMood.rimIntensity} color={initialMood.rimColor.getHex()} />
 
-      <Archipelago terrainRef={terrainRef} bridgeRef={bridgeRef} placedSeals={progress.placedSeals} shrineReady={shrineReady} />
+      <Archipelago terrainRef={terrainRef} bridgeRef={bridgeRef} placedSeals={progress.placedSeals} shrineReady={shrineReady} low={low} />
       <Harbor moodRef={moodRef} />
       <Water moodRef={moodRef} lanternPosRef={lanternPosRef} boatPosRef={boatPosRef} ripplesRef={ripplesRef} />
       <LivingWorld
         moodRef={moodRef} boatPosRef={boatPosRef} skiff={skiff} vfxQueueRef={vfxQueueRef}
-        mistUnlocked={mistUnlocked} festivalActive={festivalActive} festivalStartedAt={festivalStartedAt}
+        mistUnlocked={mistUnlocked} festivalActive={festivalActive} festivalStartedAt={festivalStartedAt} low={low}
       />
       <StoryKeepers
         progress={progress}

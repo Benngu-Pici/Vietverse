@@ -109,14 +109,14 @@ describe('Hồi quy Pha 10 · Bảo vệ đua solo T12, thẻ bài cũ/mới, đ
     assert.equal(await a.coop.claim('kp-1', chest), null);
   });
 
-  test('useHarborProgress giữ API cũ, database.rules.json giữ đủ nhánh Pha 7–9 + $legacy và trang chủ không import online/deckCards', () => {
+  test('useHarborProgress giữ API cũ, rules giữ nhánh Pha 7–9 và trang chủ không import online/deckCards', () => {
     const progressSrc = fs.readFileSync(path.join(SRC_DIR, 'game/progress/useHarborProgress.js'), 'utf8');
     for (const sym of ['grantOnlineReward', 'recordRaceResult', 'recordPrinted', 'recordExpedition', 'shopAction']) {
       assert.ok(progressSrc.includes(sym), `useHarborProgress.js mất biểu tượng: ${sym}`);
     }
 
     const rules = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'database.rules.json'), 'utf8')).rules;
-    assert.ok(rules?.$legacy, 'database.rules.json mất khối $legacy');
+    assert.equal(rules.$legacy, undefined);
     for (const k of ['config', 'profiles', 'friendCodes', 'presence', 'friends', 'blocks', 'dm', 'chatMeta', 'reports', 'rooms', 'teams', 'teamOf', 'teamInbox', 'coop', 'rewardClaims']) {
       assert.ok(rules?.online?.[k], `database.rules.json mất nhánh cũ online.${k}`);
     }

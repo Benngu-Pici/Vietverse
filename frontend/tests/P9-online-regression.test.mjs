@@ -119,14 +119,14 @@ describe('Hồi quy Pha 9 · Bảo vệ câu đố solo T10, dịch vụ Pha 7�
     assert.equal(getCardById('the3')?.seal, 3);
   });
 
-  test('useHarborProgress.js giữ nguyên các API cũ và database.rules.json giữ đủ nhánh Pha 7–8 + $legacy', () => {
+  test('useHarborProgress.js giữ API cũ và rules dự thi giữ đủ nhánh Pha 7–8', () => {
     const progressSrc = fs.readFileSync(path.join(SRC_DIR, 'game/progress/useHarborProgress.js'), 'utf8');
     for (const sym of ['REWARD_PER_CARD', 'NIGHT_CLUE_BONUS_HINTS', 'recordPrinted', 'recordExpedition', 'shopAction', 'recordRaceResult']) {
       assert.ok(progressSrc.includes(sym), `useHarborProgress.js mất biểu tượng cũ: ${sym}`);
     }
 
     const json = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'database.rules.json'), 'utf8'));
-    assert.ok(json.rules?.$legacy, 'database.rules.json mất khối $legacy');
+    assert.match(json.rules.players.$uid['.write'], /auth\.uid == \$uid/);
     const online = json.rules?.online;
     for (const k of ['config', 'profiles', 'friendCodes', 'presence', 'friends', 'blocks', 'dm', 'chatMeta', 'reports', 'rooms']) {
       assert.ok(online?.[k], `database.rules.json mất nhánh cũ: online.${k}`);

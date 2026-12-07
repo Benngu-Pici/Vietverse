@@ -1,5 +1,7 @@
+import { RACE_COINS } from './economy.js';
+
 export const RACE_SECONDS = 45;
-export const RACE_REWARD = { coins: 18, seal: 'the5' };
+export const RACE_REWARD = { coins: RACE_COINS, seal: 'the5' };
 export const RACE_MOORING = { x: 8.25, z: 33.25 };
 export const RACE_HALF_WIDTH = 2.15;
 export const BOOST_HALF_WIDTH = 1.35;

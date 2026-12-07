@@ -25,9 +25,9 @@ export function liveCount(players, { now, staleMs = PLAYER_STALE_MS } = {}) {
  * Ghế trống: số nhỏ nhất trong [0, maxSize) không bị chiếm bởi người chơi không treo.
  * @param {Record<string,RoomPlayer>|null} players @returns {number} -1 nếu đầy
  */
-export function freeSeat(players, { maxSize, now, staleMs = PLAYER_STALE_MS } = {}) {
+export function freeSeat(players, { maxSize, now, staleMs = PLAYER_STALE_MS, reserved } = {}) {
   const size = sizeOf(maxSize);
-  const taken = new Set();
+  const taken = new Set(reserved);
   if (players && typeof players === 'object') {
     for (const p of Object.values(players)) {
       if (isLive(p, now, staleMs) && Number.isInteger(p.seat)) taken.add(p.seat);
@@ -47,12 +47,12 @@ export function pickRoom(rooms, opt = {}) {
   const seatOpt = { maxSize: opt.maxSize, now: opt.now, staleMs: opt.staleMs ?? PLAYER_STALE_MS };
   for (const id of opt.preferRoomIds || []) {
     if (!Object.prototype.hasOwnProperty.call(rooms, id)) continue;
-    const seat = freeSeat(rooms[id], seatOpt);
+    const seat = freeSeat(rooms[id], { ...seatOpt, reserved: opt.reservations?.get(id) });
     if (seat >= 0) return { roomId: id, seat };
   }
   let best = null;
   for (const [roomId, players] of Object.entries(rooms)) {
-    const seat = freeSeat(players, seatOpt);
+    const seat = freeSeat(players, { ...seatOpt, reserved: opt.reservations?.get(roomId) });
     if (seat < 0) continue;
     const count = liveCount(players, seatOpt);
     const num = roomNumber(roomId);

@@ -1,0 +1,23 @@
+{
+  "name": "vietverse-game-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Colyseus real-time exploration room server for Vietverse with Firebase Auth verification",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@colyseus/schema": "^3.0.0",
+    "@colyseus/ws-transport": "^0.16.0",
+    "colyseus": "^0.16.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jose": "^5.9.6"
+  }
+}

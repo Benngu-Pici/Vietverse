@@ -117,11 +117,17 @@ function RegistryNpcActor({ npc, anchor, heroPosRef, state, onSelect }) {
 
   const appearance = npc.appearance || {};
   const { coat = '#2e6b5b', accent = '#e6cfa3', hat = 'non', prop = 'none' } = appearance;
+  const storyteller = Boolean(npc.source);
 
-  const geos = useMemo(
-    () => buildNpcGeometries({ coat, accent, hat, prop }),
-    [coat, accent, hat, prop]
-  );
+  const geos = useMemo(() => {
+    const parts = buildNpcGeometries({ coat, accent, hat, prop });
+    if (!storyteller) return parts;
+    const { bodyGeo, armRGeo, headGeo } = parts;
+    return { bodyGeo: finalizeParts([
+      bodyGeo, armRGeo.rotateX(-0.15).translate(0.31, 1.12, 0),
+      headGeo.translate(0, 1.32, 0.02),
+    ]) };
+  }, [coat, accent, hat, prop, storyteller]);
 
   const actorMat = useMemo(
     () => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }),
@@ -218,10 +224,10 @@ function RegistryNpcActor({ npc, anchor, heroPosRef, state, onSelect }) {
       }}
     >
       {/* Merged Body + Legs + Left Arm + Non-Emissive Prop */}
-      <mesh geometry={geos.bodyGeo} material={actorMat} castShadow receiveShadow />
+      <mesh geometry={geos.bodyGeo} material={actorMat} castShadow={!storyteller} receiveShadow />
 
       {/* Emissive Lantern Prop (kept separate for warm glow) */}
-      {prop === 'lantern' && (
+      {prop === 'lantern' && !storyteller && (
         <group position={[-0.31, 1.12, 0.05]} rotation={[-0.55, 0, -0.14]}>
           <mesh position={[0.05, -0.44, 0.14]} scale={[1, 1.2, 1]} castShadow>
             <sphereGeometry args={[0.13, 10, 8]} />
@@ -236,17 +242,17 @@ function RegistryNpcActor({ npc, anchor, heroPosRef, state, onSelect }) {
       )}
 
       {/* Right Arm (Waves when explorer approaches) */}
-      <group ref={armRRef} position={[0.31, 1.12, 0]}>
+      {!storyteller && <group ref={armRRef} position={[0.31, 1.12, 0]}>
         <mesh geometry={geos.armRGeo} material={actorMat} castShadow />
-      </group>
+      </group>}
 
       {/* Head & Hair/Headgear */}
-      <group ref={headRef} position={[0, 1.32, 0.02]}>
+      {!storyteller && <group ref={headRef} position={[0, 1.32, 0.02]}>
         <mesh geometry={geos.headGeo} material={actorMat} castShadow />
-      </group>
+      </group>}
 
       {/* Floating Minimalist Quest Sigil */}
-      <mesh ref={sigilRef} position={[0, 2.26, 0]}>
+      {!storyteller && <mesh ref={sigilRef} position={[0, 2.26, 0]}>
         <octahedronGeometry args={[0.14, 0]} />
         <meshStandardMaterial
           color={sigilColor}
@@ -254,7 +260,7 @@ function RegistryNpcActor({ npc, anchor, heroPosRef, state, onSelect }) {
           emissiveIntensity={0.4}
           roughness={0.35}
         />
-      </mesh>
+      </mesh>}
 
       {/* Clean Nameplate */}
       <Html position={[0, 2.58, 0]} center distanceFactor={16} zIndexRange={[8, 0]}>

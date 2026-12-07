@@ -2,8 +2,8 @@
 
 ## Ghi chú riêng cho Claude Code
 
-- Claude Code đảm nhận 2 vai: **Architect** (`.claude/agents/architect.md`) và **Builder** (`.claude/agents/builder.md`). Antigravity đảm nhận **QA** và **Reviewer** (`.agents/agents/`). Xem mục 0 của AGENTS.md.
-- Khi người dùng giao việc trực tiếp trong chat (không có `BATCH_PLAN.md`): làm đúng việc được giao, dùng skill đúng loại (`vietverse-game3d` hoặc `vietverse-web`). Chỉ commit/push khi người dùng yêu cầu. Không bao giờ `push --force`, không đổi nhánh khỏi `demo-react`.
+- Một agent tự thực hiện spec, code, kiểm thử và rà soát theo mục 0 của AGENTS.md.
+- Khi người dùng giao việc trực tiếp trong chat, làm theo phạm vi được giao và dùng skill phù hợp (`vietverse-game3d` hoặc `vietverse-web`). Chỉ commit hoặc push khi người dùng yêu cầu. Làm việc trên `demo-react` và giữ quy tắc cấm `push --force`.
 - Thư mục `E:\Vietverse\Vietverse` (nhánh `master`) là bản live, không đụng vào.
 - Trên Windows dùng `python` thay `python3`. Script trong `scripts/` chạy bằng `node`.
 - Tiết kiệm token: tra `graphify query` / `explain` / `path` / `section` trước khi grep hay đọc file (xem mục graphify bên dưới). Graph cập nhật tự động sau mỗi commit (git hook); tự chạy `graphify update .` sau khi sửa code.

@@ -7,16 +7,25 @@ import { FISHING_LOOT_BY_ID } from '../content/fishing.js';
 import { RACE_REWARD, RACE_SECONDS } from '../content/boatRace.js';
 import { EMPTY_SHOP, applyShopAction, sanitizeShop } from '../content/shopItems.js';
 import { TREASURES, TREASURE_BY_ID } from '../content/treasures.js';
+import { advanceOnboarding, getOnboardingStep, ONBOARDING_STEPS } from '../content/onboarding.js';
+import { CARD_REWARD, NIGHT_HINTS } from '../content/economy.js';
+import { localDay, recordErrand } from '../content/dailyErrands.js';
+import { readCultureNote } from '../content/cultureNotes.js';
+import { DEMO_STORAGE_KEY, demoProgress } from '../content/demoScript.js';
 
 const STORAGE_KEY = 'vietverse.harbor.progress.v1';
 const MIGRATION_KEY = `${STORAGE_KEY}.legacyOwner`;
 const GUEST_SHOP_KEY = 'vietverse.harbor.guest.shop.v1';
 const GUEST = { uid: null, name: 'Nhà Khám Phá', coins: 0, exp: 0, shop: EMPTY_SHOP, wallet: 'ready' };
 
-export const REWARD_PER_CARD = { coins: 20, exp: 40, hints: 1 };
-export const NIGHT_CLUE_BONUS_HINTS = 3;
+export const REWARD_PER_CARD = CARD_REWARD;
+export const NIGHT_CLUE_BONUS_HINTS = NIGHT_HINTS;
 
 const EMPTY_STATE = {
+  onboardingStep: null,
+  onboardingDone: false,
+  cultureRead: {},
+  dailyErrands: null,
   rubbings: {}, // { hanoi: true, danang: true, saigon: true }
   solved: {},   // { hanoi: true, ... } (woodblock ready to stamp at Xưởng In)
   printed: {},  // { hanoi: true, ... } (minted card + world restored)
@@ -40,6 +49,11 @@ const EMPTY_STATE = {
 function sanitize(raw) {
   if (!raw || typeof raw !== 'object') return { ...EMPTY_STATE };
   return {
+    onboardingStep: Number.isInteger(raw.onboardingStep)
+      ? Math.max(0, Math.min(ONBOARDING_STEPS.length, raw.onboardingStep)) : null,
+    onboardingDone: raw.onboardingDone === true,
+    cultureRead: { ...raw.cultureRead },
+    dailyErrands: raw.dailyErrands?.day && Array.isArray(raw.dailyErrands.tasks) ? raw.dailyErrands : null,
     rubbings: { ...(raw.rubbings || {}) },
     solved: { ...(raw.solved || {}) },
     printed: { ...(raw.printed || {}) },
@@ -69,9 +83,10 @@ function progressKey(uid) {
   return uid ? `${STORAGE_KEY}:${uid}` : STORAGE_KEY;
 }
 
-function readLocal(uid = null) {
+function readLocal(uid = null, demo = false) {
   try {
-    const raw = JSON.parse(localStorage.getItem(progressKey(uid)));
+    const raw = JSON.parse(localStorage.getItem(demo ? DEMO_STORAGE_KEY : progressKey(uid)));
+    if (demo) return sanitize(raw || demoProgress());
     if (raw || !uid) return sanitize(raw);
 
     const legacyOwner = localStorage.getItem(MIGRATION_KEY);
@@ -83,20 +98,20 @@ function readLocal(uid = null) {
   } catch {
     // Storage may be disabled in private contexts.
   }
-  return { ...EMPTY_STATE };
+  return demo ? sanitize(demoProgress()) : { ...EMPTY_STATE };
 }
 
-function writeLocal(next, uid) {
+function writeLocal(next, uid, demo) {
   try {
-    localStorage.setItem(progressKey(uid), JSON.stringify(next));
+    localStorage.setItem(demo ? DEMO_STORAGE_KEY : progressKey(uid), JSON.stringify(next));
   } catch {
     // ignore storage quota
   }
 }
 
-function readGuestShop(fallback = EMPTY_SHOP) {
+function readGuestShop(fallback = EMPTY_SHOP, key = GUEST_SHOP_KEY) {
   try {
-    const raw = localStorage.getItem(GUEST_SHOP_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return sanitizeShop(JSON.parse(raw));
   } catch {
     // The guest can still shop in memory when storage is disabled.
@@ -218,20 +233,46 @@ export function applyOnlineReward(player, claimId, reward) {
   };
 }
 
-export function useHarborProgress() {
+export function useHarborProgress({ freshGuide = false, demo = false, festivalPhoto = false } = {}) {
+  const shopKey = demo ? `${GUEST_SHOP_KEY}:demo` : GUEST_SHOP_KEY;
   const [sessionId] = useState(() => `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  const [progress, setProgress] = useState(readLocal);
+  const [progress, setProgress] = useState(() => festivalPhoto ? sanitize(demoProgress(true)) : readLocal(null, demo));
   const progressRef = useRef(progress);
   const localUid = useRef(null);
-  const [userInfo, setUserInfo] = useState({ ...GUEST, wallet: 'loading' });
-  const [guestShop, setGuestShop] = useState(() => readGuestShop());
+  const [userInfo, setUserInfo] = useState(demo ? GUEST : { ...GUEST, wallet: 'loading' });
+  const [guestShop, setGuestShop] = useState(() => readGuestShop(EMPTY_SHOP, shopKey));
   const [notice, setNotice] = useState(null);
   const pendingShop = useRef(null);
   const saveProgress = useCallback((next) => {
     progressRef.current = next;
-    writeLocal(next, localUid.current);
+    if (!festivalPhoto) writeLocal(next, localUid.current, demo);
     setProgress(next);
-  }, []);
+  }, [demo, festivalPhoto]);
+  const resetDemo = useCallback(() => {
+    if (!demo) return;
+    saveProgress(sanitize(demoProgress()));
+    setGuestShop(EMPTY_SHOP);
+    try { localStorage.setItem(shopKey, JSON.stringify(EMPTY_SHOP)); } catch { /* phiên hiện tại */ }
+  }, [demo, saveProgress, shopKey]);
+  const [freshStep, setFreshStep] = useState(0);
+  const onboardingStep = freshGuide ? freshStep : getOnboardingStep(progress);
+  useEffect(() => {
+    const current = progressRef.current;
+    if (!freshGuide && userInfo.wallet !== 'loading' && current.onboardingStep === null && getOnboardingStep(current) === 0) {
+      saveProgress({ ...current, onboardingStep: 0 });
+    }
+  }, [freshGuide, saveProgress, userInfo.uid, userInfo.wallet]);
+  const guideEvent = useCallback((event) => {
+    if (freshGuide) {
+      setFreshStep((step) => advanceOnboarding(step, event));
+      return;
+    }
+    const current = progressRef.current;
+    const step = getOnboardingStep(current);
+    const next = advanceOnboarding(step, event);
+    if (next === step) return;
+    saveProgress({ ...current, onboardingStep: next, onboardingDone: next === ONBOARDING_STEPS.length });
+  }, [freshGuide, saveProgress]);
 
   const pushNotice = useCallback((title, body) => {
     const id = Date.now() + Math.random();
@@ -243,6 +284,7 @@ export function useHarborProgress() {
 
   // Sync with Firebase Auth + RTDB players/{uid}
   useEffect(() => {
+    if (demo) return undefined;
     let stopPlayer;
     const stopAuth = onAuthStateChanged(auth, (user) => {
       stopPlayer?.();
@@ -284,19 +326,19 @@ export function useHarborProgress() {
       stopAuth();
       stopPlayer?.();
     };
-  }, [saveProgress]);
+  }, [demo, saveProgress]);
 
   useEffect(() => {
     function syncLocal(event) {
-      if (event.key === GUEST_SHOP_KEY) setGuestShop(readGuestShop());
-      if (event.key !== progressKey(localUid.current) || !event.newValue) return;
+      if (event.key === shopKey) setGuestShop(readGuestShop(EMPTY_SHOP, shopKey));
+      if (event.key !== (demo ? DEMO_STORAGE_KEY : progressKey(localUid.current)) || !event.newValue) return;
       const local = progressRef.current;
-      const next = mergeSharedExpedition(local, readLocal(localUid.current));
+      const next = mergeSharedExpedition(local, readLocal(localUid.current, demo));
       if (next !== local) saveProgress(next);
     }
     window.addEventListener('storage', syncLocal);
     return () => window.removeEventListener('storage', syncLocal);
-  }, [saveProgress]);
+  }, [demo, saveProgress, shopKey]);
 
   const expeditionJson = useMemo(() => JSON.stringify(expeditionFrom(progress)), [progress]);
   const uid = userInfo.uid;
@@ -342,7 +384,10 @@ export function useHarborProgress() {
     if (!Object.hasOwn(FISHING_LOOT_BY_ID, id)) return;
     const count = progressRef.current.fishingHauls[sessionId]?.[id] || 0;
     recordExpedition({ fishingHauls: { [sessionId]: { [id]: count + 1 } } });
-  }, [recordExpedition, sessionId]);
+    const current = progressRef.current;
+    const next = recordErrand(current, localDay(), 'fish', id);
+    if (next !== current) saveProgress(next);
+  }, [recordExpedition, saveProgress, sessionId]);
 
   const recordRaceResult = useCallback((seconds) => {
     if (!validRaceTime(seconds)) return null;
@@ -350,20 +395,29 @@ export function useHarborProgress() {
     const newBest = previous.bestRaceSec === null || seconds < previous.bestRaceSec;
     const newSeal = !previous.heritageSeals[RACE_REWARD.seal];
     recordExpedition({ bestRaceSec: seconds, raceWins: { [sessionId]: (previous.raceWins[sessionId] || 0) + 1 } });
+    const current = progressRef.current;
+    const next = recordErrand(current, localDay(), 'race', seconds);
+    if (next !== current) saveProgress(next);
     return { newBest, newSeal };
-  }, [recordExpedition, sessionId]);
+  }, [recordExpedition, saveProgress, sessionId]);
+
+  const recordCultureNote = useCallback((id) => {
+    const prev = progressRef.current;
+    const next = recordErrand(readCultureNote(prev, id), localDay(), 'card', id);
+    if (next !== prev) saveProgress(next);
+  }, [saveProgress]);
 
   const shopAction = useCallback(async (id, action) => {
-    if (userInfo.wallet !== 'ready' || (auth.currentUser?.uid ?? null) !== uid) return 'unavailable';
+    if (userInfo.wallet !== 'ready' || (!demo && (auth.currentUser?.uid ?? null) !== uid)) return 'unavailable';
     if (!uid) {
       const updateGuestShop = () => {
-        if (auth.currentUser) return 'unavailable';
-        const current = readGuestShop(guestShop);
-        const progress = mergeSharedExpedition(progressRef.current, readLocal());
+        if (!demo && auth.currentUser) return 'unavailable';
+        const current = readGuestShop(guestShop, shopKey);
+        const progress = mergeSharedExpedition(progressRef.current, readLocal(null, demo));
         const result = applyShopAction(current, progress.coinsEarned - current.spent, id, action);
         if (result.shop) {
           try {
-            localStorage.setItem(GUEST_SHOP_KEY, JSON.stringify(result.shop));
+            localStorage.setItem(shopKey, JSON.stringify(result.shop));
           } catch {
             // Retain the purchase in this visit when storage is unavailable.
           }
@@ -371,7 +425,7 @@ export function useHarborProgress() {
         }
         return result.status;
       };
-      return navigator.locks ? navigator.locks.request(GUEST_SHOP_KEY, updateGuestShop) : updateGuestShop();
+      return navigator.locks ? navigator.locks.request(shopKey, updateGuestShop) : updateGuestShop();
     }
 
     if (pendingShop.current?.uid === uid) return 'pending';
@@ -403,7 +457,7 @@ export function useHarborProgress() {
     } finally {
       if (pendingShop.current === request) pendingShop.current = null;
     }
-  }, [guestShop, uid, userInfo.wallet]);
+  }, [demo, guestShop, shopKey, uid, userInfo.wallet]);
 
   const recordTreasure = useCallback((id) => {
     const treasure = TREASURE_BY_ID[id];
@@ -553,6 +607,10 @@ export function useHarborProgress() {
 
   return {
     progress,
+    onboardingStep,
+    guideEvent,
+    recordCultureNote,
+    resetDemo,
     userInfo,
     notice,
     printedCount,

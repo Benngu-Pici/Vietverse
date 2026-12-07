@@ -3,12 +3,15 @@
 > Dùng **sau khi** người dùng tự deploy rules. Ba tài khoản **A**, **B**, **C** đăng nhập trên 3 trình duyệt hoặc 3 hồ sơ trình duyệt khác nhau.
 > Mỗi dòng: bước → kết quả mong đợi → ô ✅/❌ (đánh dấu khi chạy).
 
-## 0. Trước khi chạy: deploy rules
+## 0. Chuẩn bị project dự thi
 
-- Kiểm tĩnh trước: `node scripts/check-rules.mjs` phải thoát `0` (chỉ còn cảnh báo `W01` khi chưa có `database.rules.legacy.json`).
-- Lệnh deploy rules (người dùng tự chạy, agent **không** chạy): `firebase deploy --only database`
-- `firebase.json` đã khai báo `"database": { "rules": "database.rules.json" }`. Lệnh preview hosting của orchestrator (`firebase hosting:channel:deploy demo-react`) **không** deploy rules.
-- ⚠️ **Chưa có `database.rules.legacy.json`** (rules RTDB đang chạy trên console, T19-Q1) thì **đừng deploy**: khối `$legacy` cho mọi người đã đăng nhập đọc/ghi dữ liệu cũ (`players/`, `friends/`…). Đặt file đó ở gốc repo để Builder gộp vào `rules` cạnh `online` rồi mới deploy.
+- Dùng project dự thi theo [Firebase của bản dự thi](FIREBASE_COMPETITION.md).
+- Kiểm tĩnh rules bằng `node scripts/check-rules.mjs --strict`.
+- Chủ dự án phát hành rules bằng `firebase deploy --only database --project vietverse-benvansac-demo`.
+- Test ba danh tính trên emulator bằng `firebase emulators:exec --only auth,database --project demo-vietverse "node frontend/tests/online-emulator.mjs"`.
+- Bản `database.rules.legacy.json` lưu rules repo trước khi siết quyền. Firebase Hosting và Realtime Database của bản dự thi có quy trình phát hành riêng.
+
+Kết quả emulator ngày 04/12/2026 đạt ba danh tính độc lập, quyền lưu riêng, hồ sơ hiển thị, kết bạn, chat vùng, tin riêng, quyền truy cập đội, đồng bộ phòng và sảnh quiz. Hai phiên trình duyệt đã vào cùng phòng và hiển thị nhân vật của nhau.
 - Admin xem báo cáo: tự thêm `online/admins/{uid}: true` trên Firebase console (client không ghi được nhánh này).
 
 ## 1. Bật / tắt chế độ trực tuyến

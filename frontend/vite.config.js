@@ -3,8 +3,10 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  base: './',
   server: {
-    port: 5173,
+    host: process.env.HOST || '127.0.0.1',
+    port: Number(process.env.PORT || 5173),
     open: false,
   },
   build: {

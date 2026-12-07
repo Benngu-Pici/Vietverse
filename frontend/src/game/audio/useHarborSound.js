@@ -3,6 +3,7 @@ import { soundscape } from './soundscape';
 
 const SOUND_KEY = 'vietverse.harbor.sound';
 const VOLUME_KEY = 'vietverse.harbor.volume';
+const MUSIC_KEY = 'vietverse.harbor.music';
 const DEFAULT_VOLUME = 70;
 
 function readPreference(key) {
@@ -15,6 +16,7 @@ function savePreference(key, value) {
 
 export function useHarborSound(mood, region) {
   const [enabled, setEnabled] = useState(() => readPreference(SOUND_KEY) === 'on');
+  const [musicEnabled, setMusicEnabled] = useState(() => readPreference(MUSIC_KEY) !== 'off');
   const [volume, setVolume] = useState(() => {
     const stored = readPreference(VOLUME_KEY);
     const level = Number(stored);
@@ -22,14 +24,16 @@ export function useHarborSound(mood, region) {
       ? level
       : DEFAULT_VOLUME;
   });
-  const settings = useRef({ enabled, volume, mood, region });
+  const settings = useRef({ enabled, volume, mood, region, musicEnabled, ducked: false });
   const engine = useRef(null);
 
   useEffect(() => {
     settings.current.mood = mood;
     settings.current.region = region;
     engine.current?.mix(region, mood);
-  }, [mood, region]);
+    settings.current.musicEnabled = musicEnabled;
+    engine.current?.music.select(region, mood, musicEnabled);
+  }, [mood, region, musicEnabled]);
 
   const start = useCallback(() => {
     if (document.hidden || !settings.current.enabled) return;
@@ -43,6 +47,8 @@ export function useHarborSound(mood, region) {
         const audio = soundscape(context);
         audio.mix(settings.current.region, settings.current.mood);
         audio.volume(settings.current.volume);
+        audio.music.select(settings.current.region, settings.current.mood, settings.current.musicEnabled);
+        audio.music.duck(settings.current.ducked);
         engine.current = audio;
       } catch {
         context?.close().catch(() => {});
@@ -105,6 +111,16 @@ export function useHarborSound(mood, region) {
   const play = useCallback((kind, warmth) => {
     if (!document.hidden && settings.current.volume > 0) engine.current?.play(kind, warmth);
   }, []);
+  const toggleMusic = useCallback(() => {
+    const next = !settings.current.musicEnabled;
+    settings.current.musicEnabled = next;
+    setMusicEnabled(next);
+    savePreference(MUSIC_KEY, next ? 'on' : 'off');
+  }, []);
+  const duckMusic = useCallback((on) => {
+    settings.current.ducked = on;
+    engine.current?.music.duck(on);
+  }, []);
 
-  return { enabled, toggle, volume, changeVolume, play };
+  return { enabled, toggle, volume, changeVolume, play, musicEnabled, toggleMusic, duckMusic };
 }

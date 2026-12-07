@@ -1,0 +1,11 @@
+{
+  "name": "vietverse",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build:competition -- --outDir ../dist --emptyOutDir",
+    "game-server:dev": "npm --prefix game-server run dev",
+    "game-server:start": "npm --prefix game-server run start",
+    "game-server:test": "npm --prefix game-server run test"
+  }
+}

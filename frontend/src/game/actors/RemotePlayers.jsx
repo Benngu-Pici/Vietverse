@@ -1,17 +1,18 @@
-// Người chơi khác trong cảnh 3D (docs/specs/T32.md mục 4).
-// Ngân sách: tối đa 3 draw call (thân+đầu, nón lá, thuyền) — mỗi lô một InstancedMesh, không đổ bóng.
-// Lô rỗng thì ẩn (visible = false) nên cảnh không có người khác tốn 0 draw call.
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+// Tối đa 3 draw calls: một lô mỗi dáng nhân vật và một lô thuyền.
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, WATER_LEVEL } from '../world/terrain';
+import { ModelBoundary } from './GlbTravelers';
+import { bakeRemoteAvatar, REMOTE_HATS, shadeRemoteAvatar } from './remoteAvatar';
 
 export const MAX_REMOTE = 7;
 const HIDE_DIST = 45; // m — xa hơn: không vẽ
 const LABEL_DIST = 30; // m — xa hơn: ẩn nhãn
 const LABEL_HZ = 15;
-const LABEL_HEIGHT = 1.75;
+const LABEL_HEIGHT = 2.22;
 const BOAT_DECK = 0.18;
 const BOB_AMP = 0.04;
 const BOB_HZ = 8;
@@ -64,6 +65,43 @@ function buildGeometries() {
   return { figure, hat, boat };
 }
 
+const MODEL_URLS = ['/game/models/traveler.glb?v=ao-dai', '/game/models/traveler-female.glb?v=ao-dai'];
+const FORMS = ['nam', 'nu'];
+
+function AvatarBatches({ batches }) {
+  const models = useGLTF(MODEL_URLS);
+  const resources = useMemo(() => models.map(({ scene }) => {
+    const geometry = bakeRemoteAvatar(scene);
+    const style = new T.InstancedBufferAttribute(new Float32Array(MAX_REMOTE * 2), 2);
+    style.setUsage(T.DynamicDrawUsage);
+    geometry.setAttribute('instanceStyle', style);
+    const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.89, metalness: 0 });
+    material.onBeforeCompile = shadeRemoteAvatar;
+    const mesh = new T.InstancedMesh(geometry, material, MAX_REMOTE);
+    for (let i = 0; i < MAX_REMOTE; i += 1) mesh.setColorAt(i, material.color);
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    mesh.visible = false;
+    return { mesh, style };
+  }), [models[0].scene, models[1].scene]);
+
+  useLayoutEffect(() => {
+    batches.current = resources;
+    return () => { batches.current = null; };
+  }, [batches, resources]);
+  useEffect(() => () => {
+    for (const { mesh } of resources) {
+      mesh.dispose();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }, [resources]);
+
+  return resources.map(({ mesh }, i) => <primitive key={FORMS[i]} object={mesh} />);
+}
+
 /**
  * @param {{ remoteRef:React.MutableRefObject<Map<string, any>>, tick:(now:number)=>void, nowFn:()=>number,
  *           labelsRef:React.MutableRefObject<any[]>, colorOf?:(c:string)=>string }} props
@@ -72,6 +110,7 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
   const figureRef = useRef(null);
   const hatRef = useRef(null);
   const boatRef = useRef(null);
+  const batches = useRef(null);
   const { camera, size } = useThree();
 
   const res = useMemo(() => {
@@ -145,14 +184,24 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
     s.dummy.rotation.set(0, p.f, 0);
     s.dummy.scale.set(1, 1, 1);
     s.dummy.updateMatrix();
-    figureRef.current.setMatrixAt(i, s.dummy.matrix);
-    hatRef.current.setMatrixAt(i, s.dummy.matrix);
-    if (entry.colorKey !== entry.color) {
+    const coat = entry.look?.coat || entry.color;
+    if (entry.colorKey !== coat) {
       // Chỉ phân tích chuỗi màu khi đổi; khung thường dùng số hex đã lưu.
-      entry.colorKey = entry.color;
-      entry.colorHex = s.color.set(colorOf(entry.color)).getHex();
+      entry.colorKey = coat;
+      entry.colorHex = s.color.set(colorOf(coat)).getHex();
     }
-    figureRef.current.setColorAt(i, s.color.setHex(entry.colorHex));
+    if (batches.current) {
+      const { mesh, style } = batches.current[entry.look?.form === 'nu' ? 1 : 0];
+      const index = mesh.count++;
+      mesh.setMatrixAt(index, s.dummy.matrix);
+      mesh.setColorAt(index, s.color.setHex(entry.colorHex));
+      const swing = p.moving && !aboard ? Math.sin(s.t * BOB_HZ + i) * 0.38 : 0;
+      style.setXY(index, REMOTE_HATS[entry.look?.hat] ?? REMOTE_HATS.non, swing);
+    } else {
+      figureRef.current.setMatrixAt(i, s.dummy.matrix);
+      hatRef.current.setMatrixAt(i, s.dummy.matrix);
+      figureRef.current.setColorAt(i, s.color.setHex(entry.colorHex));
+    }
     if (aboard) {
       s.dummy.position.set(p.x, WATER_LEVEL + 0.06, p.z);
       s.dummy.updateMatrix();
@@ -199,6 +248,8 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
     }
     s.n = 0;
     s.nb = 0;
+    const avatars = batches.current;
+    if (avatars) for (const { mesh } of avatars) mesh.count = 0;
     remoteRef.current.forEach(visit);
 
     if (s.doLabels) {
@@ -206,22 +257,35 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
       if (Array.isArray(labels)) for (let i = s.n; i < labels.length; i += 1) labels[i].visible = false;
     }
 
-    fig.count = s.n;
-    hat.count = s.n;
+    const showFallback = !avatars && s.n > 0;
+    fig.count = showFallback ? s.n : 0;
+    hat.count = fig.count;
     boat.count = s.nb;
-    fig.visible = s.n > 0;
-    hat.visible = s.n > 0;
+    fig.visible = showFallback;
+    hat.visible = showFallback;
     boat.visible = s.nb > 0;
-    if (s.n > 0) {
+    if (showFallback) {
       fig.instanceMatrix.needsUpdate = true;
       hat.instanceMatrix.needsUpdate = true;
       if (fig.instanceColor) fig.instanceColor.needsUpdate = true;
+    }
+    if (avatars) {
+      for (const { mesh, style } of avatars) {
+        mesh.visible = mesh.count > 0;
+        if (!mesh.visible) continue;
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.instanceColor.needsUpdate = true;
+        style.needsUpdate = true;
+      }
     }
     if (s.nb > 0) boat.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <group name="Người chơi khác">
+      <ModelBoundary fallback={null}>
+        <Suspense fallback={null}><AvatarBatches batches={batches} /></Suspense>
+      </ModelBoundary>
       <instancedMesh
         ref={figureRef}
         args={[res.figure, res.figureMat, MAX_REMOTE]}

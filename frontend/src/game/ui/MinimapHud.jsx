@@ -103,7 +103,7 @@ function buildBaseMapCanvas(woodInk) {
   return canvas;
 }
 
-export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnlocked = false, teammatesRef = null }) {
+export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnlocked = false, teammatesRef = null, goalPin = null }) {
   const [collapsed, setCollapsed] = useState(false);
   const mapId = useId();
   const canvasRef = useRef(null);
@@ -216,6 +216,22 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
       previousDots = dots;
       ctx.drawImage(backdrop, 0, 0);
 
+      if (Number.isFinite(goalPin?.x) && Number.isFinite(goalPin?.z)) {
+        const x = mapCoordinate(goalPin.x);
+        const y = mapCoordinate(goalPin.z);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 5);
+        ctx.lineTo(x + 5, y);
+        ctx.lineTo(x, y + 5);
+        ctx.lineTo(x - 5, y);
+        ctx.closePath();
+        ctx.fillStyle = lacquer;
+        ctx.strokeStyle = paper;
+        ctx.lineWidth = 1.6;
+        ctx.fill();
+        ctx.stroke();
+      }
+
       // T33 · đồng đội cùng phòng (vẽ dưới mũi tên của mình). Không có đội → mảng rỗng/null, không vẽ gì.
       if (dots && dots.length) {
         ctx.save();
@@ -283,7 +299,7 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
       disposed = true;
       cancelAnimationFrame(rafId);
     };
-  }, [collapsed, mapStateRef, npcPins, mistUnlocked, teammatesRef]);
+  }, [collapsed, mapStateRef, npcPins, mistUnlocked, teammatesRef, goalPin]);
 
   return (
     <aside
@@ -303,12 +319,13 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
       <div className="harbor-minimap-frame" id={mapId} hidden={collapsed}>
         <canvas
           ref={canvasRef}
+          data-goal-pin={goalPin?.id || goalPin?.event}
           width={MAP_RES}
           height={MAP_RES}
           role="img"
-          aria-label={mistUnlocked
+          aria-label={`${mistUnlocked
             ? 'Bản đồ năm đảo hướng Bắc, có vị trí nhân vật, thuyền nan và các trạm NPC.'
-            : `Bản đồ năm đảo hướng Bắc, có vị trí nhân vật, thuyền nan và rào Sương Lãng Quên. ${mistProgressText(progress)}.`}
+            : `Bản đồ năm đảo hướng Bắc, có vị trí nhân vật, thuyền nan và rào Sương Lãng Quên. ${mistProgressText(progress)}.`}${goalPin ? ` Ghim: ${goalPin.title}` : ''}`}
         />
         <div className="harbor-minimap-compass" aria-hidden="true">
           <span className="is-north">B</span>

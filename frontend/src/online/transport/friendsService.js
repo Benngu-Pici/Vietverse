@@ -145,7 +145,8 @@ export function createFriendsService(store) {
       const legacyTheirs = {};
       await Promise.all(candidates.map(async (uid) => {
         try {
-          legacyTheirs[uid] = await store.get(paths.legacyFriends(uid));
+          const reciprocal = await store.get(`${paths.legacyFriends(uid)}/${me}`);
+          if (reciprocal !== null && reciprocal !== undefined) legacyTheirs[uid] = { [me]: reciprocal };
         } catch {
           // Lỗi quyền đọc với một người → bỏ qua người đó.
         }

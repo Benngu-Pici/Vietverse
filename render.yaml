@@ -1,0 +1,27 @@
+# Render Blueprint cho Vietverse Colyseus Game Server (Node.js WebSocket)
+# Giữ nguyên dịch vụ AI Python hiện có (backend/app.py) — dịch vụ này chạy độc lập cho phòng 3D.
+# Trỏ UptimeRobot (HTTP GET mỗi 5 phút) vào: https://<ten-service>.onrender.com/health
+services:
+  - type: web
+    name: vietverse-colyseus
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: game-server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FIREBASE_PROJECT_IDS
+        value: vietverse-benvansac-demo,vvss-b7a49
+      - key: MAX_ROOMS
+        value: "10"
+      - key: MAX_ROOM_SIZE
+        value: "8"
+      - key: PATCH_RATE_MS
+        value: "66"
+      - key: CORS_ORIGINS
+        value: "*"

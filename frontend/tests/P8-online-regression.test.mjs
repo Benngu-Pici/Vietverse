@@ -67,9 +67,12 @@ describe('Hồi quy Pha 8 · Bảo vệ điều khiển, địa hình, cardCatal
     await stop();
   });
 
-  test('database.rules.json giữ nguyên toàn bộ nhánh Pha 7 và khối $legacy', () => {
+  test('Rules dự thi giữ nhánh Pha 7 và chuyển $legacy sang bản lưu', () => {
     const json = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'database.rules.json'), 'utf8'));
-    assert.ok(json.rules?.$legacy, 'database.rules.json phải giữ khối $legacy');
+    const legacy = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'database.rules.legacy.json'), 'utf8'));
+    assert.ok(legacy.rules.$legacy);
+    assert.equal(json.rules.$legacy, undefined);
+    assert.match(json.rules.players.$uid['.read'], /auth\.uid == \$uid/);
     const online = json.rules?.online;
     for (const key of ['config', 'profiles', 'friendCodes', 'presence', 'friendRequests', 'friendRequestsSent', 'friends', 'blocks']) {
       assert.ok(online?.[key], `database.rules.json mất nhánh Pha 7: online.${key}`);

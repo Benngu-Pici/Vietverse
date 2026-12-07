@@ -1,28 +1,30 @@
+import { SHOP_PRICES } from './economy.js';
+
 export const SHOP_NAME = 'Sạp Phụ Kiện Bến Vạn Sắc';
 
 export const SHOP_GROUPS = [
   {
     name: 'Nhà khám phá',
     items: [
-      { id: 'lacquer-ao-ngu-than', slot: 'coat', name: 'Áo Dài Đỏ Sơn Mài', price: 24, color: '#681012', detail: 'Màu son thắm cho áo dài truyền thống.' },
-      { id: 'quai-thao', slot: 'hat', name: 'Nón Quai Thao', price: 18, detail: 'Vành phẳng đan tre với quai lụa đỏ.' },
-      { id: 'carp-lantern', slot: 'lantern', name: 'Đèn Lồng Cá Chép', price: 19, detail: 'Đèn giấy hình cá chép, sáng dịu khi trời tối.' },
-      { id: 'lotus-lantern', slot: 'lantern', name: 'Đèn Lồng Hoa Sen', price: 20, detail: 'Đèn giấy xếp cánh sen hồng.' },
+      { id: 'lacquer-ao-ngu-than', slot: 'coat', name: 'Áo Dài Đỏ Sơn Mài', price: SHOP_PRICES['lacquer-ao-ngu-than'], color: '#681012', detail: 'Màu son thắm cho áo dài truyền thống.' },
+      { id: 'quai-thao', slot: 'hat', name: 'Nón Quai Thao', price: SHOP_PRICES['quai-thao'], detail: 'Vành phẳng đan tre với quai lụa đỏ.' },
+      { id: 'carp-lantern', slot: 'lantern', name: 'Đèn Lồng Cá Chép', price: SHOP_PRICES['carp-lantern'], detail: 'Đèn giấy hình cá chép, sáng dịu khi trời tối.' },
+      { id: 'lotus-lantern', slot: 'lantern', name: 'Đèn Lồng Hoa Sen', price: SHOP_PRICES['lotus-lantern'], detail: 'Đèn giấy xếp cánh sen hồng.' },
     ],
   },
   {
     name: 'Rồng Hồng',
     items: [
-      { id: 'dragon-mini-non', slot: 'dragonHat', name: 'Nón Lá Mini', price: 16, detail: 'Nón lá nhỏ đội lệch trên sừng Rồng Hồng.' },
-      { id: 'dragon-red-scarf', slot: 'dragonScarf', name: 'Khăn Đỏ Son', price: 18, detail: 'Khăn lụa đỏ thêu chỉ vàng.' },
-      { id: 'dragon-jade-necklace', slot: 'dragonNecklace', name: 'Vòng Ngọc Cổ', price: 22, detail: 'Hạt ngọc xanh và mặt vòng đồng cổ.' },
+      { id: 'dragon-mini-non', slot: 'dragonHat', name: 'Nón Lá Mini', price: SHOP_PRICES['dragon-mini-non'], detail: 'Nón lá nhỏ đội lệch trên sừng Rồng Hồng.' },
+      { id: 'dragon-red-scarf', slot: 'dragonScarf', name: 'Khăn Đỏ Son', price: SHOP_PRICES['dragon-red-scarf'], detail: 'Khăn lụa đỏ thêu chỉ vàng.' },
+      { id: 'dragon-jade-necklace', slot: 'dragonNecklace', name: 'Vòng Ngọc Cổ', price: SHOP_PRICES['dragon-jade-necklace'], detail: 'Hạt ngọc xanh và mặt vòng đồng cổ.' },
     ],
   },
   {
     name: 'Nâng cấp hành trình',
     items: [
-      { id: 'fast-oar', name: 'Mái Chèo Tre Lướt Nước', price: 28, speed: 3.5, detail: 'Tốc độ chèo tăng từ 2,8 lên 3,5 m/s.' },
-      { id: 'wide-dragon-radar', name: 'Radar Rồng Tầm Xa', price: 32, range: 18, detail: 'Tầm dò kho báu tăng từ 12 lên 18 m.' },
+      { id: 'fast-oar', name: 'Mái Chèo Tre Lướt Nước', price: SHOP_PRICES['fast-oar'], speed: 3.5, detail: 'Tốc độ chèo tăng từ 2,8 lên 3,5 m/s.' },
+      { id: 'wide-dragon-radar', name: 'Radar Rồng Tầm Xa', price: SHOP_PRICES['wide-dragon-radar'], range: 18, detail: 'Tầm dò kho báu tăng từ 12 lên 18 m.' },
     ],
   },
 ];

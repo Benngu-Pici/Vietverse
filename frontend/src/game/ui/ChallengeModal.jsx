@@ -296,7 +296,8 @@ function CustomNpcModal({
                 ))}
               </div>
 
-              {!hasQuiz && (
+              {npc.source && <a className="vv-btn-ghost" href={npc.source} target="_blank" rel="noreferrer">Nguồn UNESCO ↗</a>}
+              {!hasQuiz && !npc.source && (
                 <div className={`vv-clue-panel${alreadySolved ? ' is-found' : ''}`}>
                   <div>
                     <strong>{npc.challengeData?.clueTitle || 'Manh mối kho báu'}</strong>
@@ -315,7 +316,7 @@ function CustomNpcModal({
                   </button>
                 ) : (
                   <button type="button" className="vv-btn-primary" onClick={handleAcceptClue}>
-                    {alreadySolved ? 'Đã ghi nhận ✓' : 'Ghi nhận manh mối ✓'}
+                    {npc.source ? 'Ghi vào sổ' : alreadySolved ? 'Đã ghi nhận ✓' : 'Ghi nhận manh mối ✓'}
                   </button>
                 )}
               </div>

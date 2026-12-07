@@ -4,31 +4,15 @@
 
 ---
 
-## 0. Phân Vai Agent
+## 0. Một agent phụ trách trọn quy trình
 
-| # | Agent | Chạy bằng | Model (AGY) | Định nghĩa | Đầu ra | Được sửa |
-|---|---|---|---|---|---|---|
-| 1 | **Architect / Orchestrator** | Claude Code | — | `.claude/agents/architect.md` | Task trong `TASKS.md` + spec interface/schema `docs/specs/Txx.md` | `TASKS.md`, `docs/specs/` |
-| 2 | **Builder / Coder** | Claude Code | — | `.claude/agents/builder.md` + skill `.claude/skills/vietverse-game3d` hoặc `vietverse-web` | Code + `HANDOFF.md` | Code trong phạm vi task |
-| 3 | **QA / Tester** (TDD) | Antigravity | `Orchestrator (Neon)` (`gemini-pro-orchestrator-neon` → executor `Gemini 4 Hydrogen`; subagent tier: `flash`) | `.agents/agents/qa-tester.md` | Test `frontend/tests/Txx*.test.mjs` (trước khi code) + `QA_REPORT.md` PASS/FAIL (sau khi code) | Chỉ file test |
-| 4 | **Reviewer / Auditor** | Antigravity | `Claude Opus 5.5 (High)` (`claude-opus-5-5-high`; subagent tier: `pro`) | `.agents/agents/reviewer.md` | Báo cáo + `VERDICT: PASS/FAIL` (in ra log) | Không sửa gì (chỉ đọc) |
+Một agent đọc lộ trình, viết spec khi cần, thực hiện, kiểm thử và tự rà thay đổi trong cùng phiên. Dùng skill `vietverse-game3d` hoặc `vietverse-web` theo công việc.
 
-### Quy tắc định tuyến model Antigravity (Model Routing)
-- **Tác vụ lớn / cần tốc độ (test, build, quét nhiều file):** Dùng `Orchestrator (Neon)` (`gemini-pro-orchestrator-neon`) để lập kế hoạch/chia việc và tự động giao phần viết/chạy test nhanh cho `Gemini 4 Hydrogen` (mặc định của `qa-tester`, cài trong `agy-settings.json`, `orchestrator.ps1`, `agent.ps1`).
-- **Kiến trúc / thuật toán phức tạp / UI / refactor / rà lỗi bảo mật & hiệu năng / terminal phức tạp:** Dùng `Claude Opus 5.5 (High)` (`claude-opus-5-5-high`) để đạt độ chính xác cao hơn (mặc định của `reviewer`, cài trong `agy-settings-review.json`, `orchestrator.ps1`, `agent.ps1`).
-- Có thể ghi đè model khi chạy: `orchestrator.ps1 -QaModel gemini-4-hydrogen-high -ReviewModel claude-opus-5-5-medium` hoặc `.\agent.ps1 qa "..." -Model ...`.
+- `start-autopilot.bat` chạy một phiên Codex cho các task sẵn sàng và gửi tiến độ qua ntfy. Tạo file `STOP` ở thư mục gốc để dừng.
+- `orchestrator.ps1 -Feature "mô tả" -PlanOnly` tạo lộ trình và spec.
+- Quy trình tự động chỉ làm việc trên `demo-react`. Chủ dự án thực hiện commit, push và deploy khi cần.
 
-**Luồng một lô** (`orchestrator.ps1`): Architect viết spec còn thiếu → QA viết test (đỏ) → Builder code tới khi test + build xanh → QA kiểm thử (headless) → Reviewer rà. Nếu QA hoặc Reviewer `FAIL`: Builder sửa theo `QA_REPORT.md`/`REVIEW.md`, tối đa 2 vòng. Khi cả hai `PASS`, **chính script** (không phải agent) đánh dấu `[x]`, ghi `LOG.md`, deploy kênh preview `demo-react`, commit và push `demo-react`.
-
-- **Không agent nào chạy git ghi hay deploy.** Quyền lệnh của Antigravity nằm ở `agy-settings.json` (QA) và `agy-settings-review.json` (Reviewer), truyền qua `--settings` cho từng phiên.
-- **Skill tách theo loại task:** task ghi `Skill: game` chỉ dùng `vietverse-game3d` (vòng lặp cập nhật, bộ nhớ, draw call); `Skill: web` chỉ dùng `vietverse-web` (đồng bộ dữ liệu, SEO, tải trang).
-- **Lệnh chạy:**
-  - Chạy các lô sẵn sàng: `start-autopilot.bat` (hoặc `orchestrator.ps1`).
-  - Lên kế hoạch tính năng mới rồi dừng để duyệt: `orchestrator.ps1 -Feature "mô tả" -PlanOnly`.
-  - Không deploy: thêm `-NoDeploy`. Dừng an toàn: tạo file `STOP` ở thư mục gốc.
-- Luồng cũ (Codex/Claude viết code, Antigravity duyệt rồi tự commit/push) giữ ở `orchestrator-legacy.ps1`, `prompts/claude.md`, `prompts/codex.md`, `prompts/agy.md`, `prompts/agy-code.md` để tham khảo.
-
-### Định dạng task trong `TASKS.md` (Architect viết)
+### Định dạng task trong `TASKS.md`
 ```
 - [ ] Txx — Tiêu đề ngắn
   - **Skill:** game | web
@@ -39,7 +23,7 @@
 Mỗi `## Pha …` là một lô. Task chờ người dùng quyết định để `- [~]`.
 
 ### Kiểm thử
-`node --test frontend/tests/` (dùng `node:test` có sẵn, không cài thư viện). Logic game đặt ở file `.js` thuần để test mô phỏng headless; giao diện và cảnh 3D kiểm bằng `scripts/playtest-harbor.mjs` trên Chrome headless.
+`node --test "frontend/tests/*.test.mjs"` dùng `node:test` có sẵn. Logic game đặt ở module JS thuần để mô phỏng headless. Giao diện và cảnh 3D kiểm bằng `scripts/playtest-harbor.mjs` hoặc công cụ playtest của OhMyGame.
 
 ---
 
@@ -139,8 +123,8 @@ frontend/src/game/
 ## 3. Quy Tắc Bắt Buộc Cho Mọi Lần Chạy Agent
 
 1. **Phạm vi công việc:**
-   - **Chạy tự động (có `BATCH_PLAN.md`):** Đọc `BATCH_PLAN.md` và `TASKS.md`, thực hiện trọn vẹn toàn bộ các task `- [ ]` được giao trong lô hiện tại theo đúng thứ tự từ trên xuống. Làm theo prompt của vai trò mình ở mục 0.
-   - **Được giao trực tiếp trong chat (không có `BATCH_PLAN.md`):** Chỉ làm đúng việc người dùng giao. Khi xong task trong `TASKS.md` thì tự đánh dấu `[x]` và ghi `LOG.md` (quy tắc 7–8). Chỉ commit/push khi người dùng yêu cầu.
+   - **Chạy tự động:** Đọc phạm vi trong lời giao việc và `TASKS.md`. Làm các task được giao theo thứ tự từ trên xuống trong một phiên.
+   - **Được giao trực tiếp trong chat:** Chỉ làm việc người dùng giao. Khi xong task trong `TASKS.md` thì tự đánh dấu `[x]` và ghi `LOG.md` theo mục 7–8. Chỉ commit hoặc push khi người dùng yêu cầu.
    - Không tự làm task đang `[~]` (chờ người dùng) khi chưa được mở.
 2. **Không cài thư viện mới khi chưa thật sự cần:** Giữ nguyên hệ gói hiện có (`react 18.3.1`, `vite 5.4.21`, `three 0.170.0`, `@react-three/fiber 8.18.0`, `@react-three/drei 9.122.0`, `firebase 10.14.1`).
 3. **Không xóa file:** Tuyệt đối không xóa file cũ trong dự án; khi nâng cấp (ví dụ `ground.js` → `terrain.js`), giữ lại export tương thích ngược.

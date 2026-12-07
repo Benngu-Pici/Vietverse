@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import RouteTransition from './components/RouteTransition';
+import LoadingScreen from './game/ui/LoadingScreen';
 
 import HomePage from './pages/HomePage';
 import ExplorePage from './pages/ExplorePage';
@@ -39,7 +40,7 @@ export default function App() {
         <Route path="/ar" element={<ArPage />} />
         <Route path="/minigame/*" element={<MinigamePage />} />
         <Route path="/create" element={<CreateMapPage />} />
-        <Route path="/game3d" element={<React.Suspense fallback={<p>Đang mở Bến Vạn Sắc…</p>}><GameRoute /></React.Suspense>} />
+        <Route path="/game3d" element={<React.Suspense fallback={<LoadingScreen />}><GameRoute /></React.Suspense>} />
         <Route path="/play" element={<PlayGamePage />} />
         <Route path="/chat" element={<ChatPage />} />
 

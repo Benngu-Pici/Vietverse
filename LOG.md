@@ -1425,3 +1425,32 @@ PASS
 - **Không sửa bất kỳ file nào** trong `frontend/src/`, `TASKS.md`, `LOG.md`, `HANDOFF.md` hay `docs/specs/`; không chạy lệnh git ghi hay deploy.
 - Lưu ý cũ đã ghi nhận từ `HANDOFF.md` (không chặn): `database.rules.json` chưa chạy Firebase RTDB emulator (chỉ kiểm tĩnh `check-rules` 0 lỗi); gọi thẳng `matchService.submitDuelMove({ pass: true })` sớm hơn `duel/turn/at + 20 s` trong khoảng chênh 1 RTT có thể gặp `PERMISSION_DENIED` trên RTDB thật, nhưng luồng UI bình thường đã đồng bộ theo `passSince = max(st.turnSince, match.duel.turn.at)`.
 - Toàn bộ tiến trình preview (`5195`), dev (`5196`) và Chrome headless CDP (`9338`) đã tắt sạch (`listeningPorts=` rỗng) và xóa thư mục profile tạm.
+
+## 2026-12-04 13:15 (UTC+7) · Online dự thi và T36–T49
+
+- Chuyển autopilot sang một phiên Codex phụ trách spec, code, kiểm thử và tự rà. Lệnh khởi chạy và lịch dùng chung `orchestrator.ps1`. Đã kiểm cú pháp PowerShell và nhánh không có task. Kênh ntfy hiện có đã nhận các thông báo thử.
+- `RemotePlayers.jsx` và `remoteAvatar.js` gộp mesh từ hai model áo dài theo dáng người. Hồ sơ công khai đồng bộ dáng, áo và nón qua `useRoom.js`. Ba lô WebGL gồm hai dáng và thuyền. Sửa va chạm khi giữ ghế cùng lúc và quyền đăng ký dọn người chơi quiz khi mất kết nối.
+- Tạo Firebase `vietverse-benvansac-demo`, web app và RTDB tại `asia-southeast1`. Build chế độ competition trỏ về database này. Rules bảo vệ `players/{uid}` và giữ bản cũ để đối chiếu. [Cấu hình dự thi](docs/FIREBASE_COMPETITION.md)
+- Pha 12–16 có nhập môn, ghim mục tiêu, Túi Hành Lý, huy hiệu trên Hộ chiếu, việc hằng ngày, Sổ Tay Bản Sắc, chế độ Tiết kiệm, nhạc Web Audio, tải theo nhu cầu, ba người kể chuyện và tuyến demo. [Hồ sơ và 10 ảnh](docs/SUBMISSION.md)
+
+### Kiểm thử
+
+- `node --test "frontend/tests/*.test.mjs"` đạt **264/264**. `node scripts/check-rules.mjs --strict` đạt **0 lỗi, 0 cảnh báo**.
+- Firebase Auth và RTDB emulator ở ba danh tính chạy qua quyền lưu riêng, hồ sơ công khai, kết bạn, chat vùng và tin riêng, quyền vào đội, vào phòng đồng thời, cập nhật vị trí, rời phòng và quiz countdown. Hai phiên trình duyệt cùng phòng ở Làng Bến hiển thị nhân vật của nhau ở **67 draw calls / 141.900 tam giác**.
+- Hai build mặc định và competition qua kiểm tra. Chunk vỏ `GameRoute` giảm từ 245,63 kB ở build đầu phiên còn 111,94 kB. Cảnh `Voyage` là chunk tải kế tiếp 116,56 kB. Vite còn cảnh báo kích thước ở `three.module` (688,14 kB) và `vendor-firebase` (638,96 kB). Đây là các phụ thuộc tải khi dựng cảnh hoặc dùng Firebase.
+- OhMyGame ở 390 × 844 kiểm ghim mục tiêu, Túi Hành Lý, nút Bỏ qua và xem trước Hộ chiếu 1080 × 1350. Demo chạy từ đào rương tới Lễ hội trong **31 giây**, với **76 calls / 147.500 tam giác** tại quảng trường, 0 lỗi console. Nút Đặt lại chạy được. 10 ảnh JPG đã kiểm tra bằng mắt, có kích thước 1920 × 1080 và từng ảnh dưới 5 MB.
+- Android thật còn chờ đo FPS. Lệnh khởi động Chrome CDP riêng bị môi trường thực thi chặn. Lượt browser QA dùng OhMyGame. Đăng nhập Google và phát hành Hosting/rules của project dự thi thuộc bước kích hoạt của chủ dự án.
+
+### Hiệu năng preview
+
+Mỗi ô là draw calls / nghìn tam giác. Đo 1280 × 800 tại các điểm `?debug&tp=`. FPS quan sát trong phiên preview từ 2 đến 4.
+
+| Điểm đo | Ngày | Đêm | Lễ hội | Tiết kiệm | Giảm tam giác |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Làng Bến (0,0 · 0,7 · 3,5) | 67 / 137,0 | 68 / 137,2 | 70 / 149,9 | 67 / 82,4 | 39,9% |
+| Đồi Trúc (0,0 · 1,2 · −26,5) | 64 / 132,1 | 65 / 132,3 | 67 / 144,9 | 64 / 77,4 | 41,4% |
+| Hải Đăng Đông (35,5 · 0,8 · 2,0) | 68 / 111,3 | 70 / 111,5 | 71 / 124,2 | 68 / 73,2 | 34,2% |
+| Chợ Nổi Nam (−1,5 · 0,7 · 30,5) | 72 / 123,4 | 74 / 123,6 | 74 / 136,1 | 72 / 85,3 | 30,9% |
+| Đảo Sương Mù (−40,5 · 1,5 · 4,0) | 55 / 75,5 | 56 / 75,7 | 58 / 88,2 | 55 / 43,7 | 42,1% |
+
+Ở `cho-noi&bots=7&mprace`, thuyền đua tại điểm xuất phát (3,7 · 0,4 · 20,7) đo **84 calls / 166.400 tam giác**.

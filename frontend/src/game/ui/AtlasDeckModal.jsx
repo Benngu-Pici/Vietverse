@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ATLAS_ENTRIES, CHAPTERS, countHeritageSeals, HERITAGE_SEALS } from '../content/chapters';
 import { HeritageSealBoard } from './StampRitualModal';
+import { unlockedNotes } from '../content/cultureNotes';
 
 export default function AtlasDeckModal({
   initialTab = 'deck',
@@ -9,10 +10,14 @@ export default function AtlasDeckModal({
   userInfo,
   onSelectChapter,
   onOpenPress,
+  onReadNote,
   onClose,
 }) {
   const [tab, setTab] = useState(initialTab); // deck | atlas
   const [query, setQuery] = useState('');
+  const [noteId, setNoteId] = useState(null);
+  const notes = useMemo(() => unlockedNotes(progress), [progress]);
+  const note = notes.find(({ id }) => id === noteId);
 
   const printedCount = CHAPTERS.filter((c) => progress.printed[c.id]).length;
   const rubbingCount = CHAPTERS.filter((c) => progress.rubbings[c.id]).length;
@@ -56,10 +61,29 @@ export default function AtlasDeckModal({
           <button type="button" className={tab === 'atlas' ? 'is-active' : ''} onClick={() => setTab('atlas')}>
             Địa Đồ 36 Tỉnh Thành & Hải Đảo
           </button>
+          <button type="button" className={tab === 'notes' ? 'is-active' : ''} onClick={() => setTab('notes')}>
+            Sổ Tay Bản Sắc
+          </button>
         </div>
 
         <div className="vv-modal-body">
-          {tab === 'seals' ? <HeritageSealBoard progress={progress} /> : tab === 'deck' ? (
+          {tab === 'notes' ? (
+            <section className="harbor-culture-notes">
+              {notes.length ? <div className="harbor-bag-actions">
+                {notes.map(({ id, title }) => <button key={id} type="button"
+                  className="harbor-home" aria-pressed={noteId === id}
+                  onClick={() => { setNoteId(id); onReadNote?.(id); }}>
+                  {progress.cultureRead?.[id] ? '✓ ' : ''}{title}
+                </button>)}
+              </div> : <p>Mở một lá bài hoặc Mảnh Ấn để đọc ghi chép đầu tiên.</p>}
+              {note && <article className="harbor-culture-note">
+                <h3>{note.title}</h3>
+                <p>{note.summary}</p>
+                <p>{note.discovery}</p>
+                <Link to={note.url} className="vv-btn-ghost">Đọc thêm về {note.region} ↗</Link>
+              </article>}
+            </section>
+          ) : tab === 'seals' ? <HeritageSealBoard progress={progress} /> : tab === 'deck' ? (
             <div className="vv-deck-grid">
               {CHAPTERS.map((ch) => {
                 const printed = Boolean(progress.printed[ch.id]);

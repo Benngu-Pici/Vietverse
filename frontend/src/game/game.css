@@ -1,5 +1,38 @@
 @import '../styles/tokens.css';
 
+.harbor-coach {
+  position: absolute;
+  z-index: 5;
+  inset: max(88px, calc(env(safe-area-inset-top) + 70px)) auto auto max(18px, env(safe-area-inset-left));
+  display: flex;
+  align-items: start;
+  gap: 14px;
+  width: min(360px, calc(100% - 36px));
+  padding: 12px;
+  border: 1px solid var(--vv-border-bronze);
+  border-radius: 7px;
+  background: var(--vv-paper-light);
+  box-shadow: var(--vv-shadow-sm);
+}
+
+.harbor-coach span, .harbor-coach strong { display: block; }
+.harbor-coach span { font-size: 12px; color: var(--vv-lacquer); }
+.harbor-coach p, .harbor-journey p { font-size: 13px; margin: 6px 0 0; }
+.harbor-coach .harbor-home { margin-left: auto; white-space: nowrap; }
+.harbor-journey { margin: 12px 0; padding-left: 24px; }
+.harbor-journey li { padding: 6px 0; }
+.harbor-journey [aria-current] { color: var(--vv-lacquer); }
+.harbor-bag-actions, .harbor-bag-emotes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.harbor-bag-emotes { width: 100%; }
+.harbor-bag-setting { display: grid; gap: 4px; }
+.harbor-bag-setting select { min-height: 44px; font: inherit; }
+.harbor-bag-actions .harbor-journey-trigger--mobile { display: none; }
+.harbor-bag-actions .harbor-mood-btn span, .harbor-bag-actions .harbor-emote-label { display: inline; }
+.harbor-bag-actions .harbor-atlas-trigger { display: inline-flex !important; }
+.harbor-coach .harbor-home, .harbor-bag-actions .harbor-home, .harbor-bag-actions .harbor-emote-btn {
+  min-height: 44px;
+}
+
 .harbor-game {
   position: relative;
   isolation: isolate;
@@ -1815,7 +1848,7 @@
     padding: 6px 8px;
   }
   .harbor-quest-copy span {
-    display: none;
+    display: block;
   }
   .harbor-atlas-trigger {
     display: none !important;
@@ -1833,6 +1866,32 @@
   .vv-clue-panel {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (any-pointer: coarse), (max-width: 760px) {
+  .harbor-emotes--desktop { display: none; }
+  .harbor-top-actions .harbor-journey-trigger--desktop { display: none; }
+  .harbor-bag-actions .harbor-journey-trigger--mobile { display: inline-flex; }
+  .harbor-top-actions {
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .harbor-top-actions .harbor-home, .harbor-minimap .harbor-minimap-toggle {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .harbor-coach {
+    top: max(78px, calc(env(safe-area-inset-top) + 66px));
+    left: max(12px, env(safe-area-inset-left));
+    width: min(345px, calc(100% - 146px));
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .harbor-game [data-debug-overlay] {
+    top: auto !important;
+    bottom: 122px;
   }
 }
 

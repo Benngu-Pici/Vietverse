@@ -78,7 +78,7 @@ function distanceTo(player, site) {
   return Math.hypot(player.x - site.x, player.z - site.z);
 }
 
-export function findPuzzleAction(activity, { player, lantern, night, progress, drumSite, bestDistance }) {
+export function findPuzzleAction(activity, { player, lantern, night, progress, drumSite, bestDistance, guidedDrum = false }) {
   const { puzzleSteps, lighthouseLit } = progress;
   let nearest = null;
   const offer = (kind, site, label, distance, range, disabled = false) => {
@@ -89,7 +89,8 @@ export function findPuzzleAction(activity, { player, lantern, night, progress, d
 
   if (!puzzleSteps.drum && distanceTo(player, drumSite) < DRUM_RANGE) {
     const label = activity.drum?.phase === 'demo' ? 'Nghe nhịp trống…'
-      : activity.drum ? 'Gõ trống · gõ gần, rồi gõ cách một nhịp' : 'Nghe nhịp Trống Đồng';
+      : !activity.drum ? 'Nghe nhịp Trống Đồng'
+        : guidedDrum ? `Gõ trống · ${activity.drum.note}/3` : 'Gõ trống · gõ gần, rồi gõ cách một nhịp';
     offer('drum', drumSite, label, Math.max(0, distanceTo(player, drumSite) - drumSite.drumRadius), 2, activity.drum?.phase === 'demo');
   }
 
@@ -121,7 +122,7 @@ function failDrum(activity, notify) {
   notify('Trống Đồng Cộng Hưởng', 'Nghe lại nhịp rồi thử gõ theo.');
 }
 
-export function activatePuzzle(activity, action, { time, playSound, record, notify }) {
+export function activatePuzzle(activity, action, { time, playSound, record, notify, guidedDrum = false }) {
   const { kind, site } = action;
   if (action.disabled) return;
 
@@ -134,7 +135,7 @@ export function activatePuzzle(activity, action, { time, playSound, record, noti
     if (drum.phase !== 'echo') return;
     playSound('drum');
     activity.drumFlash = time;
-    if (drum.note > 0) {
+    if (drum.note > 0 && !guidedDrum) {
       const expected = DRUM_NOTES[drum.note] - DRUM_NOTES[drum.note - 1];
       if (Math.abs(time - drum.lastStrike - expected) > DRUM_TOLERANCE) {
         failDrum(activity, notify);
@@ -185,7 +186,7 @@ export function activatePuzzle(activity, action, { time, playSound, record, noti
   }
 }
 
-export function advancePuzzles(activity, { player, dt, time, available, night, progress, drumSite, playSound, record, notify }) {
+export function advancePuzzles(activity, { player, dt, time, available, night, progress, drumSite, playSound, record, notify, guidedDrum = false }) {
   const drum = activity.drum;
   if (drum && !progress.puzzleSteps.drum) {
     if (!available || distanceTo(player, drumSite) >= DRUM_RANGE) {
@@ -200,7 +201,7 @@ export function advancePuzzles(activity, { player, dt, time, available, night, p
         drum.note = 0;
         drum.deadline = time + 7;
       }
-    } else {
+    } else if (!guidedDrum) {
       const deadline = drum.note === 0 ? drum.deadline
         : drum.lastStrike + DRUM_NOTES[drum.note] - DRUM_NOTES[drum.note - 1] + DRUM_TOLERANCE;
       if (time > deadline) failDrum(activity, notify);

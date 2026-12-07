@@ -7,8 +7,9 @@ const HEIGHT = 1350;
 const TITLE = 'Hộ Chiếu Nhà Thám Hiểm';
 const SEAL_TEXT = 'BẾN VẠN SẮC';
 const FILE_NAME = 'vietverse-ho-chieu-nha-tham-hiem.png';
+const NO_BADGES = [];
 
-function drawPassport(canvas, name, stats, placedSeals) {
+function drawPassport(canvas, name, stats, placedSeals, badges) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D unavailable');
   const style = getComputedStyle(canvas);
@@ -110,10 +111,26 @@ function drawPassport(canvas, name, stats, placedSeals) {
   ctx.fillText('VIETVERSE', 0, 26);
   ctx.restore();
   ctx.textAlign = 'start';
+
+  if (badges.length) {
+    ctx.fillStyle = ink;
+    ctx.fillText('HUY HIỆU', 95, 1220);
+    ctx.textAlign = 'center';
+    badges.forEach(({ mark }, i) => {
+      const x = 120 + i * 66;
+      ctx.beginPath();
+      ctx.arc(x, 1270, 23, 0, Math.PI * 2);
+      ctx.fillStyle = lacquer;
+      ctx.fill();
+      ctx.fillStyle = paper;
+      ctx.fillText(mark, x, 1278);
+    });
+    ctx.textAlign = 'start';
+  }
 }
 
 export default function PassportModal({
-  playerName, treasureCount, cardCount, fishSpecies, bestRaceSec, placedSeals, onClose,
+  playerName, treasureCount, cardCount, fishSpecies, bestRaceSec, placedSeals, badges = NO_BADGES, onClose,
 }) {
   const dialog = useRef(null);
   const canvas = useRef(null);
@@ -155,14 +172,14 @@ export default function PassportModal({
     Promise.allSettled(faceLoads).then(() => {
       if (!active) return;
       try {
-        drawPassport(element, name, stats, placedSeals);
+        drawPassport(element, name, stats, placedSeals, badges);
         setReady(true);
       } catch {
         setError('Chưa thể tạo bản xem trước Hộ chiếu.');
       }
     });
     return () => { active = false; };
-  }, [name, stats, placedSeals]);
+  }, [name, stats, placedSeals, badges]);
 
   const download = async () => {
     setExporting(true);
@@ -208,6 +225,9 @@ export default function PassportModal({
           <dl>
             {stats.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
+          {badges.length > 0 && <ul aria-label="Huy hiệu đã nhận">
+            {badges.map(({ id, name }) => <li key={id}>{name}</li>)}
+          </ul>}
           <button type="button" className="vv-btn-primary" disabled={!ready || exporting} onClick={download}>
             {exporting ? 'Đang tạo ảnh…' : 'Tải Hộ chiếu PNG'}
           </button>

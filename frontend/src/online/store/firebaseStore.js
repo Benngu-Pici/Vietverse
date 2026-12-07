@@ -67,6 +67,9 @@ export function createFirebaseStore({ rtdb, auth }) {
 
   return {
     uid: () => auth?.currentUser?.uid ?? null,
+    getIdToken: (forceRefresh = false) => (
+      auth?.currentUser?.getIdToken ? auth.currentUser.getIdToken(forceRefresh) : Promise.resolve(null)
+    ),
     now: () => Date.now() + offset,
     serverTimestamp: () => serverTimestamp(),
     async get(path, q) {

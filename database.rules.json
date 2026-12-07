@@ -548,7 +548,7 @@
           },
           "players": {
             "$uid": {
-              ".write": "auth != null && ((auth.uid == $uid && (data.exists() || (root.child('online/matches/' + $match).child('phase').val() == 'lobby' && newData.parent().parent().child('seats/' + newData.child('seat').val()).val() == $uid))) || (!newData.exists() && root.child('online/matches/' + $match).child('phase').val() == 'lobby' && data.child('hb').val() < now - 15000))",
+              ".write": "auth != null && ((auth.uid == $uid && (!newData.exists() || data.exists() || (root.child('online/matches/' + $match).child('phase').val() == 'lobby' && newData.parent().parent().child('seats/' + newData.child('seat').val()).val() == $uid))) || (!newData.exists() && root.child('online/matches/' + $match).child('phase').val() == 'lobby' && data.child('hb').val() < now - 15000))",
               ".validate": "newData.hasChildren(['n', 'seat', 'j', 'ready', 'hb']) && newData.parent().parent().child('seats/' + newData.child('seat').val()).val() == $uid",
               "n": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
@@ -767,9 +767,27 @@
         }
       }
     },
-    "$legacy": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+    "players": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "harborNpcs": {
+      ".read": true
+    },
+    "friendRequests": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid"
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$friend": {
+          ".read": "auth != null && auth.uid == $friend"
+        }
+      }
     }
   }
 }

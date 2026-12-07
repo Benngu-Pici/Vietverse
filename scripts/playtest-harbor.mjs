@@ -1,15 +1,18 @@
 ﻿import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PerspectiveCamera, Vector3 } from '../frontend/node_modules/three/build/three.module.js';
 import { CAMERA_ANGLE, SPAWN_V2, TELEPORT_SPOTS_V2, surface } from '../frontend/src/game/world/terrain.js';
 import { STORY_SITES_V2 } from '../frontend/src/game/world/storySites.js';
+import { DEMO_WAYPOINTS } from '../frontend/src/game/content/demoScript.js';
 
 // Use an isolated guest context in a dedicated Chrome CDP session and a Vite preview.
 // T27: cờ --online-perf (lọc khỏi tham số vị trí) chạy thêm bước đo 5 vùng ± 7 bot, rò bộ nhớ và ?offline.
 const cliArgs = process.argv.slice(2);
 const onlinePerf = cliArgs.includes('--online-perf');
+const demo = cliArgs.includes('--demo');
+const screenshots = cliArgs.includes('--screenshots');
 const [base = 'http://127.0.0.1:5195', port = '9338', dayScreenshot, festivalScreenshot] = cliArgs.filter((arg) => !arg.startsWith('--'));
 const cdp = `http://127.0.0.1:${port}`;
 const { webSocketDebuggerUrl } = await (await fetch(`${cdp}/json/version`)).json();
@@ -152,6 +155,13 @@ async function clickControl(selector) {
   await pointerClick(x, y);
 }
 
+async function clickBagControl(selector) {
+  await clickControl('.harbor-bag-trigger');
+  await clickControl(selector);
+  const close = 'dialog[open][aria-labelledby="harbor-bag-title"] header button';
+  if (await evaluate(`Boolean(${query(close)})`)) await clickControl(close);
+}
+
 async function key(type, code, value = code.slice(-1).toLowerCase()) {
   await send('Input.dispatchKeyEvent', { type, code, key: value });
 }
@@ -210,7 +220,7 @@ async function verifyRubbings() {
     await clickGround(spot, near);
     await until(`JSON.parse(localStorage.getItem(${JSON.stringify(progressKey)}))?.rubbings?.${site.id}`);
   }
-  await click('.harbor-mood-btn');
+  await clickBagControl('.harbor-mood-btn');
   await until("!document.querySelector('.harbor-ink')");
 }
 
@@ -271,7 +281,7 @@ async function stageFixture(lighthouseLit, placed) {
 
 async function pngDownload() {
   const modal = 'dialog[aria-labelledby="passport-title"]';
-  await click('.harbor-passport-trigger');
+  await clickBagControl('.harbor-passport-trigger');
   await until(`${query(modal + ' canvas')}?.width === 1080 && ${query(modal + ' canvas')}?.height === 1350`);
   assert.deepEqual(await evaluate(`Array.from(${query(modal)}.querySelectorAll('nav a'), a => a.getAttribute('href'))`), ['/explore', '/ar', '/profile']);
   assert.deepEqual(await evaluate(`Array.from(${query(modal)}.querySelectorAll('dd'), dd => dd.textContent)`),
@@ -303,7 +313,95 @@ async function pngDownload() {
 }
 
 async function screenshot(path) {
-  if (path) await writeFile(path, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  if (!path) return;
+  const options = path.endsWith('.jpg') ? { format: 'jpeg', quality: 90 } : { format: 'png' };
+  await writeFile(path, Buffer.from((await send('Page.captureScreenshot', options)).data, 'base64'));
+}
+
+async function verifyDemo() {
+  const demoKey = JSON.stringify(`${progressKey}:demo`);
+  const ordinary = await evaluate(`localStorage.getItem(${JSON.stringify(progressKey)})`);
+  const save = (check) => `JSON.parse(localStorage.getItem(${demoKey}))?.${check}`;
+  const begin = Date.now();
+  await start('?demo&debug');
+  await until("document.querySelector('[data-goal-pin=\"demo-dig\"]')");
+  await tap('KeyF');
+  await until(save("treasuresFound?.['village-sand']"));
+  await click('.harbor-coach button:first-of-type');
+  await at(DEMO_WAYPOINTS.plaza, 0.35);
+  await until("document.body.innerText.includes('Nghe nhịp Trống Đồng')");
+  await tap('KeyF');
+  await until("document.body.innerText.includes('Gõ trống ·')");
+  await tap('KeyF');
+  await pause(460);
+  await tap('KeyF');
+  await pause(920);
+  await tap('KeyF');
+  await until(save('heritageSeals?.the1'));
+  await tap('KeyE');
+  await click('[data-seal="the1"] button');
+  await closeWithEscape();
+  await until('document.querySelector(".harbor-game").dataset.mistUnlocked === "true"');
+
+  await click('.harbor-coach button:first-of-type');
+  await at(DEMO_WAYPOINTS.shrine, 0.15);
+  await tap('KeyE');
+  await until(save('heritageSeals?.the7'));
+
+  await click('.harbor-coach button:first-of-type');
+  await at(DEMO_WAYPOINTS.plaza, 0.15);
+  await tap('KeyE');
+  await click('[data-seal="the7"] button');
+  await closeWithEscape();
+  await until('document.querySelector(".harbor-game").dataset.festivalActive === "true"');
+  const seconds = Math.round((Date.now() - begin) / 1000);
+  assert.ok(seconds < 360, 'Demo walkthrough must take under six minutes');
+  assert.ok((await stats()).calls < 90);
+  assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(progressKey)})`), ordinary);
+  await click('.harbor-coach button:last-child');
+  await until('document.querySelector(".harbor-game").dataset.festivalActive === "false"');
+  assert.ok(await evaluate(`!${save('treasuresFound')}?.['village-sand']`));
+  console.log(`T48 · Demo completed in ${seconds}s via real input, regular save preserved and demo reset verified.`);
+}
+
+async function captureCompetition() {
+  const folder = 'docs/submission';
+  await mkdir(folder, { recursive: true });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  const original = await evaluate(`localStorage.getItem(${JSON.stringify(progressKey)})`);
+  const seed = (festival) => evaluate(`localStorage.setItem(${JSON.stringify(progressKey)}, ${JSON.stringify(JSON.stringify({
+    onboardingDone: true,
+    lighthouseLit: true,
+    heritageSeals: { the1: true, the2: true, the3: true, the4: true, ...(festival ? { the7: true } : {}) },
+    placedSeals: { the1: true, the2: true, the3: true, the4: true, ...(festival ? { the7: true } : {}) },
+  }))})`);
+  const rows = [];
+  let number = 1;
+  try {
+    for (const stage of ['day', 'night', 'festival']) {
+      await seed(stage === 'festival');
+      for (const { id } of TELEPORT_SPOTS_V2) {
+        await start(`?offline&debug&tp=${id}&quality=high`);
+        if (stage !== 'day') {
+          await tap('KeyN');
+          await tap('KeyN');
+          await until("document.querySelector('.harbor-ink')");
+        }
+        await pause(1200);
+        const sample = await stats();
+        rows.push({ stage, id, ...sample });
+        assert.ok(sample.calls < 90, `${stage} ${id}: ${sample.calls} draw calls`);
+        if (stage === 'day' || (stage === 'night' && id !== 'dao-suong-mu') || (stage === 'festival' && id === 'lang')) {
+          await evaluate("document.querySelector('[data-debug-overlay]').style.visibility = 'hidden'");
+          await screenshot(`${folder}/${String(number++).padStart(2, '0')}-${id}-${stage}.jpg`);
+        }
+      }
+    }
+    console.table(rows);
+  } finally {
+    await evaluate(original === null ? `localStorage.removeItem(${JSON.stringify(progressKey)})`
+      : `localStorage.setItem(${JSON.stringify(progressKey)}, ${JSON.stringify(original)})`);
+  }
 }
 
 // ---------- T27 · --online-perf ----------
@@ -355,7 +453,7 @@ async function verifyOnlineMemory() {
   for (let cycle = 0; cycle < 3; cycle++) {
     if (cycle > 0) {
       // Điều hướng SPA (không tải lại tài liệu) để rò rỉ JS/GPU giữa các lần vào còn nhìn thấy được.
-      await click('.harbor-home[href="/"]');
+      await clickBagControl('.harbor-home[href="/"]');
       await until("!document.querySelector('.harbor-game') && liveGL() === 0");
       await evaluate('history.back()');
       await until(`${query(heading)} && liveGL() === 1 && Number(${query(overlay)}?.dataset.calls) > 0`);
@@ -436,6 +534,14 @@ try {
     window.runningAudio = () => sessions.some(context => context.state === 'running');
   ` });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  if (demo || screenshots) {
+    await start('?offline&debug');
+    if (demo) await verifyDemo();
+    if (screenshots) await captureCompetition();
+    assert.deepEqual(errors, []);
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  }
+  if ((!demo && !screenshots) || onlinePerf) {
   await start();
   assert.equal(await evaluate(`${query(heading)}.textContent`), 'Làng Bến');
   assert.equal(await evaluate(`Boolean(${query(overlay)})`), false);
@@ -445,27 +551,27 @@ try {
   }
   await click('.harbor-emotes button');
   await until("document.querySelectorAll('.harbor-bubble').length === 2");
-  await click('.harbor-map-trigger');
+  await clickBagControl('.harbor-map-trigger');
   await until("document.querySelector('.harbor-treasure-dialog[open]')");
   await closeWithEscape();
-  await click('.harbor-journal-trigger');
+  await clickBagControl('.harbor-journal-trigger');
   await until("document.body.innerText.includes('Cá bống tượng')");
   await closeWithEscape();
-  await clickControl('.harbor-sound');
+  await clickBagControl('.harbor-sound');
   await until('runningAudio()');
   await tap('KeyN');
   await tap('KeyN');
   await until("document.querySelector('.harbor-ink strong')?.textContent === 'Đèn Lồng Ký Ức'");
 
   for (let cycle = 0; cycle < 4; cycle++) {
-    await click('.harbor-home[href="/"]');
+    await clickBagControl('.harbor-home[href="/"]');
     await until("!document.querySelector('.harbor-game') && liveGL() === 0 && activeAudio() === 0");
     await evaluate('history.back()');
     await until(`${query(heading)}?.textContent === 'Làng Bến' && liveGL() === 1`);
-    await clickControl('.harbor-mood-btn');
+    await clickBagControl('.harbor-mood-btn');
     await until('runningAudio()');
   }
-  await clickControl('.harbor-sound');
+  await clickBagControl('.harbor-sound');
   await until('activeAudio() === 0');
   console.log('Route, assets, emotes, journal, night lighting and four WebGL/Audio exit cycles verified.');
 
@@ -482,8 +588,8 @@ try {
   await start('?debug&tp=lang');
   await screenshot(dayScreenshot);
   await measure('Locked state · day');
-  await click('.harbor-mood-btn');
-  await click('.harbor-mood-btn');
+  await clickBagControl('.harbor-mood-btn');
+  await clickBagControl('.harbor-mood-btn');
   await until("document.querySelector('.harbor-ink')");
   await measure('Locked state · night');
   await verifyRubbings();
@@ -530,7 +636,8 @@ try {
 
   await start('?debug&tp=lang');
   assert.equal(await evaluate("document.querySelector('.harbor-game').dataset.festivalActive"), 'true');
-  await click('.harbor-quest-btn');
+  await clickBagControl('.harbor-atlas-trigger');
+  await click('.vv-tabs button:nth-child(2)');
   assert.equal(await evaluate("document.querySelectorAll('.vv-heritage-list li').length"), 7);
   assert.equal(await evaluate(`${query('[data-seal="the7"]')}.dataset.placed`), 'true');
   await closeWithEscape();
@@ -550,7 +657,7 @@ try {
   await until(`Math.hypot(Number(${query(overlay)}.dataset.x), Number(${query(overlay)}.dataset.z) - 3.5) > 0.8`);
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   assert.equal(await evaluate("document.querySelector('.harbor-stick span').style.transform"), 'none');
-  await click('.harbor-passport-trigger');
+  await clickBagControl('.harbor-passport-trigger');
   await until("document.querySelector('.vv-passport-dialog[open]')");
   assert.ok(await evaluate("document.querySelector('.vv-passport-dialog').getBoundingClientRect().width <= innerWidth"));
   await closeWithEscape();
@@ -569,6 +676,7 @@ try {
     await verifyOfflineSolo();
     assert.deepEqual(errors, []);
     console.log('T27 · --online-perf: 5 vùng ± 7 bot, mprace, rò bộ nhớ và ?offline đều đạt.');
+  }
   }
 } finally {
   try {

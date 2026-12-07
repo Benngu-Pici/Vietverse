@@ -42,15 +42,15 @@
     "semantic_hash": ""
   },
   "firebase.json": {
-    "mtime": 1796273750.9013975,
-    "seen": 1796273967.013754,
-    "ast_hash": "fa1a8d0e23e76e4fe71c01b4ad144e7d",
+    "mtime": 1796362503.0740209,
+    "seen": 1796364954.7910585,
+    "ast_hash": "4ca3a148b40e74942eff0dc1f97969cd",
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1796062844.9707978,
-    "seen": 1796098914.1081285,
-    "ast_hash": "eed4c762b21cb2e79954bb42933a2dcf",
+    "mtime": 1796663655.9714012,
+    "seen": 1796663985.641773,
+    "ast_hash": "a8dff1f3ffbb9524bb6a45af80569c56",
     "semantic_hash": ""
   },
   "frontend/public/legacy/bridge.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.jsx": {
-    "mtime": 1796062946.2856205,
-    "seen": 1796098914.1081362,
-    "ast_hash": "827f8642cec6078d66dcaefb44d09eb0",
+    "mtime": 1796363377.818115,
+    "seen": 1796364954.791064,
+    "ast_hash": "db81b812892551067ddb18fae7bf1739",
     "semantic_hash": ""
   },
   "frontend/src/adventure/Adventure.jsx": {
@@ -204,21 +204,21 @@
     "semantic_hash": ""
   },
   "frontend/src/config/firebase.js": {
-    "mtime": 1796039079.6351502,
-    "seen": 1796098914.1081629,
-    "ast_hash": "bb7340b8aa7424f66c87db178b35c532",
+    "mtime": 1796362935.9025826,
+    "seen": 1796364954.7910924,
+    "ast_hash": "dea26db114922f0de7d5872115f3dcce",
     "semantic_hash": ""
   },
   "frontend/src/game/GameRoute.jsx": {
-    "mtime": 1796275910.5312724,
-    "seen": 1796276039.8884904,
-    "ast_hash": "a198628aec05f227f06536ce05c5b809",
+    "mtime": 1796364683.754624,
+    "seen": 1796364954.7910933,
+    "ast_hash": "36497578d77cda9ae2ac3941ff89e287",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/GlbTravelers.jsx": {
-    "mtime": 1796136624.3416095,
-    "seen": 1796224027.23777,
-    "ast_hash": "ad9b897cdcd13c11960a31967ffdaa0e",
+    "mtime": 1796362229.319021,
+    "seen": 1796364954.7910943,
+    "ast_hash": "94657439ca480c0073017e75f3916bd1",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/StoryKeepers.jsx": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/audio/useHarborSound.js": {
-    "mtime": 1796124925.1418753,
-    "seen": 1796224027.2377768,
-    "ast_hash": "0b541533d086aae17d600f7639a82017",
+    "mtime": 1796363281.9083793,
+    "seen": 1796364954.7911046,
+    "ast_hash": "971c53a2b760eb44c3ebca24adcbaeb8",
     "semantic_hash": ""
   },
   "frontend/src/game/content/chapters.js": {
@@ -264,27 +264,27 @@
     "semantic_hash": ""
   },
   "frontend/src/game/game.css": {
-    "mtime": 1796266192.085571,
-    "seen": 1796266203.2314909,
-    "ast_hash": "34ade0a295f86cbdb589b137c7743fd7",
+    "mtime": 1796364369.0451267,
+    "seen": 1796364954.791121,
+    "ast_hash": "d5059ba5183d90c26c10b38dfa085343",
     "semantic_hash": ""
   },
   "frontend/src/game/progress/useHarborProgress.js": {
-    "mtime": 1796257662.8889287,
-    "seen": 1796258113.3617415,
-    "ast_hash": "e89c017a81c60de67fee41cc2fca2bc6",
+    "mtime": 1796363876.0109048,
+    "seen": 1796364954.791122,
+    "ast_hash": "f7d1ceb8930ad56783c848aff17a3b41",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/AtlasDeckModal.jsx": {
-    "mtime": 1796264755.866393,
-    "seen": 1796264799.8916647,
-    "ast_hash": "1985ee0e7a6557a2d399105ca9eb9841",
+    "mtime": 1796363155.1261077,
+    "seen": 1796364954.7911224,
+    "ast_hash": "a025028cdd1ac4226859164a1269c833",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/ChallengeModal.jsx": {
-    "mtime": 1796110480.9506047,
-    "seen": 1796224027.2377868,
-    "ast_hash": "086e8ed7c6ed2498aa7a55575ca0504c",
+    "mtime": 1796363423.8404028,
+    "seen": 1796364954.7911232,
+    "ast_hash": "671b17d5aae1cdfeec85d3011b13b3e9",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/StampRitualModal.jsx": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/LivingWorld.jsx": {
-    "mtime": 1796124089.6993725,
-    "seen": 1796224027.237795,
-    "ast_hash": "d16a590b0668c5e0eac87538542dc8e2",
+    "mtime": 1796363247.1798947,
+    "seen": 1796364954.7911391,
+    "ast_hash": "600a77cac70de4b08469d60905365d5b",
     "semantic_hash": ""
   },
   "frontend/src/game/world/MemoryInk.jsx": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/Voyage.jsx": {
-    "mtime": 1796271710.3575172,
-    "seen": 1796271739.8395517,
-    "ast_hash": "9d54b9adf7d842d9f6b43abb76ed0a53",
+    "mtime": 1796364683.7536209,
+    "seen": 1796364954.7911427,
+    "ast_hash": "4f3f9a710890aeb7d8348619044130ed",
     "semantic_hash": ""
   },
   "frontend/src/game/world/Water.jsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/useHarborQuality.js": {
-    "mtime": 1796133206.1195352,
-    "seen": 1796224027.2378032,
-    "ast_hash": "8572fdf93a486edac59f7225e84c85fe",
+    "mtime": 1796363247.1778944,
+    "seen": 1796364954.7911472,
+    "ast_hash": "4cca61fac356f14e58fd29de76f1300d",
     "semantic_hash": ""
   },
   "frontend/src/main.jsx": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "frontend/vite.config.js": {
-    "mtime": 1796039644.8808935,
-    "seen": 1796098914.10822,
-    "ast_hash": "9877a4764202ecd821824b164ec0701d",
+    "mtime": 1796363969.1557653,
+    "seen": 1796364954.7912254,
+    "ast_hash": "f226c9e5f9a4999b9b71a809302c5dd3",
     "semantic_hash": ""
   },
   "scripts/blender/build_travelers.py": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "scripts/playtest-harbor.mjs": {
-    "mtime": 1796273925.4100466,
-    "seen": 1796273967.0139177,
-    "ast_hash": "d28cfde60ea5c1f665a57dec1b8c1cd5",
+    "mtime": 1796364861.0321925,
+    "seen": 1796364954.7912345,
+    "ast_hash": "475c7069710b3c56fdba9153364b07a8",
     "semantic_hash": ""
   },
   "scripts/provinces-template-filled.json": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/actors/NpcManager.jsx": {
-    "mtime": 1796112681.4804945,
-    "seen": 1796224027.237771,
-    "ast_hash": "29bc2962cf200720180b3633118419ce",
+    "mtime": 1796363452.2403507,
+    "seen": 1796364954.7910953,
+    "ast_hash": "2be7797b6ce03f9d8e4d4e6ba4dfb9ff",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/ShopAccessories.jsx": {
@@ -882,15 +882,15 @@
     "semantic_hash": ""
   },
   "frontend/src/game/audio/soundscape.js": {
-    "mtime": 1796124777.3822138,
-    "seen": 1796224027.2377758,
-    "ast_hash": "71647908cc912ad687411da33955d124",
+    "mtime": 1796365077.1094015,
+    "seen": 1796663985.6418216,
+    "ast_hash": "626248dc204e88a632cc2068019a7ae1",
     "semantic_hash": ""
   },
   "frontend/src/game/content/boatRace.js": {
-    "mtime": 1796121415.8163788,
-    "seen": 1796224027.2377775,
-    "ast_hash": "ccf6489b3aaa7cbe2738bbf246f8791d",
+    "mtime": 1796363047.6167116,
+    "seen": 1796364954.7911062,
+    "ast_hash": "744233151c44037ccc0a3d1fe16a4f5c",
     "semantic_hash": ""
   },
   "frontend/src/game/content/cardCatalog.js": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/fishing.js": {
-    "mtime": 1796257648.9333181,
-    "seen": 1796258113.3617365,
-    "ast_hash": "8e71219841c13b7dd41049842c35c0f7",
+    "mtime": 1796363009.0075827,
+    "seen": 1796364954.7911131,
+    "ast_hash": "2aa49a35ffe37eea07ac3bebeb3ded4c",
     "semantic_hash": ""
   },
   "frontend/src/game/content/npcAnchors.js": {
@@ -918,27 +918,27 @@
     "semantic_hash": ""
   },
   "frontend/src/game/content/npcRegistry.js": {
-    "mtime": 1796106103.4509785,
-    "seen": 1796224027.2377815,
-    "ast_hash": "6c2488cd34199b8f49829b15bcc5c898",
+    "mtime": 1796363423.839403,
+    "seen": 1796364954.791115,
+    "ast_hash": "f651264a46d5c285a0a561959f5592b4",
     "semantic_hash": ""
   },
   "frontend/src/game/content/shopItems.js": {
-    "mtime": 1796136366.319167,
-    "seen": 1796224027.2377822,
-    "ast_hash": "b5001d3caeb8a9a3eaf34bad5e7a4355",
+    "mtime": 1796363009.0075827,
+    "seen": 1796364954.7911184,
+    "ast_hash": "68051ee4c993813f5241f8c4809f134a",
     "semantic_hash": ""
   },
   "frontend/src/game/content/treasures.js": {
-    "mtime": 1796118742.0577302,
-    "seen": 1796224027.2377827,
-    "ast_hash": "4e45d1dfdfc79d5f2bb507febb11b3dd",
+    "mtime": 1796363009.0065835,
+    "seen": 1796364954.7911193,
+    "ast_hash": "8444cde0d84d8688019392e0fb8391d0",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/DebugOverlay.jsx": {
-    "mtime": 1796255607.4077225,
-    "seen": 1796255678.1256616,
-    "ast_hash": "c294737d69caa67903fdf2c613a846b5",
+    "mtime": 1796362857.794783,
+    "seen": 1796364954.791124,
+    "ast_hash": "5f773bff2f56c954482253235725fedd",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/FishingBar.jsx": {
@@ -954,15 +954,15 @@
     "semantic_hash": ""
   },
   "frontend/src/game/ui/MinimapHud.jsx": {
-    "mtime": 1796257839.8070931,
-    "seen": 1796258113.361746,
-    "ast_hash": "547b8422a0c89bb51872cce7a8044a72",
+    "mtime": 1796364478.9133434,
+    "seen": 1796364954.7911286,
+    "ast_hash": "f8903b8031f1ab8cf5430cabf43bd9d4",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/PassportModal.jsx": {
-    "mtime": 1796124087.320173,
-    "seen": 1796224027.23779,
-    "ast_hash": "940875bb7417ddeb330f2b07e495f006",
+    "mtime": 1796363047.6197104,
+    "seen": 1796364954.7911303,
+    "ast_hash": "7eb59e408b7d6ce1f3e00b8b7e94ee85",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/ShopModal.jsx": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/Archipelago.jsx": {
-    "mtime": 1796123202.2799633,
-    "seen": 1796224027.237793,
-    "ast_hash": "a989d03c3d2cb731401b5f8de413b317",
+    "mtime": 1796364536.1028695,
+    "seen": 1796364954.7911355,
+    "ast_hash": "08d9f3db8fe7f8672d70e677e564e536",
     "semantic_hash": ""
   },
   "frontend/src/game/world/BoatRace.jsx": {
@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/world/puzzleActivity.js": {
-    "mtime": 1796124888.0026155,
-    "seen": 1796224027.2378006,
-    "ast_hash": "18806b2d40805a18918d62859242bd1f",
+    "mtime": 1796364517.9359047,
+    "seen": 1796364954.7911448,
+    "ast_hash": "1131552d35a0be82a22a0e61c50d288a",
     "semantic_hash": ""
   },
   "frontend/src/game/world/terrain.js": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "orchestrator.ps1": {
-    "mtime": 1796267949.0040674,
-    "seen": 1796269964.4755092,
-    "ast_hash": "78f727563fbfae55abbc3fcc00778ef9",
+    "mtime": 1796362443.7180076,
+    "seen": 1796364954.7912276,
+    "ast_hash": "922ee48aa5fe1f67d555c93c6cbacaaa",
     "semantic_hash": ""
   },
   "scripts/cards/build-deck.mjs": {
@@ -1092,27 +1092,27 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796225634.8781416,
-    "seen": 1796225676.6891205,
-    "ast_hash": "2e46ff6b2f0c869855a2dd13ce0dc90e",
+    "mtime": 1796364605.4992094,
+    "seen": 1796364954.791244,
+    "ast_hash": "d8e39c91de47554faadeb6ad30acfe0c",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796224045.89104,
-    "seen": 1796225676.6891212,
-    "ast_hash": "6f119ffe286b67acc2c2f4db74334059",
+    "mtime": 1796364605.4992094,
+    "seen": 1796364954.7912447,
+    "ast_hash": "5d9b1e7410f14a8550bc7f8c9d145f73",
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796278509.227345,
-    "seen": 1796278514.6009314,
-    "ast_hash": "a1ddaebe73b03316e5efe5bb2267e475",
+    "mtime": 1796365076.8931134,
+    "seen": 1796663985.642074,
+    "ast_hash": "a86d69927f046518f85bdda35db35c6c",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796278488.9935083,
-    "seen": 1796278514.6009333,
-    "ast_hash": "b1cb3cb6f642adf33f9655ebe7720a32",
+    "mtime": 1796365077.1094015,
+    "seen": 1796663985.6420765,
+    "ast_hash": "66da81d762a36b17611168e9eba73fda",
     "semantic_hash": ""
   },
   "docs/ONLINE_DESIGN.md": {
@@ -2346,9 +2346,9 @@
     "semantic_hash": ""
   },
   "schedule-autopilot.ps1": {
-    "mtime": 1796231203.2695742,
-    "seen": 1796250021.7752538,
-    "ast_hash": "a86533b238ae92ad69d4cc6cf6b90146",
+    "mtime": 1796364605.4982095,
+    "seen": 1796364954.7912292,
+    "ast_hash": "da72e5dff338f12b7487bb368c6ad9b2",
     "semantic_hash": ""
   },
   "docs/briefs/online-0-dong.md": {
@@ -2430,9 +2430,9 @@
     "semantic_hash": ""
   },
   "database.rules.json": {
-    "mtime": 1796276015.8594234,
-    "seen": 1796276039.8884535,
-    "ast_hash": "5877fc6502ff4b918243f720445a64e4",
+    "mtime": 1796364175.1995552,
+    "seen": 1796364954.7910545,
+    "ast_hash": "b5b944cd0012e986c3ad3592eb42b18e",
     "semantic_hash": ""
   },
   "frontend/src/components/online/FriendsPanel.jsx": {
@@ -2490,9 +2490,9 @@
     "semantic_hash": ""
   },
   "frontend/src/online/store/firebaseStore.js": {
-    "mtime": 1796226694.6813276,
-    "seen": 1796227012.6752408,
-    "ast_hash": "c7f473bad0108eeeb3dac1e83b1f83e2",
+    "mtime": 1796663807.8512485,
+    "seen": 1796663985.6419432,
+    "ast_hash": "7939b34964f0a8f6d3d39e0b3676ddc9",
     "semantic_hash": ""
   },
   "frontend/src/online/store/memoryStore.js": {
@@ -2502,15 +2502,15 @@
     "semantic_hash": ""
   },
   "frontend/src/online/transport/friendsService.js": {
-    "mtime": 1796226769.7595797,
-    "seen": 1796227012.6752422,
-    "ast_hash": "5fbbb345d11e418d72b8901b9ca16fe0",
+    "mtime": 1796362503.0740209,
+    "seen": 1796364954.7911777,
+    "ast_hash": "402edd983c25a63f2c8b54e53d07028b",
     "semantic_hash": ""
   },
   "frontend/src/online/transport/index.js": {
-    "mtime": 1796269344.6294813,
-    "seen": 1796269964.475469,
-    "ast_hash": "b9265e00eb51df5515bcdd735cc4db3d",
+    "mtime": 1796663807.892316,
+    "seen": 1796663985.6419525,
+    "ast_hash": "5b594c5814ba4f22dde095210132e638",
     "semantic_hash": ""
   },
   "frontend/src/online/transport/presenceService.js": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/P7-online-regression.test.mjs": {
-    "mtime": 1796230738.9506397,
-    "seen": 1796250021.7752473,
-    "ast_hash": "d5e2724ba0169202801c285fb1e25b37",
+    "mtime": 1796278732.6578655,
+    "seen": 1796278946.2799587,
+    "ast_hash": "1ea3a4fcd4855fb241a6599cd3c90498",
     "semantic_hash": ""
   },
   "frontend/tests/T19-online-core-profile.test.mjs": {
@@ -2580,9 +2580,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/actors/RemotePlayers.jsx": {
-    "mtime": 1796251199.0657227,
-    "seen": 1796251323.274157,
-    "ast_hash": "7d30bcf04a1aacaa0dcc2a1be53e31b8",
+    "mtime": 1796362857.7937815,
+    "seen": 1796364954.791096,
+    "ast_hash": "beee4efea58fb2a83e3d319cd0ecad35",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/RemoteLabels.jsx": {
@@ -2598,9 +2598,9 @@
     "semantic_hash": ""
   },
   "frontend/src/online/hooks/useRoom.js": {
-    "mtime": 1796257857.4545808,
-    "seen": 1796258113.3617675,
-    "ast_hash": "1bed1c8033dba248c1a4239cb403a24e",
+    "mtime": 1796362898.2875197,
+    "seen": 1796364954.7911541,
+    "ast_hash": "28c21617dcb5d45f1799507932dc3200",
     "semantic_hash": ""
   },
   "frontend/src/online/logic/bannedWords.js": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "frontend/src/online/logic/roomPick.js": {
-    "mtime": 1796250742.5032516,
-    "seen": 1796251323.2742133,
-    "ast_hash": "335fe043aac14b8ad42a0107568d00a8",
+    "mtime": 1796362517.4172025,
+    "seen": 1796364954.7911713,
+    "ast_hash": "69e4d949104280a037779cbe10ecd9c5",
     "semantic_hash": ""
   },
   "frontend/src/online/transport/chatService.js": {
@@ -2664,15 +2664,15 @@
     "semantic_hash": ""
   },
   "frontend/src/online/transport/roomService.js": {
-    "mtime": 1796259489.5817783,
-    "seen": 1796259573.8682003,
-    "ast_hash": "e77423531b98e911a0f4c801e7d61261",
+    "mtime": 1796362517.4182043,
+    "seen": 1796364954.7911818,
+    "ast_hash": "6a5caab519df8f63c52a362e3f1831fd",
     "semantic_hash": ""
   },
   "frontend/tests/P8-online-regression.test.mjs": {
-    "mtime": 1796250455.302095,
-    "seen": 1796251323.2742438,
-    "ast_hash": "66bd8ea05dd627d9c7295da7e3fd3a94",
+    "mtime": 1796362957.7258668,
+    "seen": 1796364954.7912061,
+    "ast_hash": "c348eedb33b43a88bdbc269b39bee52f",
     "semantic_hash": ""
   },
   "frontend/tests/T21-chat.test.mjs": {
@@ -2742,9 +2742,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/P9-online-regression.test.mjs": {
-    "mtime": 1796257243.1989894,
-    "seen": 1796258113.3618104,
-    "ast_hash": "9a1be5d359bf013167e3804d073366fe",
+    "mtime": 1796362957.7268674,
+    "seen": 1796364954.7912068,
+    "ast_hash": "6f2ba7906bccc6cb2b78ceb8898aac49",
     "semantic_hash": ""
   },
   "frontend/tests/T23-teams.test.mjs": {
@@ -2838,9 +2838,9 @@
     "semantic_hash": ""
   },
   "frontend/tests/P10-online-regression.test.mjs": {
-    "mtime": 1796268815.2866735,
-    "seen": 1796269964.4754913,
-    "ast_hash": "19a14a1ec6f7e23935b98565b7cc1a5e",
+    "mtime": 1796362957.7268674,
+    "seen": 1796364954.7912035,
+    "ast_hash": "8e3f66b41afaeb4519a8e2a9a7421c36",
     "semantic_hash": ""
   },
   "frontend/tests/T25-match-framework.test.mjs": {
@@ -2880,9 +2880,9 @@
     "semantic_hash": ""
   },
   "docs/ONLINE_TEST_CHECKLIST.md": {
-    "mtime": 1796273840.5762713,
-    "seen": 1796273967.0139337,
-    "ast_hash": "e663b6881147152ac99418a228e72d5b",
+    "mtime": 1796364293.5410576,
+    "seen": 1796364954.791254,
+    "ast_hash": "25d7b81286a51b97568d71678e4d67c9",
     "semantic_hash": ""
   },
   "frontend/src/components/online/CardDuelGame.css": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "canvas/boards/fbf29210-3446-4db3-9d05-37626b074f17.json": {
-    "mtime": 1796278670.5439262,
-    "seen": 1796278712.470643,
-    "ast_hash": "7151964fc337eaad816e9a3ef0103769",
+    "mtime": 1796283456.9637997,
+    "seen": 1796364954.7910404,
+    "ast_hash": "877b03c892250686394e2f4ab7bc5df7",
     "semantic_hash": ""
   },
   "canvas/editor/fbf29210-3446-4db3-9d05-37626b074f17.json": {
@@ -2940,14 +2940,14 @@
     "semantic_hash": ""
   },
   "canvas/index.json": {
-    "mtime": 1796278670.573978,
-    "seen": 1796278712.4706445,
-    "ast_hash": "e1a0d8f8e95cbca1ad1b968c6b4b0899",
+    "mtime": 1796283456.9637997,
+    "seen": 1796364954.791043,
+    "ast_hash": "67ac33d238301f673d137ea3fca8c118",
     "semantic_hash": ""
   },
   "canvas/jobs.json": {
-    "mtime": 1796278670.7266412,
-    "seen": 1796278712.4706452,
+    "mtime": 1796361439.0121267,
+    "seen": 1796364954.7910442,
     "ast_hash": "58e0494c51d30eb3494f7c9198986bb9",
     "semantic_hash": ""
   },
@@ -2993,10 +2993,304 @@
     "ast_hash": "d751cf1acfab7b8d051a718ab5a19146",
     "semantic_hash": ""
   },
+  "canvas/tables/lo-trinh-pha-12-tong.json": {
+    "mtime": 1796283456.962798,
+    "seen": 1796364954.791052,
+    "ast_hash": "f6257fcf264f1a590ef9e62e10f1c8bf",
+    "semantic_hash": ""
+  },
+  "database.rules.legacy.json": {
+    "mtime": 1796276015.8594234,
+    "seen": 1796364954.7910557,
+    "ast_hash": "5877fc6502ff4b918243f720445a64e4",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/actors/remoteAvatar.js": {
+    "mtime": 1796362261.9053042,
+    "seen": 1796364954.7911007,
+    "ast_hash": "b73a83a34fc55a5a5daa483e78ccddbb",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/audio/music.js": {
+    "mtime": 1796363312.519296,
+    "seen": 1796364954.7911024,
+    "ast_hash": "282c108fea0ead43298105e875a6a5b4",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/badges.js": {
+    "mtime": 1796363047.6177123,
+    "seen": 1796364954.791105,
+    "ast_hash": "2a98cbbe0949af9161052d186e9008eb",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/cultureNotes.js": {
+    "mtime": 1796363155.1251073,
+    "seen": 1796364954.7911086,
+    "ast_hash": "e433b7172e96fcfbec4aada557b33903",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/dailyErrands.js": {
+    "mtime": 1796363155.124109,
+    "seen": 1796364954.7911093,
+    "ast_hash": "56bdc99c9e8b276b26c009a68491924f",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/demoScript.js": {
+    "mtime": 1796364517.9359047,
+    "seen": 1796364954.791111,
+    "ast_hash": "912c352e16e848b0909080bb0d610978",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/economy.js": {
+    "mtime": 1796363009.0065835,
+    "seen": 1796364954.791112,
+    "ast_hash": "49345c69be7bab0086bb4c87578d18d5",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/onboarding.js": {
+    "mtime": 1796363859.1569965,
+    "seen": 1796364954.7911155,
+    "ast_hash": "7c87df13bfd597c9ee1e8faa05c715c6",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/content/questGuide.js": {
+    "mtime": 1796362700.162113,
+    "seen": 1796364954.7911162,
+    "ast_hash": "e125c0ae00095df53af0e0667a54eddf",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/HudMenu.jsx": {
+    "mtime": 1796362700.1631105,
+    "seen": 1796364954.7911265,
+    "ast_hash": "0fd60d206080244eee9de61cc83f4022",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/JournalModal.jsx": {
+    "mtime": 1796363167.8431103,
+    "seen": 1796364954.7911272,
+    "ast_hash": "1827bb82460ce037740b99e18de2dbd6",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/LoadingScreen.jsx": {
+    "mtime": 1796363377.8171136,
+    "seen": 1796364954.7911282,
+    "ast_hash": "05b4b693c7de2d0a9208e328efecc116",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/OnboardingCoach.jsx": {
+    "mtime": 1796364219.5617652,
+    "seen": 1796364954.7911294,
+    "ast_hash": "beee1f2519acd3f410b151570625c3cb",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/ui/loading.css": {
+    "mtime": 1796363377.8171136,
+    "seen": 1796364954.7911348,
+    "ast_hash": "feb799048d83012c382ac214052f7414",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T36-T37-journey.test.mjs": {
+    "mtime": 1796362881.6451077,
+    "seen": 1796364954.7912226,
+    "ast_hash": "8bae7092a832ce65cb870900a20d851d",
+    "semantic_hash": ""
+  },
+  "frontend/tests/T39-T48-competition.test.mjs": {
+    "mtime": 1796364916.6828394,
+    "seen": 1796364954.7912233,
+    "ast_hash": "4394ae85add568674cff2c236777a9e4",
+    "semantic_hash": ""
+  },
+  "frontend/tests/online-emulator.mjs": {
+    "mtime": 1796364036.1183786,
+    "seen": 1796364954.7912245,
+    "ast_hash": "f495c4de104edd844e898f4b0d054d80",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1796663807.9090614,
+    "seen": 1796663985.6420527,
+    "ast_hash": "c754b37a8ab3b4a34e721fbcd1e3d933",
+    "semantic_hash": ""
+  },
+  "canvas/documents/lo-trinh-pha-12.md": {
+    "mtime": 1796283446.8928366,
+    "seen": 1796364954.7912517,
+    "ast_hash": "e6d72612462991e2180e86e612ee12ca",
+    "semantic_hash": ""
+  },
+  "docs/FIREBASE_COMPETITION.md": {
+    "mtime": 1796363101.5595713,
+    "seen": 1796364954.7912524,
+    "ast_hash": "4276ede25f5f82d7a2d0d445dd005a30",
+    "semantic_hash": ""
+  },
+  "docs/SUBMISSION.md": {
+    "mtime": 1796364791.3034923,
+    "seen": 1796364954.7912548,
+    "ast_hash": "a7b278b8cd4335a96742862ec666353e",
+    "semantic_hash": ""
+  },
+  "docs/briefs/nguoi-ke-chuyen-que-minh.md": {
+    "mtime": 1796363423.8404028,
+    "seen": 1796364954.7912552,
+    "ast_hash": "47b06c0416d7a41d242533e027921146",
+    "semantic_hash": ""
+  },
+  "docs/briefs/ohmygame-prompt.md": {
+    "mtime": 1796283272.8234005,
+    "seen": 1796364954.791256,
+    "ast_hash": "6a77b0d8deef99bd8b628a099df5636f",
+    "semantic_hash": ""
+  },
+  "docs/submission/01-lang-day.jpg": {
+    "mtime": 1796364992.3063538,
+    "seen": 1796663985.6421206,
+    "ast_hash": "aef181e29bc92941cb84e4728f98d982",
+    "semantic_hash": ""
+  },
+  "docs/submission/02-doi-truc-day.jpg": {
+    "mtime": 1796364992.3663535,
+    "seen": 1796663985.6421218,
+    "ast_hash": "7a3b629765e1d2c32ce003315a39eb72",
+    "semantic_hash": ""
+  },
+  "docs/submission/03-hai-dang-day.jpg": {
+    "mtime": 1796364992.4193547,
+    "seen": 1796663985.6421227,
+    "ast_hash": "4ff444c65516471c018226af14348668",
+    "semantic_hash": ""
+  },
+  "docs/submission/04-cho-noi-day.jpg": {
+    "mtime": 1796364992.4703543,
+    "seen": 1796663985.6421237,
+    "ast_hash": "16751afae516ce483e1c6ed681d8ce88",
+    "semantic_hash": ""
+  },
+  "docs/submission/05-dao-suong-mu-day.jpg": {
+    "mtime": 1796364992.520927,
+    "seen": 1796663985.642125,
+    "ast_hash": "f25ab3a23350339deb9cc392480b8c26",
+    "semantic_hash": ""
+  },
+  "docs/submission/06-lang-night.jpg": {
+    "mtime": 1796364992.5709279,
+    "seen": 1796663985.6421256,
+    "ast_hash": "c27ef5abf720d82c4e87ebe6f8673e15",
+    "semantic_hash": ""
+  },
+  "docs/submission/07-doi-truc-night.jpg": {
+    "mtime": 1796364992.6209269,
+    "seen": 1796663985.6421263,
+    "ast_hash": "8901c4291436c486538b88131ee760a4",
+    "semantic_hash": ""
+  },
+  "docs/submission/08-hai-dang-night.jpg": {
+    "mtime": 1796364992.6689293,
+    "seen": 1796663985.642127,
+    "ast_hash": "c5b8d7bc7b980469b997f07bc8f0d0b4",
+    "semantic_hash": ""
+  },
+  "docs/submission/09-cho-noi-night.jpg": {
+    "mtime": 1796364992.717927,
+    "seen": 1796663985.642128,
+    "ast_hash": "c9eb6502702066bb0afdb0ee9657880f",
+    "semantic_hash": ""
+  },
+  "docs/submission/10-lang-festival.jpg": {
+    "mtime": 1796364992.7719266,
+    "seen": 1796663985.6421287,
+    "ast_hash": "1f8a458e1a905d23c8a2be30fd143af8",
+    "semantic_hash": ""
+  },
+  "frontend/src/online/transport/colyseusRoomService.js": {
+    "mtime": 1796663807.8733823,
+    "seen": 1796663985.6419477,
+    "ast_hash": "edd53675f70dbbe1ed21f54f3955ad4f",
+    "semantic_hash": ""
+  },
+  "game-server/package.json": {
+    "mtime": 1796663496.266607,
+    "seen": 1796663985.6420372,
+    "ast_hash": "6ddf159ce623b1c84931157944cb43bb",
+    "semantic_hash": ""
+  },
+  "game-server/src/auth.js": {
+    "mtime": 1796663701.497308,
+    "seen": 1796663985.6420386,
+    "ast_hash": "ad2066484f499e9c3d28eae7568b6463",
+    "semantic_hash": ""
+  },
+  "game-server/src/config.js": {
+    "mtime": 1796663701.4866662,
+    "seen": 1796663985.6420398,
+    "ast_hash": "1aad8aecc12f94d83b51ebe3dc37f392",
+    "semantic_hash": ""
+  },
+  "game-server/src/index.js": {
+    "mtime": 1796663738.789011,
+    "seen": 1796663985.6420407,
+    "ast_hash": "0fb4beadda98ce16fee90d71ea9c6556",
+    "semantic_hash": ""
+  },
+  "game-server/src/roomPicker.js": {
+    "mtime": 1796663701.5204697,
+    "seen": 1796663985.6420422,
+    "ast_hash": "556e07d752794b248a36ab7389ecb0bf",
+    "semantic_hash": ""
+  },
+  "game-server/src/rooms/ExploreRoom.js": {
+    "mtime": 1796663738.7632444,
+    "seen": 1796663985.6420436,
+    "ast_hash": "1d2e16fe5ddb861234def16bafd2c625",
+    "semantic_hash": ""
+  },
+  "game-server/src/schema.js": {
+    "mtime": 1796663701.508287,
+    "seen": 1796663985.642045,
+    "ast_hash": "d63b240742eb8a711047cae3bd4c2b0e",
+    "semantic_hash": ""
+  },
+  "game-server/src/server.js": {
+    "mtime": 1796663738.7747827,
+    "seen": 1796663985.6420457,
+    "ast_hash": "a2934c48832ad04dd6b18044e31ba520",
+    "semantic_hash": ""
+  },
+  "game-server/test/explore-room.test.mjs": {
+    "mtime": 1796663949.7576609,
+    "seen": 1796663985.642047,
+    "ast_hash": "c38805e66f2b082e026f3030221181f7",
+    "semantic_hash": ""
+  },
+  "render.yaml": {
+    "mtime": 1796663738.8270433,
+    "seen": 1796663985.6420534,
+    "ast_hash": "37937bfaff297f06240d6c38a0dadf4f",
+    "semantic_hash": ""
+  },
+  "docs/COLYSEUS_RENDER.md": {
+    "mtime": 1796663845.7651515,
+    "seen": 1796663985.6420808,
+    "ast_hash": "5dfc04562b1ee05ea63400ecfb7486e9",
+    "semantic_hash": ""
+  },
   "frontend/package-lock.json": {
-    "mtime": 1796062845.1011236,
-    "seen": 1796098914.1084375,
-    "ast_hash": "235ce10cdc3bccd1a658490035057ae7",
+    "mtime": 1796663655.987399,
+    "seen": 1796663985.6424687,
+    "ast_hash": "e2d115a4e3cfc6cbd7f15e404033a483",
+    "semantic_hash": ""
+  },
+  "game-server/package-lock.json": {
+    "mtime": 1796663627.9372077,
+    "seen": 1796663985.64247,
+    "ast_hash": "69cb5d813481d4a2a5bcd5ff58f52382",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1796362260.4126577,
+    "seen": 1796364954.7914786,
+    "ast_hash": "10c25859b7cb85087511e8dd7c90913e",
     "semantic_hash": ""
   }
 }

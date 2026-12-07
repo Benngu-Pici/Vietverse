@@ -1,0 +1,22 @@
+.harbor-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: var(--vv-paper-light, #faf7f0);
+  color: var(--vv-lacquer, #8e191b);
+  text-align: center;
+  font: 600 1.2rem var(--vv-font-display, Georgia, serif);
+}
+
+.harbor-loading progress { width: 100%; accent-color: var(--vv-lacquer, #8e191b); }
+.harbor-loading--compact {
+  inset: auto auto 18% 50%;
+  translate: -50% 0;
+  padding: 12px 18px;
+  border: 1px solid var(--vv-border-bronze, #9c7a3c);
+  border-radius: 6px;
+}

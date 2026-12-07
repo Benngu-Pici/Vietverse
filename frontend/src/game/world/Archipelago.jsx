@@ -11,8 +11,6 @@ import {
 const TILE_SIZE = 28;
 const TILE_SEGMENTS = 56;
 const TILES_PER_SIDE = WORLD_SIZE / TILE_SIZE;
-const GRID_SIZE = TILES_PER_SIDE * TILE_SEGMENTS + 1;
-const GRID_STEP = TILE_SIZE / TILE_SEGMENTS;
 export const DRUM_PLAZA = { x: 0, z: -2, drumRadius: 1.95 };
 export const MIST_SHRINE = getNpcAnchor('mist_shrine', 'v2');
 
@@ -26,7 +24,9 @@ const SOIL = [
   [0.18, '#d7bf8c'], [0.50, '#b8b67b'], [0.70, '#839967'], [4.65, '#788867'],
 ].map(([height, color]) => [height, new T.Color(color)]);
 
-function makeTerrain() {
+function makeTerrain(segments) {
+  const GRID_SIZE = TILES_PER_SIDE * segments + 1;
+  const GRID_STEP = TILE_SIZE / segments;
   const heights = new Float32Array(GRID_SIZE * GRID_SIZE);
   for (let z = 0; z < GRID_SIZE; z++) {
     for (let x = 0; x < GRID_SIZE; x++) {
@@ -34,17 +34,17 @@ function makeTerrain() {
     }
   }
   return Array.from({ length: TILES_PER_SIDE ** 2 }, (_, id) =>
-    makeTerrainTile(id % TILES_PER_SIDE, Math.floor(id / TILES_PER_SIDE), heights));
+    makeTerrainTile(id % TILES_PER_SIDE, Math.floor(id / TILES_PER_SIDE), heights, segments, GRID_SIZE, GRID_STEP));
 }
 
 // Separate bounds cull off-screen land while every tile samples the same heights and edge normals.
-function makeTerrainTile(tileX, tileZ, heights) {
-  const startX = tileX * TILE_SEGMENTS;
-  const startZ = tileZ * TILE_SEGMENTS;
-  const geometry = new T.PlaneGeometry(TILE_SIZE, TILE_SIZE, TILE_SEGMENTS, TILE_SEGMENTS);
+function makeTerrainTile(tileX, tileZ, heights, segments, gridSize, gridStep) {
+  const startX = tileX * segments;
+  const startZ = tileZ * segments;
+  const geometry = new T.PlaneGeometry(TILE_SIZE, TILE_SIZE, segments, segments);
   geometry.rotateX(-Math.PI / 2).translate(
-    startX * GRID_STEP - WORLD_SIZE / 2 + TILE_SIZE / 2, 0,
-    startZ * GRID_STEP - WORLD_SIZE / 2 + TILE_SIZE / 2,
+    startX * gridStep - WORLD_SIZE / 2 + TILE_SIZE / 2, 0,
+    startZ * gridStep - WORLD_SIZE / 2 + TILE_SIZE / 2,
   );
   const pos = geometry.attributes.position;
   const normals = geometry.attributes.normal;
@@ -52,16 +52,16 @@ function makeTerrainTile(tileX, tileZ, heights) {
   const rock = new T.Color('#958979');
   const color = new T.Color();
   const normal = new T.Vector3();
-  const length = TILE_SEGMENTS + 1;
+  const length = segments + 1;
   const heightAt = (x, z) => heights[
-    T.MathUtils.clamp(z, 0, GRID_SIZE - 1) * GRID_SIZE + T.MathUtils.clamp(x, 0, GRID_SIZE - 1)
+    T.MathUtils.clamp(z, 0, gridSize - 1) * gridSize + T.MathUtils.clamp(x, 0, gridSize - 1)
   ];
   for (let i = 0; i < pos.count; i++) {
     const x = startX + i % length;
     const z = startZ + Math.floor(i / length);
     const height = heightAt(x, z);
     pos.setY(i, height);
-    normal.set(heightAt(x - 1, z) - heightAt(x + 1, z), 2 * GRID_STEP,
+    normal.set(heightAt(x - 1, z) - heightAt(x + 1, z), 2 * gridStep,
       heightAt(x, z - 1) - heightAt(x, z + 1)).normalize();
     normals.setXYZ(i, normal.x, normal.y, normal.z);
     let stop = 1;
@@ -500,20 +500,21 @@ function PlacedSeals({ placedSeals }) {
   );
 }
 
-export default React.memo(function Archipelago({ terrainRef, bridgeRef, placedSeals, shrineReady }) {
-  const [tiles, bridges, plaza, landmarks] = useMemo(() => [
-    makeTerrain(), makeBridges(), makePlaza(), makeLandmarks(),
+export default React.memo(function Archipelago({ terrainRef, bridgeRef, placedSeals, shrineReady, low = false }) {
+  const tiles = useMemo(() => makeTerrain(low ? 22 : TILE_SEGMENTS), [low]);
+  const [bridges, plaza, landmarks] = useMemo(() => [
+    makeBridges(), makePlaza(), makeLandmarks(),
   ], []);
   const groundMaterial = useMemo(() => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }), []);
   const landmarkMaterial = useMemo(() => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 }), []);
+  useEffect(() => () => { tiles.forEach((tile) => tile.dispose()); }, [tiles]);
   useEffect(() => () => {
-    for (const tile of tiles) tile.dispose();
     for (const { geometry } of landmarks) geometry.dispose();
     groundMaterial.dispose();
     landmarkMaterial.dispose();
     bridges.dispose();
     plaza.dispose();
-  }, [tiles, groundMaterial, bridges, plaza, landmarks, landmarkMaterial]);
+  }, [groundMaterial, bridges, plaza, landmarks, landmarkMaterial]);
 
   return (
     <>

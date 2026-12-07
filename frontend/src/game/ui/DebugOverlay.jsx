@@ -151,7 +151,7 @@ const styles = {
   tpBtnActive: {
     background: 'var(--vv-lacquer, #8e191b)',
     color: 'var(--vv-paper-light, #faf7f0)',
-    borderColor: 'var(--vv-lacquer-deep, #681012)',
+    border: '1px solid var(--vv-lacquer-deep, #681012)',
   },
 };
 

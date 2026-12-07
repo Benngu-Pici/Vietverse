@@ -139,6 +139,36 @@ const RAW_DEFAULT_NPCS = [
   },
 ];
 
+const STORY_NPCS = [
+  {
+    id: 'story-dong-ho', name: 'Thu An', role: 'Người kể chuyện quê mình', provinceName: 'Bắc Ninh',
+    anchorId: 'village_press', appearance: { prop: 'book', hat: 'bun' },
+    dialogue: [
+      'Nghề in tranh Đông Hồ cần người học cách vẽ mẫu, khắc ván và in màu. UNESCO ghi danh nghề này vào danh sách cần bảo vệ khẩn cấp năm 2025.',
+      'Nếu ghi lại một buổi học nghề, bạn sẽ hỏi nghệ nhân cách giữ ván khắc hay cách chuẩn bị giấy và màu?',
+    ],
+    source: 'https://ich.unesco.org/en/decisions/20.COM/7.A.1',
+  },
+  {
+    id: 'story-hoi-an', name: 'Hạ Lam', role: 'Người kể chuyện quê mình', provinceName: 'Hội An',
+    anchorId: 'east_lighthouse', appearance: { prop: 'scroll', hat: 'non', coat: '#8e4141' },
+    dialogue: [
+      'Phố cổ Hội An nằm bên sông Thu Bồn. Mùa mưa, nước có thể dâng vào khu phố có nhiều nhà di sản.',
+      'Ghi lại vị trí và độ cao của vết nước sau trận lũ giúp người chăm sóc nhà cổ nhớ nơi nào cần kiểm tra sớm.',
+    ],
+    source: 'https://whc.unesco.org/document/139944#page=49',
+  },
+  {
+    id: 'story-don-ca', name: 'Sáu Tâm', role: 'Người kể chuyện quê mình', provinceName: 'Nam Bộ',
+    anchorId: 'south_fishing', appearance: { prop: 'postcards', hat: 'khandong', coat: '#375361' },
+    dialogue: [
+      'Đờn ca tài tử được truyền miệng. Người học lắng nghe và bắt chước cách đàn, cách ca của người đi trước.',
+      'Một buổi tập mở giúp người mới nghe cùng một câu nhạc nhiều lần và thử lại với người hướng dẫn.',
+    ],
+    source: 'https://ich.unesco.org/en/RL/art-of-n-ca-tai-t-music-and-song-in-southern-viet-nam-00733',
+  },
+];
+
 function normalizeDialogue(rawDialogue) {
   if (!Array.isArray(rawDialogue)) {
     if (typeof rawDialogue === 'string' && rawDialogue.trim()) return [rawDialogue.trim()];
@@ -177,6 +207,8 @@ export function normalizeNpcRecord(raw, fallbackId = null) {
     typeof rawReward.cardId === 'string' && CARD_BY_ID[rawReward.cardId]
       ? rawReward.cardId
       : null;
+  const source = typeof raw.source === 'string' && /^https:\/\/(ich|whc)\.unesco\.org\//.test(raw.source)
+    ? raw.source : null;
 
   return {
     id,
@@ -187,6 +219,7 @@ export function normalizeNpcRecord(raw, fallbackId = null) {
     anchorId,
     appearance,
     dialogue: normalizeDialogue(raw.dialogue),
+    ...(source ? { source } : {}),
     challengeType,
     challengeData: raw.challengeData && typeof raw.challengeData === 'object' ? raw.challengeData : {},
     reward: {
@@ -207,8 +240,9 @@ export function resolveNpcCardImage(npc) {
   return getCardImage(npc?.reward?.cardId);
 }
 
-export function getDefaultNpcs({ includeDebug = false } = {}) {
-  return includeDebug ? [...DEFAULT_NPCS] : DEFAULT_NPCS.filter((npc) => !npc.debugOnly);
+export function getDefaultNpcs({ includeDebug = false, includeStories = false } = {}) {
+  const list = includeStories ? [...DEFAULT_NPCS, ...STORY_NPCS.map((npc) => normalizeNpcRecord(npc))] : DEFAULT_NPCS;
+  return includeDebug ? [...list] : list.filter((npc) => !npc.debugOnly);
 }
 
 export function mergeNpcRecords(baseList = DEFAULT_NPCS, remoteData = null, { includeDebug = false } = {}) {
@@ -246,10 +280,11 @@ export async function fetchHarborNpcs({ includeDebug = false } = {}) {
   }
 }
 
-export function subscribeHarborNpcs(onChange, { includeDebug = false } = {}) {
+export function subscribeHarborNpcs(onChange, { includeDebug = false, includeStories = false } = {}) {
   if (typeof onChange !== 'function') return () => {};
 
-  onChange(getDefaultNpcs({ includeDebug }));
+  const defaults = getDefaultNpcs({ includeDebug, includeStories });
+  onChange(defaults);
   let cancelled = false;
   let unsubscribeRemote = null;
 
@@ -262,15 +297,15 @@ export function subscribeHarborNpcs(onChange, { includeDebug = false } = {}) {
         (snap) => {
           if (cancelled) return;
           const remote = snap.exists() ? snap.val() : null;
-          onChange(mergeNpcRecords(DEFAULT_NPCS, remote, { includeDebug }));
+          onChange(mergeNpcRecords(defaults, remote, { includeDebug }));
         },
         () => {
-          if (!cancelled) onChange(getDefaultNpcs({ includeDebug }));
+          if (!cancelled) onChange(defaults);
         }
       );
     })
     .catch(() => {
-      if (!cancelled) onChange(getDefaultNpcs({ includeDebug }));
+      if (!cancelled) onChange(defaults);
     });
 
   return () => {

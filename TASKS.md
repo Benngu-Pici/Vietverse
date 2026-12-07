@@ -229,3 +229,101 @@
   - **Spec:** `docs/specs/T27.md`
   - **Phạm vi:** sửa `database.rules.json`, `firebase.json` (thêm `database.rules`, không deploy); tạo `scripts/check-rules.mjs`, `docs/ONLINE_TEST_CHECKLIST.md`; sửa `scripts/playtest-harbor.mjs` (cờ `--online-perf`: đo `?debug&bots=7` cả 5 vùng, rò bộ nhớ, `?offline` không gọi `online/`); sửa tối thiểu `components/online/FriendsPanel.jsx`, `ChatPanel.jsx`, `MatchLobby.jsx`, `game/ui/RemoteLabels.jsx` chỉ khi thiếu nút Báo cáo/Chặn.
   - **Tiêu chí hoàn thành:** build 0 lỗi; `node scripts/check-rules.mjs` thoát mã 0; `T27-*.test.mjs` xanh; playtest đo 5 vùng với 7 bot đều `< 90` draw calls; `/game3d?offline` chơi solo đầy đủ; mọi nút Báo cáo/Chặn có mặt ở Bạn bè, Chat, nhãn người chơi.
+
+---
+
+## Pha 12 · Phút Đầu Tiên
+
+- [x] T36 — Thêm đoạn nhập môn 3 bước do Rồng Hồng dẫn (đi tới cầu → nói chuyện NPC → mở rương đầu tiên), có nút Bỏ qua và lưu cờ đã xem
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/onboarding.js` (máy trạng thái thuần), `game/ui/OnboardingCoach.jsx`; sửa `GameRoute.jsx`, `useHarborProgress.js` (cờ `onboardingDone`), `game.css`
+  - **Tiêu chí hoàn thành:** `T36-*.test.mjs` (bước chỉ tiến khi đủ điều kiện, Bỏ qua → done, reload giữ cờ); `/game3d?debug&fresh` thấy hướng dẫn, tài khoản cũ đã có tiến trình không bị hiện; draw calls không tăng quá +1
+
+- [x] T37 — Sổ Hành Trình: HUD hiển thị một "mục tiêu kế tiếp" theo tiến trình, và trang sổ liệt kê Hồi 1–4 kèm X/7 Mảnh Ấn, X/15 kho báu, X/8 cá
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/questGuide.js` (hàm thuần `nextGoal(progress)`), `game/ui/JournalModal.jsx`; sửa `GameRoute.jsx`, `MinimapHud.jsx` (ghim mục tiêu), `game.css`
+  - **Tiêu chí hoàn thành:** `T37-*.test.mjs` với ít nhất 8 trạng thái tiến trình mẫu → đúng mục tiêu; chọn mục tiêu thì minimap hiện ghim; nhánh 6 nguồn Mảnh Ấn không bao giờ trả "không có việc"
+
+- [x] T38 — Gọn HUD: gom các nút ít dùng (âm thanh, ánh sáng, bạn bè, đội, trò chơi, hồ sơ) vào menu "Túi Hành Lý", trên mobile chỉ để tối đa 4 nút
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/ui/HudMenu.jsx`; sửa `GameRoute.jsx`, `game.css`
+  - **Tiêu chí hoàn thành:** ở viewport 390×844, đếm được ≤ 4 nút nổi ngoài menu, không tràn ngang, nút chạm ≥ 44 px; `scripts/playtest-harbor.mjs` vẫn xanh (cập nhật selector nếu cần); các `aria-label` cũ còn đủ
+
+## Pha 13 · Nhịp Thưởng & Tiến Trình
+
+- [x] T39 — Bảng cân bằng kinh tế Xu/EXP: gom mọi mức thưởng và giá Sạp về `economy.js`, có test tổng Xu kiếm được ≥ giá đồ thiết yếu trước Hồi 3
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/economy.js`; sửa `treasures.js`, `fishing.js`, `boatRace.js`, `shopItems.js`, `useHarborProgress.js` (chỉ đọc hằng số)
+  - **Tiêu chí hoàn thành:** `T39-*.test.mjs` mô phỏng một lượt chơi chuẩn; các test cũ T08–T13 vẫn xanh; không đổi khóa lưu `vietverse.harbor.progress.v1`
+
+- [x] T40 — Mốc thưởng và huy hiệu: 8 huy hiệu (Tay Chèo, Ngư Ông, Thợ Săn Kho Báu…) với hiệu ứng nhận thưởng ngắn, hiện trên Hộ chiếu PNG
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/badges.js`; sửa `useHarborProgress.js`, `PassportModal.jsx`, `GameRoute.jsx` (toast), `useHarborSound.js` (dùng lại `play('reward')`)
+  - **Tiêu chí hoàn thành:** `T40-*.test.mjs` (điều kiện từng huy hiệu, chỉ trao một lần); Hộ chiếu PNG vẫn 1080×1350 và có hàng huy hiệu; draw calls không đổi (chỉ DOM)
+
+## Pha 14 · Hậu Truyện & Chơi Lại
+
+- [x] T41 — Hậu Lễ hội: sau Hồi 4 mở "Lời nhờ của Bến" xoay vòng 3 việc/ngày (câu loài cá X, tìm lá bài Y, đua dưới Z giây), sinh tất định theo ngày, chơi offline được
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/dailyErrands.js` (seed theo ngày local); sửa `JournalModal.jsx` (từ T37), `useHarborProgress.js`
+  - **Tiêu chí hoàn thành:** `T41-*.test.mjs` (cùng ngày → cùng 3 việc, khác ngày → đổi, nhận thưởng 1 lần/ngày, đổi giờ máy lùi không nhận lại); không đọc/ghi `online/`
+
+- [x] T42 — Sổ Tay Bản Sắc: mỗi lá bài/Mảnh Ấn đã mở có trang tóm tắt 3 dòng + link đọc sâu `/explore`, đếm "đã đọc" để thưởng Lượt hỏi Rồng
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** sửa `AtlasDeckModal.jsx`, `content/cardCatalog.js` (chỉ thêm trường, không đổi `the1–the7`), `useHarborProgress.js`
+  - **Tiêu chí hoàn thành:** `T42-*.test.mjs`; bấm link mở `/explore` đúng mục, quay lại giữ tiến trình; chunk trang chủ không tăng
+
+## Pha 15 · Mobile, Hiệu năng & Âm thanh
+
+- [ ] T43 — Chế độ chất lượng "Tiết kiệm" tự bật trên máy yếu (DPR ≤ 1, tắt bóng, giảm instance cỏ/trúc 50%) và công tắc thủ công trong menu
+  - **Kết quả:** preview giảm 30,9–42,1% số tam giác ở năm vùng. Còn đo FPS trên điện thoại Android thật.
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** sửa `world/useHarborQuality.js`, `LivingWorld.jsx`, `HudMenu.jsx` (từ T38)
+  - **Tiêu chí hoàn thành:** `?debug&quality=low` ở cả 5 vùng giảm tam giác ≥ 30% và draw calls không tăng; ghi số đo vào LOG; người dùng đo trên 1 điện thoại Android thật (ghi máy/FPS)
+
+- [x] T44 — Nhạc nền ngũ cung tổng hợp bằng Web Audio theo vùng và ngày/đêm (không thêm file), crossfade 2,5 s, nhỏ lại khi mở hội thoại
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/audio/music.js`; sửa `useHarborSound.js`, `soundscape.js`
+  - **Tiêu chí hoàn thành:** `T44-*.test.mjs` (chọn thang/tempo theo vùng, tất định); 4 lần ra/vào route không rò `AudioNode`; nút tắt nhạc riêng được lưu
+
+- [x] T45 — Tách chunk và màn hình tải giấy dó có thanh tiến độ thật cho `/game3d` (lazy các modal online/minigame)
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** sửa `GameRoute.jsx` (React.lazy cho modal), `vite.config.*` (manualChunks), tạo `game/ui/LoadingScreen.jsx`
+  - **Tiêu chí hoàn thành:** build không còn cảnh báo chunk > 500 kB của `three`, hoặc ghi lý do; chunk `/game3d` ban đầu giảm ≥ 20% (ghi trước/sau); trang chủ không import `online/`
+
+## Pha 16 · Sẵn Sàng Đi Thi
+
+- [x] T46 — Hoàn thiện rules để deploy: tạo `database.rules.legacy.json`, gỡ `$legacy`/W01, chạy thử trên Firebase emulator (nếu có) — NGƯỜI DÙNG TỰ DEPLOY
+  - **Skill:** web
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** `database.rules.json`, tạo `database.rules.legacy.json`, `scripts/check-rules.mjs`, `docs/ONLINE_TEST_CHECKLIST.md`
+  - **Tiêu chí hoàn thành:** `node scripts/check-rules.mjs` 0 lỗi 0 cảnh báo; checklist 3 tài khoản ghi kết quả; trang live không mất quyền đọc/ghi `players/{uid}` cũ (đối chiếu bản legacy)
+
+- [x] T47 — NPC "Người Kể Chuyện Quê Mình": 3 NPC mẫu đọc từ `harborNpcs/` (dữ liệu đã duyệt) kể vấn đề văn hóa địa phương thật, gắn ô neo còn trống
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** dữ liệu mẫu `game/content/npcRegistry.js` (chỉ thêm, giữ API), `docs/briefs/` nội dung nguồn
+  - **Tiêu chí hoàn thành:** test registry cũ T02 vẫn xanh; 3 NPC đứng đúng ô neo, hội thoại có trích nguồn; draw calls tăng ≤ +2
+
+- [x] T48 — Chế độ Demo cho giám khảo `?demo`: tiến trình riêng tạm thời, lộ trình 5 phút có dẫn đường (đào rương → câu đố trống đồng → đặt ấn → xem Lễ hội), nút Đặt lại
+  - **Skill:** game
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** tạo `game/content/demoScript.js`; sửa `useHarborProgress.js` (khóa lưu tách `…:demo`), `GameRoute.jsx`, `OnboardingCoach.jsx`
+  - **Tiêu chí hoàn thành:** `T48-*.test.mjs` (demo không ghi đè tiến trình thật, không ghi RTDB); `playtest-harbor.mjs --demo` đi hết lộ trình < 6 phút, 0 lỗi console, < 90 draw calls lúc Lễ hội
+
+- [ ] T49 — Playtest toàn tuyến và gói nộp bài: chạy đủ hồi quy, đo 5 vùng ngày/đêm/lễ hội, chụp 10 ảnh minh họa 1080p và viết `docs/SUBMISSION.md` (mô tả, timeline, minh chứng)
+  - **Kết quả:** bộ ảnh, hồ sơ, 264 test và đo preview đã xong. Còn đối chiếu lượt hồi quy đầy đủ bằng Chrome CDP.
+  - **Skill:** web
+  - **Spec:** `canvas/documents/lo-trinh-pha-12.md`
+  - **Phạm vi:** `scripts/playtest-harbor.mjs` (cờ `--screenshots`), tạo `docs/SUBMISSION.md`
+  - **Tiêu chí hoàn thành:** mọi test xanh; 10 ảnh trong `docs/submission/`; bảng số đo cập nhật; checklist nộp bài khớp form (≤ 15 ảnh, JPG/PNG ≤ 5 MB)

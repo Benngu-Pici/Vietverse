@@ -1,3 +1,5 @@
+import { makeHarborMusic } from './music.js';
+
 const SAMPLE_RATE = 16000;
 const LOOP_SECONDS = 8;
 const SILENCE = 0.0001;
@@ -55,6 +57,7 @@ export function soundscape(context) {
   const master = context.createGain();
   master.gain.value = 0;
   master.connect(context.destination);
+  const music = makeHarborMusic(context, master);
 
   const ambience = context.createBufferSource();
   ambience.buffer = makeAmbience(context);
@@ -114,6 +117,7 @@ export function soundscape(context) {
 
   return {
     context,
+    music,
     mix(region, mood) {
       const weights = REGION_MIX[region] ?? REGION_MIX.lang;
       const night = NIGHT_LEVEL[mood] ?? 0;
@@ -137,6 +141,7 @@ export function soundscape(context) {
           // D, E, F♯, A, B form the pentatonic festival melody.
           notes(now, [587.33, 659.25, 739.99, 0, 880, 987.77, 0, 880, 739.99, 0, 659.25, 0, 587.33], 0.19, { type: 'triangle' });
           break;
+        case 'reward':
         case 'chime':
           notes(now, [587.33, 739.99, 880], 0.075);
           break;
@@ -193,6 +198,7 @@ export function soundscape(context) {
       }
     },
     close() {
+      music.close();
       master.disconnect();
       ambience.stop();
       ambience.disconnect();
