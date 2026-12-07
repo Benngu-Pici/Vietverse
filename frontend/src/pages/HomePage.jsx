@@ -5,20 +5,24 @@ import ChatWidget from '../components/ChatWidget';
 import HeritageCurtain from '../components/HeritageCurtain';
 import AmbientParticles from '../components/AmbientParticles';
 import ScrollProgressBar from '../components/ScrollProgressBar';
-import { getSealCard } from '../game/content/sealCards.js';
+import { DECK_IMAGE_DIR, DECK_THUMB_DIR } from '../game/content/sealCards.js';
 import './HomePage.css';
 
-// Visual order left-to-right (order: 0..6) for realistic physical fan spreading
-// Ảnh lá lấy từ sealCards.js (module nhẹ, không import) — không kéo dữ liệu bộ bài 58 lá vào chunk trang chủ.
+// Visual order left-to-right (order: 0..6) — dải màu đối xứng (Xanh lá → Xanh dương → Vàng → Đỏ tâm → Vàng → Xanh dương → Xanh lá)
+// Ảnh lá lấy qua hằng thư mục từ sealCards.js (module nhẹ, không import dữ liệu bộ 58 lá vào chunk trang chủ).
 const FAN_CARDS = [
-  { id: 1, order: 0, code: 'Lá bài I', cls: 'card-1', title: 'Trống đồng Đông Sơn', sub: 'Tinh hoa thời đại Hùng Vương', z: 4 },
-  { id: 7, order: 6, code: 'Lá bài VII', cls: 'card-7', title: 'Phố cổ Hội An', sub: 'Di sản văn hóa thế giới', z: 4 },
-  { id: 2, order: 1, code: 'Lá bài II', cls: 'card-2', title: 'Áo dài & Nón lá', sub: 'Nét thanh lịch truyền thống Việt', z: 5 },
-  { id: 6, order: 5, code: 'Lá bài VI', cls: 'card-6', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 5 },
-  { id: 3, order: 2, code: 'Lá bài III', cls: 'card-3', title: 'Văn Miếu Quốc Tử Giám', sub: 'Trường đại học đầu tiên của Việt Nam', z: 6 },
-  { id: 5, order: 4, code: 'Lá bài V', cls: 'card-5', title: 'Múa rối nước', sub: 'Nghệ thuật sân khấu dân gian độc đáo', z: 6 },
-  { id: 4, order: 3, code: 'Lá bài IV', cls: 'card-4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
-].map((card) => ({ ...card, src: getSealCard(card.id).thumb, full: getSealCard(card.id).image }));
+  { id: 1, order: 0, deckId: 'xanhla-1', code: 'Lá bài I', cls: 'card-1', title: 'Lễ hội voi', sub: 'Nét văn hóa đặc sắc đại ngàn Tây Nguyên', z: 4 },
+  { id: 7, order: 6, deckId: 'xanhla-9', code: 'Lá bài VII', cls: 'card-7', title: 'Múa xòe Thái', sub: 'Di sản văn hóa phi vật thể Tây Bắc', z: 4 },
+  { id: 2, order: 1, deckId: 'xanhduong-6', code: 'Lá bài II', cls: 'card-2', title: 'Áo Nhật Bình', sub: 'Cổ phục cung đình triều Nguyễn', z: 5 },
+  { id: 6, order: 5, deckId: 'xanhduong-7', code: 'Lá bài VI', cls: 'card-6', title: 'Phong Nha – Kẻ Bàng', sub: 'Kỳ quan thiên nhiên thế giới', z: 5 },
+  { id: 3, order: 2, deckId: 'vang-3', code: 'Lá bài III', cls: 'card-3', title: 'Chùa Một Cột', sub: 'Biểu tượng kiến trúc Thăng Long', z: 6 },
+  { id: 5, order: 4, deckId: 'vang-2', code: 'Lá bài V', cls: 'card-5', title: 'Dân ca Quan họ', sub: 'Giai điệu giao duyên Kinh Bắc', z: 6 },
+  { id: 4, order: 3, deckId: 'do-5', code: 'Lá bài IV', cls: 'card-4', title: 'Nghệ thuật Hát Bội', sub: 'Di sản sân khấu cổ truyền dân tộc', z: 7 },
+].map((card) => ({
+  ...card,
+  src: `${DECK_THUMB_DIR}/${card.deckId}.webp`,
+  full: `${DECK_IMAGE_DIR}/${card.deckId}.webp`,
+}));
 
 const ECOSYSTEM_MODULES = [
   {
@@ -231,7 +235,7 @@ export default function HomePage() {
         <div
           className="hero-content-parallax"
           style={{
-            transform: `translate3d(${(mouseNorm.x * 8).toFixed(1)}px, ${(-142 - heroProgress * 90 + mouseNorm.y * 6).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.06).toFixed(3)})`,
+            transform: `translate3d(${(mouseNorm.x * 8).toFixed(1)}px, ${(-168 - heroProgress * 90 + mouseNorm.y * 6).toFixed(1)}px, 0) scale(${(1 - heroProgress * 0.06).toFixed(3)})`,
             opacity: Math.max(0, 1 - heroProgress * 1.15),
           }}
         >
@@ -307,7 +311,7 @@ export default function HomePage() {
                 <img
                   src={card.src}
                   srcSet={card.src === card.full ? undefined : `${card.src} 400w, ${card.full} 900w`}
-                  sizes="(max-width: 600px) 120px, 180px"
+                  sizes="(max-width: 760px) 150px, 260px"
                   alt={card.title}
                   loading="lazy"
                   decoding="async"

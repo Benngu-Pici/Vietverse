@@ -378,15 +378,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/HomePage.css": {
-    "mtime": 1796266181.1049337,
-    "seen": 1796266203.2315483,
-    "ast_hash": "ccbbcd538b91d48a3547f9ebe794ad0b",
+    "mtime": 1796665314.840977,
+    "seen": 1796665375.2062697,
+    "ast_hash": "364ec65964620fa95d554453c450bc67",
     "semantic_hash": ""
   },
   "frontend/src/pages/HomePage.jsx": {
-    "mtime": 1796278701.4577808,
-    "seen": 1796278712.47077,
-    "ast_hash": "da596ddc736be4d52e94904c32f77fc3",
+    "mtime": 1796665353.9323716,
+    "seen": 1796665375.2062714,
+    "ast_hash": "ffb5c216d5a57a82ee30f8c814e0fc05",
     "semantic_hash": ""
   },
   "frontend/src/pages/LibraryPage.css": {

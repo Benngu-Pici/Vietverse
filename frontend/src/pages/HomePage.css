@@ -80,7 +80,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: translateY(-142px);
+  transform: translateY(-168px);
   will-change: transform, opacity;
   transition: transform 0.28s var(--vv-ease-out), opacity 0.25s linear;
 }
@@ -153,7 +153,7 @@
 /* Exhibition Placard */
 .home-page .card-placard {
   position: fixed;
-  bottom: 356px;
+  bottom: 396px;
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   z-index: 35;
@@ -264,8 +264,9 @@
 
 .home-page .card {
   position: absolute;
-  bottom: 0;
-  transform-origin: bottom center;
+  bottom: -62px;
+  /* Chung một điểm tâm phía dưới để 7 lá xòe ra đối xứng như cánh hoa */
+  transform-origin: 50% 155%;
   opacity: 0;
   cursor: pointer;
   pointer-events: auto;
@@ -273,13 +274,13 @@
 }
 
 /* Inner wrapper handles dynamic spread + 3D tilt cleanly without fighting rise keyframes */
-/* T28: lá WebP đứng 2:3 → khung cố định 2:3 + object-fit: cover (the3.png cắt vừa khung),
+/* T28: lá WebP đứng 2:3 → khung cố định 2:3 + object-fit: cover, bo tròn mềm khớp lá bài thật,
    overflow: hidden để vệt .card-sheen không tràn ra ngoài lá; bóng đổ đặt trên .card-inner. */
 .home-page .card-inner {
   position: relative;
   overflow: hidden;
-  border-radius: 6px;
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42));
+  border-radius: 22px;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.48));
   transition: transform 0.42s var(--vv-ease-out), filter 0.38s var(--vv-ease-out);
   will-change: transform;
 }
@@ -314,7 +315,7 @@
 }
 
 .home-page .fan-container.has-hover .card:not(.is-active) .card-inner {
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42)) brightness(0.72) saturate(0.84);
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.48)) brightness(0.72) saturate(0.84);
 }
 
 .home-page .card.is-active {
@@ -322,44 +323,51 @@
 }
 
 .home-page .card.is-active .card-inner {
-  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.68));
 }
 
-/* T28: quạt 7 lá tỉ lệ 2:3, đối xứng quanh tâm. --w: rộng lá, --x: tâm lá so với giữa màn hình,
-   --r: góc nghiêng quạt. Lá giữa (.card-4) cao nhất: 200×300 px (hover ≈ 348 px < placard bottom 356 px). */
-.home-page .card-1 { --w: 140px; --x: -420px; --r: -14deg; z-index: 4; animation-delay: 0.78s; }
-.home-page .card-2 { --w: 160px; --x: -290px; --r: -9deg;  z-index: 5; animation-delay: 0.58s; }
-.home-page .card-3 { --w: 180px; --x: -150px; --r: -4.5deg; z-index: 6; animation-delay: 0.38s; }
-.home-page .card-4 { --w: 200px; --x: 0px;    --r: 0deg;   z-index: 7; animation-delay: 0.12s; }
-.home-page .card-5 { --w: 180px; --x: 150px;  --r: 4.5deg; z-index: 6; animation-delay: 0.38s; }
-.home-page .card-6 { --w: 160px; --x: 290px;  --r: 9deg;   z-index: 5; animation-delay: 0.58s; }
-.home-page .card-7 { --w: 140px; --x: 420px;  --r: 14deg;  z-index: 4; animation-delay: 0.78s; }
+/* Quạt cánh hoa 7 lá tỉ lệ 2:3, xòe từ một điểm chung phía dưới.
+   --w: kích thước lớn & đối xứng (lá giữa .card-4 nổi bật nhất), --r: góc xòe đều quanh tâm 0°. */
+.home-page .card-1 { --w: 218px; --r: -56deg; z-index: 4; animation-delay: 0.62s; }
+.home-page .card-2 { --w: 230px; --r: -38deg; z-index: 5; animation-delay: 0.44s; }
+.home-page .card-3 { --w: 244px; --r: -19deg; z-index: 6; animation-delay: 0.26s; }
+.home-page .card-4 { --w: 258px; --r: 0deg;   z-index: 7; animation-delay: 0.08s; }
+.home-page .card-5 { --w: 244px; --r: 19deg;  z-index: 6; animation-delay: 0.26s; }
+.home-page .card-6 { --w: 230px; --r: 38deg;  z-index: 5; animation-delay: 0.44s; }
+.home-page .card-7 { --w: 218px; --r: 56deg;  z-index: 4; animation-delay: 0.62s; }
 
 .home-page .card-1, .home-page .card-2, .home-page .card-3, .home-page .card-4,
 .home-page .card-5, .home-page .card-6, .home-page .card-7 {
   width: var(--w);
   left: calc(var(--w) / -2);
   animation-name: riseFan;
-  animation-duration: 0.9s;
+  animation-duration: 0.92s;
   animation-timing-function: var(--vv-ease-out);
   animation-fill-mode: forwards;
 }
 
 @keyframes riseFan {
-  from { opacity: 0; transform: translateX(var(--x)) translateY(108%) rotate(var(--r)); }
-  20% { opacity: 1; }
-  to { opacity: 1; transform: translateX(var(--x)) translateY(0) rotate(var(--r)); }
+  from { opacity: 0; transform: translateY(112%) rotate(0deg) scale(0.88); }
+  22% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) rotate(var(--r)) scale(1); }
 }
 
-/* Mobile: placard bottom 286 px → lá giữa 140×210 px (hover ≈ 253 px). */
+/* Mobile: giữ đúng dáng xòe cánh hoa gọn gàng cho màn nhỏ */
 @media (max-width: 760px) {
-  .home-page .card-1 { --w: 92px;  --x: -172px; }
-  .home-page .card-2 { --w: 108px; --x: -124px; }
-  .home-page .card-3 { --w: 124px; --x: -70px; }
-  .home-page .card-4 { --w: 140px; --x: 0px; }
-  .home-page .card-5 { --w: 124px; --x: 70px; }
-  .home-page .card-6 { --w: 108px; --x: 124px; }
-  .home-page .card-7 { --w: 92px;  --x: 172px; }
+  .home-page .card {
+    bottom: -36px;
+    transform-origin: 50% 150%;
+  }
+  .home-page .card-inner {
+    border-radius: 14px;
+  }
+  .home-page .card-1 { --w: 112px; --r: -52deg; }
+  .home-page .card-2 { --w: 124px; --r: -35deg; }
+  .home-page .card-3 { --w: 136px; --r: -18deg; }
+  .home-page .card-4 { --w: 148px; --r: 0deg; }
+  .home-page .card-5 { --w: 136px; --r: 18deg; }
+  .home-page .card-6 { --w: 124px; --r: 35deg; }
+  .home-page .card-7 { --w: 112px; --r: 52deg; }
 }
 
 /* ===== INTRO SECTION (Giấy Dó — Tạp chí Triển Lãm Di Sản) ===== */
