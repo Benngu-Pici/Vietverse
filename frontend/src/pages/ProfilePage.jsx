@@ -12,6 +12,8 @@ import { get, onValue, ref, set, update } from 'firebase/database';
 import { auth, googleProvider, rtdb } from '../config/firebase';
 import VV from '../utils/vvLearn';
 import Navbar from '../components/Navbar';
+import './ProfilePage.css';
+
 // Dừng presence trước khi đăng xuất (nạp lười, dùng chung instance với useOnline; không vào chunk trang chủ).
 async function stopOnlineThenSignOut() {
   try {
@@ -22,7 +24,6 @@ async function stopOnlineThenSignOut() {
   }
   return signOut(auth);
 }
-import './ProfilePage.css';
 
 const Wardrobe = React.lazy(() => import('../adventure/Wardrobe'));
 // T20: mục Bạn bè Vietverse (online nạp lười, không vào chunk trang chủ).
@@ -30,26 +31,8 @@ const ProfileFriends = React.lazy(() =>
   import('../components/online/FriendsPanel.jsx').then((m) => ({ default: m.ProfileFriendsSection }))
 );
 
-const SKIN_DATA = [
-  { color: 'blue', name: 'Xanh Dương', price: 0, spriteY: 0 },
-  { color: 'red', name: 'Đỏ Rực', price: 10, spriteY: -16 },
-  { color: 'orange', name: 'Cam Nắng', price: 15, spriteY: -32 },
-  { color: 'yellow', name: 'Vàng Óng', price: 20, spriteY: -48 },
-  { color: 'green', name: 'Xanh Lá', price: 25, spriteY: -64 },
-  { color: 'purple', name: 'Tím Hoàng', price: 30, spriteY: -80 },
-];
-
-const COLOR_SPRITE_Y = {
-  blue: 0,
-  red: -16,
-  orange: -32,
-  yellow: -48,
-  green: -64,
-  purple: -80,
-};
-
 function generateName() {
-  const adj = ['COOL', 'SWIFT', 'BRAVE', 'WILD', 'BOLD', 'DARK', 'SWIFT'];
+  const adj = ['COOL', 'SWIFT', 'BRAVE', 'WILD', 'BOLD', 'DARK'];
   const noun = ['BEAR', 'WOLF', 'HAWK', 'LION', 'TIGER', 'PANDA', 'EAGLE'];
   return `${adj[Math.floor(Math.random() * adj.length)]} ${noun[Math.floor(Math.random() * noun.length)]}`;
 }
@@ -112,12 +95,6 @@ export default function ProfilePage() {
             coins: 0,
             exp: 0,
             level: 1,
-            purchasedSkins: { blue: true },
-            direction: 'right',
-            x: 1,
-            y: 4,
-            px: 24,
-            py: 72,
           });
         }
         unsubPlayer = onValue(playerRef, (s) => {
@@ -183,29 +160,7 @@ export default function ProfilePage() {
     showToast('Đã cập nhật tên hiển thị thành công!', 'success');
   };
 
-  const handleSkinAction = async (skin, isOwned) => {
-    if (!playerData || !user) return;
-    const playerRef = ref(rtdb, `players/${user.uid}`);
-    const coins = playerData.coins || 0;
-    const owned = playerData.purchasedSkins || { blue: true };
-
-    if (isOwned) {
-      await update(playerRef, { color: skin.color });
-      showToast(`Đã trang bị trang phục ${skin.name}!`, 'success');
-    } else if (coins >= skin.price) {
-      await update(playerRef, {
-        coins: coins - skin.price,
-        color: skin.color,
-        purchasedSkins: { ...owned, [skin.color]: true },
-      });
-      showToast(`Mở khóa thành công trang phục ${skin.name}!`, 'success');
-    }
-  };
-
   const coins = playerData?.coins || 0;
-  const color = playerData?.color || 'blue';
-  const owned = playerData?.purchasedSkins || { blue: true };
-  const ownedCount = SKIN_DATA.filter((s) => owned[s.color]).length;
   const lvInfo = VV.levelInfo(playerData?.exp || 0);
 
   return (
@@ -219,25 +174,38 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {!loadingAuth && !user && !params.has('login') && <>
-        <Navbar position="sticky" activePath="/profile" />
-        <main className="page">
-          <div className="profile-top-bar"><div className="profile-heading"><h1>Hồ sơ nhà khám phá</h1><p>Nhân vật khách được lưu trên trình duyệt này.</p></div>
-          <Link className="action-pill" to="/profile?login=1">Đăng nhập</Link></div>
-          <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
-            <Wardrobe look={guestLook} onSave={next => {
-              localStorage.setItem(guestLookKey, JSON.stringify(next));
-              setGuestLook(next);
-            }} />
-          </React.Suspense>
-        </main>
-      </>}
+      {!loadingAuth && !user && !params.has('login') && (
+        <>
+          <Navbar position="sticky" activePath="/profile" />
+          <main className="page">
+            <div className="profile-top-bar">
+              <div className="profile-heading">
+                <h1>Hồ sơ nhà khám phá</h1>
+                <p>Nhân vật khách được lưu trên trình duyệt này.</p>
+              </div>
+              <Link className="action-pill" to="/profile?login=1">
+                Đăng nhập
+              </Link>
+            </div>
+            <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
+              <Wardrobe
+                look={guestLook}
+                onSave={(next) => {
+                  localStorage.setItem(guestLookKey, JSON.stringify(next));
+                  setGuestLook(next);
+                }}
+              />
+            </React.Suspense>
+          </main>
+        </>
+      )}
+
       {!loadingAuth && !user && params.has('login') && (
         <div className="auth-overlay">
           <form className="auth-box" onSubmit={handleAuthSubmit}>
             <img src="/assets/images/logo.png" alt="Vietverse" className="auth-brand-logo" />
             <h1>VIETVERSE</h1>
-            <p>Đăng nhập để quản lý hồ sơ, xu thưởng và nhân vật của bạn</p>
+            <p>Đăng nhập để quản lý hồ sơ, nhân vật 3D và kết nối bạn bè</p>
 
             <input
               className="auth-input"
@@ -299,7 +267,7 @@ export default function ProfilePage() {
             <div className="profile-top-bar">
               <div className="profile-heading">
                 <h1>Hồ Sơ Nhà Khám Phá</h1>
-                <p>Tùy chỉnh nhân vật, theo dõi điểm kinh nghiệm và mở khóa trang phục mới.</p>
+                <p>Tùy chỉnh nhân vật 3D, theo dõi tiến trình và kết nối bạn bè trong Bến Vạn Sắc.</p>
               </div>
               <div className="profile-actions">
                 <Link className="action-pill" to="/game3d">
@@ -323,25 +291,38 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {playerData && <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
-              <Wardrobe key={user.uid} look={playerData.adventureLook} onSave={next =>
-                update(ref(rtdb, 'players/' + user.uid), { adventureLook: next })
-              } />
-            </React.Suspense>}
-            <div className="avatar-layout">
-              <section className="avatar-preview-card">
-                <div className="avatar-stage">
-                  <div className="avatar-character">
-                    <div className="avatar-shadow" />
-                    <div
-                      className="avatar-sprite"
-                      style={{ backgroundPositionY: `${COLOR_SPRITE_Y[color] || 0}px` }}
-                    />
-                  </div>
-                </div>
-                <div className="avatar-name">{playerData?.name || 'Player'}</div>
-                <div className="avatar-email">{user.email || '—'}</div>
+            {playerData && (
+              <React.Suspense fallback={<p>Đang mở tủ đồ…</p>}>
+                <Wardrobe
+                  key={user.uid}
+                  look={playerData.adventureLook}
+                  onSave={(next) =>
+                    update(ref(rtdb, 'players/' + user.uid), { adventureLook: next })
+                  }
+                />
+              </React.Suspense>
+            )}
 
+            <section className="profile-summary-card" aria-label="Thông tin tài khoản">
+              <div className="profile-identity">
+                <div className="avatar-name">{playerData?.name || 'Nhà Khám Phá'}</div>
+                <div className="avatar-email">{user.email || '—'}</div>
+                <form className="name-form-row" onSubmit={handleSaveName}>
+                  <input
+                    className="avatar-name-input"
+                    maxLength={24}
+                    placeholder="Tên hiển thị"
+                    aria-label="Tên hiển thị"
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                  />
+                  <button className="save-name-btn" type="submit">
+                    Lưu tên
+                  </button>
+                </form>
+              </div>
+
+              <div className="profile-progress">
                 <div className="exp-box">
                   <div className="exp-head">
                     <span className="exp-level">Cấp {lvInfo.level}</span>
@@ -353,101 +334,24 @@ export default function ProfilePage() {
                     <div className="exp-fill" style={{ width: `${lvInfo.pct}%` }} />
                   </div>
                 </div>
-
-                <div className="mini-stats">
-                  <div className="mini-stat">
-                    <div className="mini-stat-val">{coins}</div>
-                    <div className="mini-stat-label">Xu thưởng</div>
-                  </div>
-                  <div className="mini-stat">
-                    <div className="mini-stat-val crimson">
-                      {ownedCount}/{SKIN_DATA.length}
-                    </div>
-                    <div className="mini-stat-label">Trang phục</div>
-                  </div>
+                <div className="mini-stat">
+                  <div className="mini-stat-val">{coins}</div>
+                  <div className="mini-stat-label">Xu thưởng</div>
                 </div>
+              </div>
+            </section>
 
-                <form className="name-form-row" onSubmit={handleSaveName}>
-                  <input
-                    className="avatar-name-input"
-                    maxLength={12}
-                    placeholder="Tên hiển thị"
-                    aria-label="Tên hiển thị"
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                  />
-                  <button className="save-name-btn" type="submit">
-                    Lưu tên
-                  </button>
-                </form>
-              </section>
-
-              <section className="skin-panel">
-                <div className="skin-panel-head">
-                  <div>
-                    <h3>Cửa Hàng Trang Phục</h3>
-                    <p>Sử dụng xu thu thập được từ các bản đồ và câu hỏi văn hóa để mở khóa.</p>
-                  </div>
-                </div>
-
-                <div className="skin-grid">
-                  {SKIN_DATA.map((skin, idx) => {
-                    const isOwned = !!owned[skin.color];
-                    const isEquipped = color === skin.color;
-                    const canAfford = coins >= skin.price;
-
-                    let btnClass = 'disabled';
-                    let btnText = `Thiếu ${skin.price - coins} xu`;
-                    if (isEquipped) {
-                      btnClass = 'equipped-state';
-                      btnText = 'Đang trang bị';
-                    } else if (isOwned) {
-                      btnClass = 'equip';
-                      btnText = 'Trang bị';
-                    } else if (canAfford) {
-                      btnClass = 'buy';
-                      btnText = `Mở khóa · ${skin.price} xu`;
-                    }
-
-                    return (
-                      <div
-                        key={skin.color}
-                        style={{ animationDelay: `${idx * 55}ms` }}
-                        className={`skin-card ${isEquipped ? 'equipped' : isOwned ? 'owned' : ''}`}
-                      >
-                        <div className="skin-sprite-wrap">
-                          <div className="skin-shadow" />
-                          <div className="skin-sprite" style={{ backgroundPositionY: `${skin.spriteY}px` }} />
-                        </div>
-
-                        {skin.price === 0 ? (
-                          <span className="skin-badge free">MIỄN PHÍ</span>
-                        ) : isOwned ? (
-                          <span className="skin-badge owned-badge">ĐÃ SỞ HỮU</span>
-                        ) : (
-                          <span className="skin-badge price">{skin.price} xu</span>
-                        )}
-
-                        <div className="skin-color-name">{skin.name}</div>
-                        <button
-                          type="button"
-                          className={`skin-action-btn ${btnClass}`}
-                          disabled={isEquipped || (!isOwned && !canAfford)}
-                          onClick={() => handleSkinAction(skin, isOwned)}
-                        >
-                          {btnText}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            </div>
-
-            {playerData && <React.Suspense fallback={<p>Đang mở danh bạ…</p>}>
-              <ProfileFriends key={user.uid} uid={user.uid} name={playerData.name || ''}
-                color={playerData.color} look={playerData.adventureLook} />
-            </React.Suspense>}
+            {playerData && (
+              <React.Suspense fallback={<p>Đang mở danh bạ…</p>}>
+                <ProfileFriends
+                  key={user.uid}
+                  uid={user.uid}
+                  name={playerData.name || ''}
+                  color={playerData.color}
+                  look={playerData.adventureLook}
+                />
+              </React.Suspense>
+            )}
           </main>
         </>
       )}

@@ -395,14 +395,7 @@ export default function ExplorePage() {
     }
   }, [panelOpen, currentProvId]);
 
-  const getMinigameHref = (item) => {
-    if (item?.minigameUrl) return item.minigameUrl;
-    const mgProv = provDoc?.name || provDoc?.title || info?.name || currentProvId || '';
-    let u = '/minigame?province=' + encodeURIComponent(mgProv);
-    const mt = VV.toArr(item?.minigameTags);
-    if (mt.length) u += '&tags=' + encodeURIComponent(mt.join(','));
-    return u;
-  };
+  const getGameHref = () => '/game3d';
 
   const renderVideo = (videoUrl) => {
     if (!videoUrl) {
@@ -760,28 +753,15 @@ export default function ExplorePage() {
               </span>
             )}
 
-            {detailItem &&
-              (detailItem.minigameUrl && detailItem.minigameUrl.startsWith('http') ? (
-                <a className="dr-btn" href={detailItem.minigameUrl} target="_blank" rel="noopener noreferrer">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="7" width="20" height="15" rx="2" />
-                    <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
-                    <line x1="12" y1="12" x2="12" y2="16" />
-                    <line x1="10" y1="14" x2="14" y2="14" />
-                  </svg>
-                  Chơi Minigame liên quan
-                </a>
-              ) : (
-                <Link className="dr-btn" to={getMinigameHref(detailItem)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="7" width="20" height="15" rx="2" />
-                    <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
-                    <line x1="12" y1="12" x2="12" y2="16" />
-                    <line x1="10" y1="14" x2="14" y2="14" />
-                  </svg>
-                  Chơi Minigame liên quan
-                </Link>
-              ))}
+            {detailItem && (
+              <Link className="dr-btn" to={getGameHref()}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                Khám phá Game 3D
+              </Link>
+            )}
           </div>
         </div>
       </div>

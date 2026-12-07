@@ -175,12 +175,6 @@ export default function LibraryPage() {
     return m ? `https://drive.google.com/file/d/${m[1]}/preview` : pdfUrl;
   };
 
-  const getBookMinigameLink = (book) => {
-    let mgTags = VV.toArr(book.tags).concat(VV.toArr(book.provinces));
-    if (!mgTags.length && CAT_TAG[book.category]) mgTags = [CAT_TAG[book.category]];
-    return mgTags.length ? '/minigame?tags=' + encodeURIComponent(mgTags.join(',')) : null;
-  };
-
   const hasLearnQuery = learnQuery.tags.length > 0 || learnQuery.provinces.length > 0;
   const hasActiveSearchOrFilter = activeFilter !== 'all' || searchInput.trim().length > 0;
 
@@ -347,16 +341,13 @@ export default function LibraryPage() {
           <div className="viewer-panel">
             <div className="viewer-header">
               <h3>{activeBook.title}</h3>
-              {getBookMinigameLink(activeBook) && (
-                <Link className="btn-mg" to={getBookMinigameLink(activeBook)}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <rect x="2" y="6" width="20" height="12" rx="4" />
-                    <line x1="6" y1="12" x2="10" y2="12" />
-                    <line x1="8" y1="10" x2="8" y2="14" />
-                  </svg>
-                  Minigame liên quan
-                </Link>
-              )}
+              <Link className="btn-mg" to="/game3d">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                Khám phá Game 3D
+              </Link>
               <button className="btn-close" type="button" aria-label="Đóng trình đọc sách" onClick={() => setActiveBook(null)}>
                 ✕
               </button>

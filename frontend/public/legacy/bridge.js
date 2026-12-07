@@ -5,14 +5,13 @@
     'library.html': '/library',
     'profile.html': '/profile',
     'ar.html': '/ar',
-    'minigame.html': '/minigame',
-    'create.html': '/create',
-    'play.html': '/play',
+    'minigame.html': '/game3d',
+    'create.html': '/game3d',
+    'play.html': '/game3d',
     'chat-tem.html': '/chat',
     'admin.html': '/admin',
     'admin-ar.html': '/admin/ar',
     'admin-explore.html': '/admin/explore',
-    'admin-minigame.html': '/admin/minigame',
     'admin-thuvien.html': '/admin/library',
   };
 
