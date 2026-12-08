@@ -1473,3 +1473,17 @@ Mỗi ô là draw calls / nghìn tam giác. Đo 1280 × 800 tại các điểm `
 - Chrome headless (CDP, SwiftShader) ở 1280×800 và 412×860 với `?offline&debug&bots=3` đi hết một vòng. Vào sảnh, đi tới từng bệ, đứng 5 giây, mở luật, chơi, về sảnh, về Làng Bến. 0 lỗi console. Một cú đánh khăng đúng nhịp ra "Tuyệt đỉnh! 20 gậy". Ô Ăn Quan rải và AI đáp đúng.
 - Draw calls ngoài đảo không đổi. Lúc mở sảnh, Canvas đảo không vẽ.
 - Ghi chú: trong trò chơi, người chơi đấu với AI. Người khác trong phòng thấy bạn đứng ở bệ trò đó. Chơi nhiều người trong từng trò là bước sau.
+
+## 2026-12-08 16:55 (UTC+7) — Nâng cấp Trung tâm Điều khiển HUD (PC & Mobile), Hải Đồ tương tác bên trái, Sổ Hành Trình dạng sách (Tab) & Trang Cài Đặt (Esc / bánh răng)
+
+- **Tóm tắt:**
+  - Chuyển bản đồ nhỏ (`MinimapHud.jsx`) sang góc **trên trái** kèm nút thu phóng trực tiếp (`+`/`−`), theo dõi nhân vật động khi zoom và nút mở rộng (`M`).
+  - Xây dựng **Hải Đồ tương tác kiểu Google Maps** (`WorldMapModal.jsx` + logic thuần `mapViewport.js`): kéo thả mượt, zoom theo con trỏ chuột & chụm 2 ngón trên điện thoại, hiển thị động theo mức zoom (LOD), tìm kiếm/lọc Công trình · NPC · Kho báu, nhảy nhanh 5 đảo, thanh tỉ lệ mét động, thẻ địa điểm & ghim dẫn đường.
+  - Thiết kế **Sổ Hành Trình dạng cuốn sách bìa sơn mài mở 2 trang** (`JournalModal.jsx`) với 3 thẻ ruy-băng (`Hành Trình`, `Ấn & Huy Hiệu`, `Tủ Sổ Sách`), kèm widget cuốn sách mini ở góc trên phải mở nhanh bằng phím **`Tab`**.
+  - Xây dựng **Trang Cài Đặt trò chơi** (`SettingsModal.jsx`) gồm 4 mục (Âm thanh, Đồ họa, Điều khiển PC & Mobile, Hệ thống/Trực tuyến), mở bằng phím **`Esc`** hoặc nút bánh răng góc trên phải.
+  - Xây dựng **Trung tâm Điều khiển HUD** (`ControlCenterHud.jsx` + `control-center.css`): thanh điều khiển gọn ở đáy giữa trên PC và cụm thao tác 2 ngón tay (Joystick trái + nút Nhảy/Chạy nhanh/Biểu cảm phải) trên điện thoại.
+- **File chính:** `frontend/src/game/GameRoute.jsx`, `frontend/src/game/ui/ControlCenterHud.jsx`, `frontend/src/game/ui/MinimapHud.jsx`, `frontend/src/game/ui/WorldMapModal.jsx`, `frontend/src/game/ui/mapViewport.js`, `frontend/src/game/ui/JournalModal.jsx`, `frontend/src/game/ui/SettingsModal.jsx`, `frontend/src/game/ui/control-center.css`, `frontend/tests/hud-map-viewport.test.mjs`.
+- **Kiểm thử & số đo:**
+  - `node --test "frontend/tests/*.test.mjs"`: **291/291 PASS** (gồm 4 test mới cho `mapViewport.js`).
+  - `npm --prefix frontend run build` & `build:competition`: **PASS (0 lỗi)**.
+  - Playtest trực quan `game_use` trên PC `1280×720` (`tp=lang`: **69/90 draw calls**) và Mobile `390×844` (`tp=lang`: **58/90 draw calls**): kiểm đủ Hải Đồ phóng to, Sổ Hành Trình (`Tab`), Cài đặt (`Esc`), không tràn ngang.

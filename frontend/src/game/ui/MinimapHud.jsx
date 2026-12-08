@@ -2,237 +2,210 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { mistProgressText } from '../content/chapters';
 import { getNpcAnchor } from '../content/npcAnchors';
 import {
-  BRIDGES,
   MIST_BARRIER,
   REGIONS,
-  SEA_FLOOR,
-  WATER_LEVEL,
   WORLD_HALF,
   WORLD_SIZE,
-  terrainHeight,
-} from '../world/terrain';
+  buildTerrainTextureCanvas,
+  clampViewport,
+  worldToScreen,
+} from './mapViewport';
 
-const MAP_RES = 160;
-const POSITION_STEP = 0.1;
+const MAP_RES = 200;
+const POSITION_STEP = 0.08;
 const HEADING_STEP = 0.02;
-// T33 · chấm đồng đội: son Sơn Mài viền giấy dó, bán kính 4 px + chữ cái đầu.
 const TEAMMATE_FILL = '#8E191B';
 const TEAMMATE_RING = '#FAF7F0';
-const TEAMMATE_RADIUS = 4;
+const TEAMMATE_RADIUS = 4.5;
 const LABEL_OFFSETS = {
-  lang: -19,
-  'doi-truc': -5,
-  'hai-dang': -15,
-  'cho-noi': 16,
-  'dao-suong-mu': 20,
+  lang: -16,
+  'doi-truc': -4,
+  'hai-dang': -14,
+  'cho-noi': 15,
+  'dao-suong-mu': 18,
 };
+const MINI_ZOOM_LEVELS = [1.0, 1.65, 2.45];
 
-function mapCoordinate(value) {
-  return ((value + WORLD_HALF) / WORLD_SIZE) * MAP_RES;
-}
-
-function buildBaseMapCanvas(woodInk) {
-  const canvas = document.createElement('canvas');
-  canvas.width = MAP_RES;
-  canvas.height = MAP_RES;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  const img = ctx.createImageData(MAP_RES, MAP_RES);
-  const data = img.data;
-  const landMask = new Uint8Array(MAP_RES * MAP_RES);
-
-  for (let py = 0; py < MAP_RES; py++) {
-    const wz = ((py + 0.5) / MAP_RES) * WORLD_SIZE - WORLD_HALF;
-    for (let px = 0; px < MAP_RES; px++) {
-      const wx = ((px + 0.5) / MAP_RES) * WORLD_SIZE - WORLD_HALF;
-      const h = terrainHeight(wx, wz);
-      const idx = py * MAP_RES + px;
-      const o = idx * 4;
-
-      if (h > WATER_LEVEL) {
-        landMask[idx] = 1;
-        // Giấy dó tones darkening gently with elevation (Đồi Trúc 3 tiers)
-        const elev = Math.min(1, Math.max(0, (h - 0.1) / 4.4));
-        data[o] = Math.round(244 - elev * 34);
-        data[o + 1] = Math.round(236 - elev * 32);
-        data[o + 2] = Math.round(214 - elev * 38);
-        data[o + 3] = 255;
-      } else {
-        // Soft ink-wash jade water
-        const shallow = Math.min(1, Math.max(0, (h - SEA_FLOOR) / (WATER_LEVEL - SEA_FLOOR)));
-        data[o] = Math.round(207 + shallow * 24);
-        data[o + 1] = Math.round(221 + shallow * 16);
-        data[o + 2] = Math.round(215 + shallow * 11);
-        data[o + 3] = 255;
-      }
-    }
-  }
-
-  // Crisp ink shoreline contour around the 5 islands
-  for (let py = 1; py < MAP_RES - 1; py++) {
-    for (let px = 1; px < MAP_RES - 1; px++) {
-      const idx = py * MAP_RES + px;
-      if (!landMask[idx]) continue;
-      if (
-        !landMask[idx - 1] ||
-        !landMask[idx + 1] ||
-        !landMask[idx - MAP_RES] ||
-        !landMask[idx + MAP_RES]
-      ) {
-        const o = idx * 4;
-        data[o] = 82;
-        data[o + 1] = 67;
-        data[o + 2] = 61;
-      }
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-
-  // Bridges (Cầu Vòm Cao & cầu sàn gỗ)
-  ctx.strokeStyle = woodInk;
-  ctx.lineWidth = 1.6;
-  ctx.lineCap = 'round';
-  for (const bridge of BRIDGES) {
-    ctx.beginPath();
-    ctx.moveTo(mapCoordinate(bridge.x0), mapCoordinate(bridge.z0));
-    ctx.lineTo(mapCoordinate(bridge.x1), mapCoordinate(bridge.z1));
-    ctx.stroke();
-  }
-
-  return canvas;
-}
-
-export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnlocked = false, teammatesRef = null, goalPin = null }) {
+export default function MinimapHud({
+  mapStateRef,
+  npcs = [],
+  progress,
+  mistUnlocked = false,
+  teammatesRef = null,
+  goalPin = null,
+  region = 'Làng Bến',
+  onExpand,
+}) {
   const [collapsed, setCollapsed] = useState(false);
+  const [zoomIdx, setZoomIdx] = useState(0);
   const mapId = useId();
   const canvasRef = useRef(null);
   const baseMapRef = useRef(null);
+  const zoomRef = useRef(MINI_ZOOM_LEVELS[0]);
+  zoomRef.current = MINI_ZOOM_LEVELS[zoomIdx];
   const { printed, solved } = progress ?? {};
 
   const npcPins = useMemo(() => npcs.flatMap((npc) => {
     const anchor = getNpcAnchor(npc.anchorId, 'v2');
     if (!anchor) return [];
     return [{
-      x: mapCoordinate(anchor.x),
-      y: mapCoordinate(anchor.z),
+      x: anchor.x,
+      z: anchor.z,
       done: npc.chapterId ? Boolean(printed?.[npc.chapterId]) : Boolean(solved?.[npc.id]),
     }];
   }), [npcs, printed, solved]);
 
   useEffect(() => {
-    if (collapsed) return;
+    if (collapsed) return undefined;
     const canvas = canvasRef.current;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
 
     const styles = getComputedStyle(canvas);
-    const paper = styles.getPropertyValue('--vv-paper-light').trim();
-    const lacquer = styles.getPropertyValue('--vv-lacquer').trim();
-    const ink = styles.getPropertyValue('--vv-ink').trim();
-    const bronze = styles.getPropertyValue('--vv-bronze').trim();
-    const jade = styles.getPropertyValue('--vv-jade').trim();
-    const labelFont = `600 9px ${styles.getPropertyValue('--vv-font-sans').trim()}`;
-    baseMapRef.current ??= buildBaseMapCanvas(styles.getPropertyValue('--vv-ink-secondary').trim());
+    const paper = styles.getPropertyValue('--vv-paper-light').trim() || '#FAF7F0';
+    const lacquer = styles.getPropertyValue('--vv-lacquer').trim() || '#8E191B';
+    const ink = styles.getPropertyValue('--vv-ink').trim() || '#1C1513';
+    const woodInk = styles.getPropertyValue('--vv-ink-secondary').trim() || '#52433D';
+    const bronze = styles.getPropertyValue('--vv-bronze').trim() || '#9C7A3C';
+    const jade = styles.getPropertyValue('--vv-jade').trim() || '#235C47';
+    const sansFont = styles.getPropertyValue('--vv-font-sans').trim() || 'system-ui, sans-serif';
+    const labelFont = `600 10px ${sansFont}`;
+    const dotFont = `700 8px ${sansFont}`;
+
+    baseMapRef.current ??= buildTerrainTextureCanvas(280, { paper, woodInk });
     const baseMap = baseMapRef.current;
-    if (!baseMap) return;
-
-    const backdrop = document.createElement('canvas');
-    backdrop.width = MAP_RES;
-    backdrop.height = MAP_RES;
-    const atlas = backdrop.getContext('2d');
-    if (!atlas) return;
-
-    function drawBackdrop() {
-      atlas.drawImage(baseMap, 0, 0);
-      if (!mistUnlocked) {
-        atlas.save();
-        atlas.beginPath();
-        atlas.ellipse(
-          mapCoordinate(MIST_BARRIER.cx), mapCoordinate(MIST_BARRIER.cz),
-          MIST_BARRIER.rx * MAP_RES / WORLD_SIZE, MIST_BARRIER.rz * MAP_RES / WORLD_SIZE,
-          0, 0, Math.PI * 2,
-        );
-        atlas.globalAlpha = 0.6;
-        atlas.fillStyle = paper;
-        atlas.fill();
-        atlas.strokeStyle = lacquer;
-        atlas.lineWidth = 1.4;
-        atlas.setLineDash([3, 3]);
-        atlas.stroke();
-        atlas.restore();
-      }
-
-      atlas.font = labelFont;
-      atlas.textAlign = 'center';
-      atlas.textBaseline = 'middle';
-      atlas.lineJoin = 'round';
-      atlas.lineWidth = 2;
-      atlas.strokeStyle = paper;
-      atlas.fillStyle = ink;
-      for (const region of REGIONS) {
-        const name = region.shortName;
-        const margin = atlas.measureText(name).width / 2 + 3;
-        const x = Math.max(margin, Math.min(MAP_RES - margin, mapCoordinate(region.center.x)));
-        const y = mapCoordinate(region.center.z) + LABEL_OFFSETS[region.id];
-        atlas.strokeText(name, x, y);
-        atlas.fillText(name, x, y);
-      }
-
-      for (const pin of npcPins) {
-        atlas.beginPath();
-        atlas.arc(pin.x, pin.y, 2.7, 0, Math.PI * 2);
-        atlas.fillStyle = pin.done ? jade : ink;
-        atlas.fill();
-        atlas.lineWidth = 1;
-        atlas.stroke();
-      }
-    }
+    if (!baseMap) return undefined;
 
     let previous = null;
-    let previousDots = null; // tham chiếu mảng teammateDots đã vẽ (GameRoute thay mảng mới tối đa 4 lần/giây)
+    let previousDots = null;
+    let previousZoom = null;
     let rafId;
     let disposed = false;
-    const dotFont = `700 7px ${styles.getPropertyValue('--vv-font-sans').trim()}`;
-    drawBackdrop();
-    if (document.fonts?.status === 'loading') {
-      document.fonts.ready.then(() => {
-        if (disposed) return;
-        drawBackdrop();
-        previous = null;
-      });
-    }
 
     const draw = () => {
       rafId = requestAnimationFrame(draw);
       const map = mapStateRef.current;
       const dots = teammatesRef?.current ?? null;
-      if (previous && previous.aboard === map.aboard && dots === previousDots &&
-        Math.abs(previous.x - map.x) < POSITION_STEP && Math.abs(previous.z - map.z) < POSITION_STEP &&
-        Math.abs(previous.boatX - map.boatX) < POSITION_STEP && Math.abs(previous.boatZ - map.boatZ) < POSITION_STEP &&
-        Math.abs(previous.facing - map.facing) < HEADING_STEP) return;
+      const zoom = zoomRef.current;
+
+      if (
+        previous &&
+        previousZoom === zoom &&
+        previous.aboard === map.aboard &&
+        dots === previousDots &&
+        Math.abs(previous.x - map.x) < POSITION_STEP &&
+        Math.abs(previous.z - map.z) < POSITION_STEP &&
+        Math.abs(previous.boatX - map.boatX) < POSITION_STEP &&
+        Math.abs(previous.boatZ - map.boatZ) < POSITION_STEP &&
+        Math.abs(previous.facing - map.facing) < HEADING_STEP
+      ) {
+        return;
+      }
 
       previous = Object.assign(previous ?? {}, map);
       previousDots = dots;
-      ctx.drawImage(backdrop, 0, 0);
+      previousZoom = zoom;
 
-      if (Number.isFinite(goalPin?.x) && Number.isFinite(goalPin?.z)) {
-        const x = mapCoordinate(goalPin.x);
-        const y = mapCoordinate(goalPin.z);
+      // Dynamic camera: overview at 1x, smoothly follows player when zoomed in!
+      const followBlend = zoom <= 1.05 ? 0 : 1;
+      const view = clampViewport({
+        cx: map.x * followBlend,
+        cz: map.z * followBlend,
+        zoom,
+      });
+      const ppm = (MAP_RES / WORLD_SIZE) * view.zoom;
+
+      ctx.clearRect(0, 0, MAP_RES, MAP_RES);
+      ctx.fillStyle = '#c4d5cf';
+      ctx.fillRect(0, 0, MAP_RES, MAP_RES);
+
+      const tl = worldToScreen(-WORLD_HALF, -WORLD_HALF, view, MAP_RES, MAP_RES);
+      const mapPx = WORLD_SIZE * ppm;
+      ctx.drawImage(baseMap, tl.x, tl.y, mapPx, mapPx);
+
+      // Mist barrier when locked
+      if (!mistUnlocked) {
+        const mc = worldToScreen(MIST_BARRIER.cx, MIST_BARRIER.cz, view, MAP_RES, MAP_RES);
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(x, y - 5);
-        ctx.lineTo(x + 5, y);
-        ctx.lineTo(x, y + 5);
-        ctx.lineTo(x - 5, y);
+        ctx.ellipse(mc.x, mc.y, MIST_BARRIER.rx * ppm, MIST_BARRIER.rz * ppm, 0, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.6;
+        ctx.fillStyle = paper;
+        ctx.fill();
+        ctx.strokeStyle = lacquer;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Region names
+      ctx.save();
+      ctx.font = labelFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = paper;
+      ctx.fillStyle = ink;
+      for (const r of REGIONS) {
+        const pt = worldToScreen(r.center.x, r.center.z, view, MAP_RES, MAP_RES);
+        const name = r.shortName;
+        const margin = ctx.measureText(name).width / 2 + 4;
+        const rx = zoom <= 1.05 ? Math.max(margin, Math.min(MAP_RES - margin, pt.x)) : pt.x;
+        const ry = pt.y + (LABEL_OFFSETS[r.id] || 0) * Math.min(1.3, zoom * 0.85);
+        if (rx < -30 || rx > MAP_RES + 30 || ry < -20 || ry > MAP_RES + 20) continue;
+        ctx.strokeText(name, rx, ry);
+        ctx.fillText(name, rx, ry);
+      }
+      ctx.restore();
+
+      // NPC pins
+      for (const pin of npcPins) {
+        const pt = worldToScreen(pin.x, pin.z, view, MAP_RES, MAP_RES);
+        if (pt.x < -8 || pt.x > MAP_RES + 8 || pt.y < -8 || pt.y > MAP_RES + 8) continue;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.1, 0, Math.PI * 2);
+        ctx.fillStyle = pin.done ? jade : ink;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = paper;
+        ctx.stroke();
+      }
+
+      // Goal pin & dashed route line
+      if (Number.isFinite(goalPin?.x) && Number.isFinite(goalPin?.z)) {
+        const pPt = worldToScreen(map.x, map.z, view, MAP_RES, MAP_RES);
+        const gPt = worldToScreen(goalPin.x, goalPin.z, view, MAP_RES, MAP_RES);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pPt.x, pPt.y);
+        ctx.lineTo(gPt.x, gPt.y);
+        ctx.strokeStyle = lacquer;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+
+        // Clamp pin gently to minimap edge if offscreen while zoomed in
+        const gx = Math.max(8, Math.min(MAP_RES - 8, gPt.x));
+        const gy = Math.max(8, Math.min(MAP_RES - 8, gPt.y));
+        ctx.beginPath();
+        ctx.moveTo(gx, gy - 5.8);
+        ctx.lineTo(gx + 5.8, gy);
+        ctx.lineTo(gx, gy + 5.8);
+        ctx.lineTo(gx - 5.8, gy);
         ctx.closePath();
         ctx.fillStyle = lacquer;
         ctx.strokeStyle = paper;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.7;
         ctx.fill();
         ctx.stroke();
       }
 
-      // T33 · đồng đội cùng phòng (vẽ dưới mũi tên của mình). Không có đội → mảng rỗng/null, không vẽ gì.
+      // Online teammates
       if (dots && dots.length) {
         ctx.save();
         ctx.font = dotFont;
@@ -240,82 +213,112 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
         ctx.textBaseline = 'middle';
         for (let i = 0; i < dots.length; i += 1) {
           const d = dots[i];
-          const px = mapCoordinate(d.x);
-          const py = mapCoordinate(d.z);
+          const dp = worldToScreen(d.x, d.z, view, MAP_RES, MAP_RES);
           ctx.beginPath();
-          ctx.arc(px, py, TEAMMATE_RADIUS, 0, Math.PI * 2);
+          ctx.arc(dp.x, dp.y, TEAMMATE_RADIUS, 0, Math.PI * 2);
           ctx.fillStyle = TEAMMATE_FILL;
           ctx.fill();
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.3;
           ctx.strokeStyle = TEAMMATE_RING;
           ctx.stroke();
           ctx.fillStyle = TEAMMATE_RING;
-          ctx.fillText(d.initial || '', px, py + 0.5);
+          ctx.fillText(d.initial || '', dp.x, dp.y + 0.5);
         }
         ctx.restore();
       }
 
-      // Keep the boat symbol visible around the player's arrow when they share a position.
+      // Boat marker
+      const bp = worldToScreen(map.boatX, map.boatZ, view, MAP_RES, MAP_RES);
       ctx.save();
-      ctx.translate(mapCoordinate(map.boatX), mapCoordinate(map.boatZ));
+      ctx.translate(bp.x, bp.y);
       ctx.fillStyle = bronze;
       ctx.strokeStyle = paper;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       if (map.aboard) {
-        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
       } else {
-        ctx.moveTo(0, -4.2);
-        ctx.lineTo(3.6, 0);
-        ctx.lineTo(0, 4.2);
-        ctx.lineTo(-3.6, 0);
+        ctx.moveTo(0, -4.8);
+        ctx.lineTo(4.1, 0);
+        ctx.lineTo(0, 4.8);
+        ctx.lineTo(-4.1, 0);
         ctx.closePath();
       }
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
+      // Player heading arrow
+      const pp = worldToScreen(map.x, map.z, view, MAP_RES, MAP_RES);
       ctx.save();
-      ctx.translate(mapCoordinate(map.x), mapCoordinate(map.z));
-      // World yaw 0 faces +Z (south). On the map +X goes right and +Z goes down.
+      ctx.translate(pp.x, pp.y);
       ctx.rotate(Math.PI / 2 - map.facing);
       ctx.fillStyle = lacquer;
       ctx.strokeStyle = paper;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(5.8, 0);
-      ctx.lineTo(-3.6, -3.6);
-      ctx.lineTo(-1.8, 0);
-      ctx.lineTo(-3.6, 3.6);
+      ctx.moveTo(6.8, 0);
+      ctx.lineTo(-4.4, -4.2);
+      ctx.lineTo(-2.1, 0);
+      ctx.lineTo(-4.4, 4.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     };
 
+    if (document.fonts?.status === 'loading') {
+      document.fonts.ready.then(() => {
+        if (!disposed) previous = null;
+      });
+    }
+
     draw();
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
     };
-  }, [collapsed, mapStateRef, npcPins, mistUnlocked, teammatesRef, goalPin]);
+  }, [collapsed, mapStateRef, npcPins, mistUnlocked, teammatesRef, goalPin, zoomIdx]);
 
   return (
     <aside
-      className="harbor-minimap"
-      aria-label="Bản đồ nhỏ Quần Đảo Bến Vạn Sắc"
+      className={`harbor-minimap${collapsed ? ' is-collapsed' : ''}`}
+      aria-label="Bản đồ Quần Đảo Bến Vạn Sắc"
     >
-      <button
-        type="button"
-        className="harbor-minimap-toggle"
-        title={mistUnlocked ? 'Đảo Sương Mù đã mở' : mistProgressText(progress)}
-        onClick={() => setCollapsed((wasCollapsed) => !wasCollapsed)}
-        aria-expanded={!collapsed}
-        aria-controls={mapId}
-      >
-        Bản đồ <span aria-hidden="true">{collapsed ? '+' : '−'}</span>
-      </button>
+      <div className="harbor-minimap-bar">
+        <button
+          type="button"
+          className="harbor-minimap-toggle"
+          title={mistUnlocked ? `${region} · Đảo Sương Mù đã mở` : mistProgressText(progress)}
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+          aria-controls={mapId}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3Z" />
+            <path d="M9 4v13M15 7v13" />
+          </svg>
+          <span>Bản đồ</span>
+          <em aria-hidden="true">{collapsed ? '+' : '−'}</em>
+        </button>
+
+        {onExpand && (
+          <button
+            type="button"
+            className="harbor-minimap-expand-btn"
+            onClick={onExpand}
+            title="Mở bản đồ tương tác toàn cảnh (Phím M)"
+            aria-label="Mở bản đồ phóng to"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+            <kbd>M</kbd>
+          </button>
+        )}
+      </div>
+
       <div className="harbor-minimap-frame" id={mapId} hidden={collapsed}>
         <canvas
           ref={canvasRef}
@@ -323,6 +326,8 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
           width={MAP_RES}
           height={MAP_RES}
           role="img"
+          onClick={onExpand}
+          title="Bấm để mở bản đồ phóng to kiểu Google Maps (Phím M)"
           aria-label={`${mistUnlocked
             ? 'Bản đồ năm đảo hướng Bắc, có vị trí nhân vật, thuyền nan và các trạm NPC.'
             : `Bản đồ năm đảo hướng Bắc, có vị trí nhân vật, thuyền nan và rào Sương Lãng Quên. ${mistProgressText(progress)}.`}${goalPin ? ` Ghim: ${goalPin.title}` : ''}`}
@@ -334,6 +339,39 @@ export default function MinimapHud({ mapStateRef, npcs = [], progress, mistUnloc
           <span className="is-east">Đ</span>
           <span className="is-south">N</span>
         </div>
+
+        {/* Mini live zoom controls directly on the left minimap */}
+        <div className="harbor-minimap-zoom" aria-label="Thu phóng bản đồ nhỏ">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setZoomIdx((i) => Math.min(MINI_ZOOM_LEVELS.length - 1, i + 1)); }}
+            disabled={zoomIdx >= MINI_ZOOM_LEVELS.length - 1}
+            aria-label="Phóng to bản đồ nhỏ"
+            title="Phóng to"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setZoomIdx((i) => Math.max(0, i - 1)); }}
+            disabled={zoomIdx <= 0}
+            aria-label="Thu nhỏ bản đồ nhỏ"
+            title="Thu nhỏ"
+          >
+            −
+          </button>
+        </div>
+
+        {onExpand && (
+          <button
+            type="button"
+            className="harbor-minimap-hint"
+            onClick={onExpand}
+            aria-label="Phóng to bản đồ tương tác"
+          >
+            Mở rộng
+          </button>
+        )}
       </div>
     </aside>
   );

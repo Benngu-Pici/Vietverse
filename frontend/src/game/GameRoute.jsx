@@ -24,6 +24,7 @@ import OnboardingCoach from './ui/OnboardingCoach';
 import JournalModal from './ui/JournalModal';
 import HudMenu from './ui/HudMenu';
 import LoadingScreen from './ui/LoadingScreen';
+import { BottomControlCenter, TopRightCommandCenter } from './ui/ControlCenterHud';
 import { ONBOARDING_STEPS } from './content/onboarding';
 import { nextGoal } from './content/questGuide';
 import { SHOP_ITEM_BY_ID } from './content/shopItems';
@@ -54,6 +55,7 @@ import RaceMatchHud from '../components/online/RaceMatchHud.jsx';
 // Sảnh Hội Làng: hàm thuần nhỏ để tách người ở sảnh khỏi cảnh đảo (minimap, người chơi khác).
 import { isInLobby } from './folk/folkGames.js';
 import './game.css';
+import './ui/control-center.css';
 
 const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
 const ChatPanel = React.lazy(() => import('../components/online/ChatPanel.jsx'));
@@ -67,11 +69,22 @@ const AtlasDeckModal = React.lazy(() => import('./ui/AtlasDeckModal.jsx'));
 const TreasureMapModal = React.lazy(() => import('./ui/TreasureMapModal.jsx'));
 const ShopModal = React.lazy(() => import('./ui/ShopModal.jsx'));
 const PassportModal = React.lazy(() => import('./ui/PassportModal.jsx'));
+const WorldMapModal = React.lazy(() => import('./ui/WorldMapModal.jsx'));
+const SettingsModal = React.lazy(() => import('./ui/SettingsModal.jsx'));
 // Sảnh Hội Làng: cảnh riêng (Canvas riêng) với 4 trò chơi dân gian; chỉ nạp khi mở.
 const FolkHall = React.lazy(() => import('./folk/FolkHall.jsx'));
 const DEBUG_RACE_ME = 'debug-me';
 const debugNow = () => Date.now();
 const QUALITY_KEY = 'vietverse.harbor.quality';
+const KEYHINTS_KEY = 'vietverse.harbor.keyhints';
+
+function readKeyHints() {
+  try {
+    return localStorage.getItem(KEYHINTS_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 function readQuality() {
   try {
@@ -369,6 +382,9 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
   const [journeyOpen, setJourneyOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [folkOpen, setFolkOpen] = useState(false);
+  const [worldMapOpen, setWorldMapOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showKeyHints, setShowKeyHints] = useState(readKeyHints);
   const [pinnedGoal, setPinnedGoal] = useState(null);
   const [race, setRace] = useState(null);
   const [shopOpen, setShopOpen] = useState(false);
@@ -811,8 +827,21 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen || matchOpen || bagOpen || journeyOpen || folkOpen);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen || matchOpen || bagOpen || journeyOpen || folkOpen || worldMapOpen || settingsOpen);
   useEffect(() => { duckMusic(modalOpen); }, [duckMusic, modalOpen]);
+
+  const changeQualityChoice = useCallback((value) => {
+    setQualityChoice(value);
+    try { localStorage.setItem(QUALITY_KEY, value); } catch { /* phiên hiện tại */ }
+  }, []);
+
+  const toggleKeyHints = useCallback(() => {
+    setShowKeyHints((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(KEYHINTS_KEY, next ? 'on' : 'off'); } catch { /* phiên hiện tại */ }
+      return next;
+    });
+  }, []);
 
   const onReveal = useCallback(
     (id, text) => {
@@ -954,28 +983,75 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
     };
   }, []);
 
-  // ESC closes any active Stage 4 modal cleanly
+  // Global Game Hotkeys:
+  // - Esc: cancels fishing or closes any open modal; when in gameplay with no modal open, toggles Settings!
+  // - Tab: toggles Sổ Hành Trình (Journey Book) cleanly
+  // - M: toggles Google Maps-style Interactive World Map
   useEffect(() => {
-    if (!modalOpen && !fishingCast) return;
     const onKey = (e) => {
+      if (folkOpen) return;
+      const tag = e.target?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+
       if (e.key === 'Escape') {
-        setActiveChapterId(null);
-        setPressChapterId(null);
-        setSealStation(null);
-        setAtlasTab(null);
-        setTreasureMapOpen(false);
-        setFishingJournalOpen(false);
-        setShopOpen(false);
-        setPassportOpen(false);
-        setFriendsOpen(false);
-        setTeamOpen(false);
-        setMatchOpen(false);
-        if (fishingCast) helm.current.cancelFishing = true;
+        if (e.defaultPrevented) return;
+        if (fishingCast) {
+          e.preventDefault();
+          helm.current.cancelFishing = true;
+          return;
+        }
+        if (modalOpen) {
+          e.preventDefault();
+          setActiveChapterId(null);
+          setPressChapterId(null);
+          setSealStation(null);
+          setAtlasTab(null);
+          setTreasureMapOpen(false);
+          setFishingJournalOpen(false);
+          setShopOpen(false);
+          setPassportOpen(false);
+          setFriendsOpen(false);
+          setTeamOpen(false);
+          setMatchOpen(false);
+          setBagOpen(false);
+          setJourneyOpen(false);
+          setWorldMapOpen(false);
+          setSettingsOpen(false);
+          return;
+        }
+        if (!typing) {
+          e.preventDefault();
+          setSettingsOpen(true);
+        }
+        return;
+      }
+
+      if (e.ctrlKey || e.altKey || e.metaKey || typing) return;
+
+      if (e.key === 'Tab' && !e.shiftKey) {
+        if (journeyOpen) {
+          e.preventDefault();
+          setJourneyOpen(false);
+        } else if (!modalOpen) {
+          e.preventDefault();
+          setJourneyOpen(true);
+        }
+        return;
+      }
+
+      if ((e.code === 'KeyM' || e.key === 'm' || e.key === 'M') && !e.repeat) {
+        if (worldMapOpen) {
+          e.preventDefault();
+          setWorldMapOpen(false);
+        } else if (!modalOpen) {
+          e.preventDefault();
+          setWorldMapOpen(true);
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen, fishingCast, helm]);
+  }, [folkOpen, modalOpen, fishingCast, helm, journeyOpen, worldMapOpen]);
 
 
   return (
@@ -1058,14 +1134,35 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
         />
       )}
 
-      {/* Top-Left Brand Title, Current Zone & Compact Quest Bar */}
-      <header className="harbor-heading">
-        <img src="/assets/images/rong-lac-hong.jpg" alt="" />
-        <div>
-          <h1>Bến Vạn Sắc</h1>
-          <span aria-live="polite">{region}</span>
-        </div>
-      </header>
+      {/* Top-Left Smart Region Header + Interactive Dynamic Left Minimap */}
+      <div className="harbor-left-cluster">
+        <header className="harbor-heading">
+          <img src="/assets/images/rong-lac-hong.jpg" alt="" />
+          <div>
+            <h1>Bến Vạn Sắc</h1>
+            <span aria-live="polite">{region}</span>
+          </div>
+        </header>
+
+        <MinimapHud
+          mapStateRef={mapStateRef}
+          npcs={npcs}
+          progress={progress}
+          mistUnlocked={mistUnlocked}
+          teammatesRef={teammatesRef}
+          goalPin={demoGuide || pinnedGoal || coach}
+          region={region}
+          onExpand={() => setWorldMapOpen(true)}
+        />
+
+        {/* Night Memory Ink Toast docked neatly beneath left minimap */}
+        {currentMood.id === 'night' && (
+          <aside className="harbor-ink" aria-live="polite">
+            <strong>{rubbing ? 'Dấu Mực Ẩn' : 'Đèn Lồng Ký Ức'}</strong>
+            {rubbing?.text || 'Đưa đèn lại gần bàn ngói, hải đồ hoặc bưu ảnh.'}
+          </aside>
+        )}
+      </div>
 
       {demoGuide && !festivalPhoto && !modalOpen && <OnboardingCoach demo={demoGuide}
         onTravel={travelDemo} onReset={() => {
@@ -1076,47 +1173,23 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
           travelDemo('lang');
         }} />}
       {coach && !demoGuide && !modalOpen && <OnboardingCoach step={onboardingStep} onSkip={() => guideEvent('skip')} />}
-      {!coach && !demoGuide && currentMood.id !== 'night' && (
-        <div className="harbor-quest-pill">
-          <div className="harbor-quest-copy">
-            <strong>Mục tiêu kế tiếp</strong>
-            <span>{goal.title}</span>
-          </div>
-        </div>
-      )}
 
-      <div className="harbor-top-hud">
-        <div className="harbor-top-actions">
-          <button className="harbor-home harbor-journey-trigger--desktop" type="button" onClick={() => setJourneyOpen(true)} aria-haspopup="dialog">
-            Sổ Hành Trình
-          </button>
-          <button className="harbor-home harbor-folk-trigger" type="button" onClick={openFolkHall}
-            title="Sảnh Hội Làng: gặp bạn bè và chơi trò dân gian">
-            Sảnh Hội Làng
-          </button>
-          <button className="harbor-home harbor-bag-trigger" type="button" onClick={() => setBagOpen(true)} aria-haspopup="dialog"
-            aria-label={incomingCount + teamInbox.length ? `Túi Hành Lý, ${incomingCount + teamInbox.length} lời mời` : 'Túi Hành Lý'}>
-            Túi Hành Lý
-            {Boolean(incomingCount + teamInbox.length) && <span className="harbor-friends-badge" aria-hidden="true">{incomingCount + teamInbox.length}</span>}
-          </button>
-        </div>
-        <MinimapHud
-          mapStateRef={mapStateRef}
-          npcs={npcs}
-          progress={progress}
-          mistUnlocked={mistUnlocked}
-          teammatesRef={teammatesRef}
-          goalPin={demoGuide || (pinnedGoal?.id === goal.id ? pinnedGoal : coach)}
-        />
-      </div>
-
-      {/* Night Memory Ink Toast (kept exact class/structure for Stage 3 playtest compatibility) */}
-      {currentMood.id === 'night' && (
-        <aside className="harbor-ink" aria-live="polite">
-          <strong>{rubbing ? 'Dấu Mực Ẩn' : 'Đèn Lồng Ký Ức'}</strong>
-          {rubbing?.text || 'Đưa đèn lại gần bàn ngói, hải đồ hoặc bưu ảnh.'}
-        </aside>
-      )}
+      {/* Top-Right Command Bar + Gear Settings (Esc) + Miniature Book Widget (Tab) */}
+      <TopRightCommandCenter
+        foundSealCount={foundSealCount}
+        shopBalance={shopBalance}
+        currentMood={currentMood}
+        MoodIcon={MoodIcon}
+        onCycleMood={cycleMood}
+        onOpenFolkHall={openFolkHall}
+        onOpenBag={() => setBagOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenJourney={() => setJourneyOpen(true)}
+        onOpenPassport={() => setPassportOpen(true)}
+        inviteCount={incomingCount + teamInbox.length}
+        goal={goal}
+        hideBookTracker={Boolean(photo)}
+      />
 
       {/* Non-blocking Progression Toast */}
       {notice && (
@@ -1198,40 +1271,41 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
           </React.Suspense>
         )}
         <Joystick helm={helm} />
-        <p className="harbor-keys">
-          <kbd>W A S D</kbd> Đi <i /> <kbd>E</kbd> Tương tác <i /> <kbd>F</kbd> Khám phá <i /> <kbd>Space</kbd> Nhảy
-        </p>
+        {showKeyHints && (
+          <p className="harbor-keys">
+            <kbd>WASD</kbd> Đi <i /> <kbd>E</kbd>/<kbd>F</kbd> Dùng <i /> <kbd>Space</kbd> Nhảy
+          </p>
+        )}
       </div>
 
-      {/* Bottom-Right Minimalist Emote Dock */}
-      <nav className="harbor-emotes harbor-emotes--desktop" aria-label="Biểu cảm tương tác">
-        {EMOTES.map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            className={`harbor-emote-btn${activeEmote === e.id ? ' is-active' : ''}`}
-            onClick={() => triggerEmote(e.id)}
-            title={`${e.label} (Phím ${e.key})`}
-          >
-            <EmoteIcon id={e.id} />
-            <span className="harbor-emote-label">{e.label}</span>
-            <kbd>{e.key}</kbd>
-          </button>
-        ))}
-      </nav>
+      {/* Bottom-Center PC Command Dock + Bottom-Right Mobile Ergonomic Action Pad */}
+      <BottomControlCenter
+        emotes={EMOTES}
+        EmoteIcon={EmoteIcon}
+        activeEmote={activeEmote}
+        onTriggerEmote={triggerEmote}
+        onOpenWorldMap={() => setWorldMapOpen(true)}
+        onOpenJourney={() => setJourneyOpen(true)}
+        onOpenAtlas={() => setAtlasTab('atlas')}
+        onOpenSettings={() => setSettingsOpen(true)}
+        helm={helm}
+        modalOpen={modalOpen}
+      />
 
       {bagOpen && (
         <HudMenu onClose={() => setBagOpen(false)}>
-          <button className="harbor-home harbor-journey-trigger--mobile" type="button" onClick={() => setJourneyOpen(true)} aria-haspopup="dialog">
-            Sổ Hành Trình
+          <button className="harbor-home" type="button" onClick={() => setJourneyOpen(true)} aria-haspopup="dialog">
+            Sổ Hành Trình (Tab)
+          </button>
+          <button className="harbor-home" type="button" onClick={() => setWorldMapOpen(true)} aria-haspopup="dialog">
+            Hải Đồ Quần Đảo (M)
+          </button>
+          <button className="harbor-home" type="button" onClick={() => setSettingsOpen(true)} aria-haspopup="dialog">
+            Cài Đặt (Esc)
           </button>
           <label className="harbor-bag-setting">
             Chất lượng hình ảnh
-            <select value={qualityChoice} onChange={(event) => {
-              const value = event.currentTarget.value;
-              setQualityChoice(value);
-              try { localStorage.setItem(QUALITY_KEY, value); } catch { /* phiên hiện tại */ }
-            }}>
+            <select value={qualityChoice} onChange={(event) => changeQualityChoice(event.currentTarget.value)}>
               <option value="auto">Tự động</option>
               <option value="high">Đầy đủ</option>
               <option value="low">Tiết kiệm</option>
@@ -1447,10 +1521,73 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
         />
       )}
       {treasureMapOpen && <TreasureMapModal progress={progress} onClose={() => setTreasureMapOpen(false)} />}
-      {journeyOpen && <JournalModal goal={goal} seals={foundSealCount} treasures={treasureCount} fish={fishSpecies}
-        onPin={setPinnedGoal} onClose={() => setJourneyOpen(false)}
-        errands={dailyState(progress, localDay())}
-        onNotes={() => { setJourneyOpen(false); setAtlasTab('notes'); }} />}
+      {journeyOpen && (
+        <JournalModal
+          goal={goal}
+          seals={foundSealCount}
+          treasures={treasureCount}
+          fish={fishSpecies}
+          progress={progress}
+          earnedBadgeList={badges}
+          onPin={setPinnedGoal}
+          onClose={() => setJourneyOpen(false)}
+          errands={dailyState(progress, localDay())}
+          onNotes={() => { setJourneyOpen(false); setAtlasTab('notes'); }}
+          onOpenWorldMap={() => setWorldMapOpen(true)}
+          onOpenAtlas={setAtlasTab}
+          onOpenTreasureMap={() => setTreasureMapOpen(true)}
+          onOpenFishingJournal={() => setFishingJournalOpen(true)}
+          onOpenPassport={() => setPassportOpen(true)}
+        />
+      )}
+      {worldMapOpen && (
+        <WorldMapModal
+          mapStateRef={mapStateRef}
+          npcs={npcs}
+          progress={progress}
+          mistUnlocked={mistUnlocked}
+          teammatesRef={teammatesRef}
+          goalPin={demoGuide || pinnedGoal || coach}
+          onPinGoal={(pin) => {
+            setPinnedGoal(pin);
+            pushNotice('Đã ghim dẫn đường', `${pin.title} đã hiện trên Hải Đồ & Bản đồ nhỏ.`);
+          }}
+          onClearPin={() => setPinnedGoal(null)}
+          onClose={() => setWorldMapOpen(false)}
+        />
+      )}
+      {settingsOpen && (
+        <SettingsModal
+          onClose={() => setSettingsOpen(false)}
+          soundEnabled={enabled}
+          onToggleSound={toggle}
+          volume={volume}
+          onChangeVolume={changeVolume}
+          musicEnabled={musicEnabled}
+          onToggleMusic={toggleMusic}
+          qualityChoice={qualityChoice}
+          onChangeQuality={changeQualityChoice}
+          moodIdx={moodIdx}
+          onSelectMood={setMoodIdx}
+          showKeyHints={showKeyHints}
+          onToggleKeyHints={toggleKeyHints}
+          demo={demo}
+          userInfo={userInfo}
+          onlineStatus={onlineStatus}
+          onlineReason={onlineReason}
+          onlineReady={onlineReady}
+          onlineEnabled={onlineEnabled}
+          onToggleOnline={() => onlineReady && room.joinError ? room.retryRoom() : setOnlineEnabled(!onlineEnabled)}
+          room={room}
+          onOpenFriends={() => setFriendsOpen(true)}
+          onOpenTeam={() => setTeamOpen(true)}
+          onOpenMatch={() => setMatchOpen(true)}
+          incomingCount={incomingCount}
+          teamInboxCount={teamInbox.length}
+          teamMemberCount={teamId ? teamRosterList.length : 0}
+          hasActiveMatch={Boolean(curMatchId)}
+        />
+      )}
       {fishingJournalOpen && <FishingJournal counts={fishCounts} species={fishSpecies} onClose={() => setFishingJournalOpen(false)} />}
       {shopOpen && <ShopModal shop={shop} balance={shopBalance} availability={userInfo.wallet} onAction={shopAction} onClose={() => setShopOpen(false)} />}
       {passportOpen && (

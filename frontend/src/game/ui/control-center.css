@@ -1,0 +1,2062 @@
+/* ==========================================================================
+   CONTROL CENTER HUD, LEFT DYNAMIC GOOGLE-MAPS STYLE MAP,
+   BOUND BOOK SỔ HÀNH TRÌNH (Tab), & GAME SETTINGS (Esc / Gear)
+   Sơn Mài & Giấy Dó · Zero Neon · Museum Craft · PC + Mobile
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOP-LEFT CLUSTER: REGION HEADER + LEFT INTERACTIVE MINIMAP
+   -------------------------------------------------------------------------- */
+.harbor-left-cluster {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.harbor-left-cluster > * {
+  pointer-events: auto;
+}
+
+.harbor-left-cluster .harbor-heading {
+  position: static;
+  padding: 6px 13px 6px 6px;
+  gap: 9px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.harbor-left-cluster .harbor-heading img {
+  width: 34px;
+  height: 34px;
+}
+
+.harbor-left-cluster .harbor-heading h1 {
+  font-size: clamp(16px, 1.7vw, 20px);
+}
+
+.harbor-left-cluster .harbor-heading span {
+  font-size: 11.5px;
+}
+
+.harbor-left-cluster .harbor-ink {
+  position: static;
+  max-width: 248px;
+  pointer-events: none;
+}
+
+/* Left Minimap Enhanced Frame */
+.harbor-left-cluster .harbor-minimap {
+  --harbor-map-size: 168px;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.harbor-minimap-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.harbor-minimap-toggle {
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 9px;
+}
+
+.harbor-minimap-toggle svg {
+  width: 14px;
+  height: 14px;
+  color: var(--vv-lacquer);
+  flex-shrink: 0;
+}
+
+.harbor-minimap-toggle em {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.harbor-minimap-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--vv-border-bronze);
+  border-radius: var(--vv-radius-sm);
+  background: rgba(250, 247, 240, 0.94);
+  color: var(--vv-ink);
+  box-shadow: var(--vv-shadow-sm);
+  font: 600 11px/1 var(--vv-font-sans);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.harbor-minimap-expand-btn svg {
+  width: 13px;
+  height: 13px;
+  color: var(--vv-lacquer);
+}
+
+.harbor-minimap-expand-btn kbd {
+  font: 700 10px/1 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+}
+
+.harbor-minimap-expand-btn:hover {
+  border-color: var(--vv-lacquer);
+  transform: translateY(-1px);
+}
+
+.harbor-left-cluster .harbor-minimap-frame {
+  border: 1.5px solid var(--vv-bronze);
+  border-radius: 8px;
+  box-shadow: var(--vv-shadow-md);
+}
+
+.harbor-left-cluster .harbor-minimap-frame canvas {
+  cursor: pointer;
+}
+
+.harbor-minimap-zoom {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--vv-border-bronze);
+  border-radius: 5px;
+  overflow: hidden;
+  background: rgba(250, 247, 240, 0.95);
+  box-shadow: var(--vv-shadow-xs);
+}
+
+.harbor-minimap-zoom button {
+  width: 24px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--vv-ink);
+  font: 700 14px/1 var(--vv-font-sans);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.harbor-minimap-zoom button + button {
+  border-top: 1px solid var(--vv-border);
+}
+
+.harbor-minimap-zoom button:hover:not(:disabled) {
+  background: var(--vv-paper-warm);
+  color: var(--vv-lacquer);
+}
+
+.harbor-minimap-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.harbor-minimap-hint {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.92);
+  color: var(--vv-lacquer);
+  font: 700 10px/1.2 var(--vv-font-sans);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.harbor-minimap-hint:hover {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+}
+
+/* Onboarding Coach docked cleanly below top bar so it never collides with left map or right status pill */
+.harbor-coach {
+  inset: max(64px, calc(env(safe-area-inset-top) + 52px)) auto auto 50%;
+  transform: translateX(-50%);
+  width: min(390px, calc(100vw - 440px));
+  min-width: 260px;
+  z-index: 15;
+}
+
+/* --------------------------------------------------------------------------
+   2. TOP-RIGHT SMART COMMAND BAR + MINIATURE BOUND BOOK WIDGET (Tab)
+   -------------------------------------------------------------------------- */
+.harbor-top-hud {
+  right: max(14px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+  z-index: 14;
+  gap: 9px;
+}
+
+.harbor-top-actions {
+  gap: 6px;
+}
+
+.harbor-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.94);
+  color: var(--vv-ink);
+  box-shadow: var(--vv-shadow-sm);
+  backdrop-filter: blur(8px);
+  font: 500 12px/1 var(--vv-font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.harbor-status-pill:hover {
+  border-color: var(--vv-lacquer);
+  transform: translateY(-1px);
+}
+
+.harbor-status-pill strong {
+  color: var(--vv-lacquer);
+  font-weight: 700;
+}
+
+.harbor-status-pill i {
+  height: 14px;
+  border-left: 1px solid var(--vv-border-bronze);
+}
+
+.harbor-cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.94);
+  color: var(--vv-ink);
+  box-shadow: var(--vv-shadow-sm);
+  backdrop-filter: blur(8px);
+  font: 600 12.5px/1 var(--vv-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s var(--vv-ease-out), border-color 0.15s ease, background 0.15s ease;
+}
+
+.harbor-cmd-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vv-lacquer);
+  flex-shrink: 0;
+}
+
+.harbor-cmd-btn kbd {
+  font: 700 10px/1 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+  padding: 2px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+}
+
+.harbor-cmd-btn:hover {
+  border-color: var(--vv-lacquer);
+  transform: translateY(-1px);
+}
+
+.harbor-settings-trigger {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-settings-trigger svg {
+  color: var(--vv-paper-light);
+  transition: transform 0.35s var(--vv-ease-out);
+}
+
+.harbor-settings-trigger:hover svg {
+  transform: rotate(60deg);
+}
+
+.harbor-settings-trigger kbd {
+  background: rgba(250, 247, 240, 0.16);
+  color: var(--vv-paper-light);
+  border-color: rgba(250, 247, 240, 0.34);
+}
+
+/* Miniature Bound Book Widget (Sổ Hành Trình in Smart Corner) */
+.harbor-book-widget {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 268px;
+  padding: 9px 12px 10px 18px;
+  border-radius: 4px 9px 9px 4px;
+  border: 1.5px solid var(--vv-bronze);
+  background:
+    linear-gradient(90deg, rgba(156, 122, 60, 0.12) 0, rgba(250, 247, 240, 0.96) 14px, rgba(250, 247, 240, 0.96) 100%);
+  color: var(--vv-ink);
+  box-shadow:
+    inset -3px 0 0 var(--vv-paper-warm),
+    inset -4px 0 0 rgba(156, 122, 60, 0.25),
+    0 8px 22px rgba(28, 21, 19, 0.14);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.18s var(--vv-ease-out), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.harbor-book-widget:hover {
+  transform: translateY(-2px);
+  border-color: var(--vv-lacquer);
+  box-shadow:
+    inset -3px 0 0 var(--vv-paper-warm),
+    inset -4px 0 0 rgba(142, 25, 27, 0.28),
+    0 12px 26px rgba(28, 21, 19, 0.18);
+}
+
+.harbor-book-widget-spine {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 10px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(180deg, var(--vv-lacquer) 0%, var(--vv-lacquer-deep) 100%);
+  border-right: 1px solid var(--vv-bronze-light);
+}
+
+.harbor-book-widget-ribbon {
+  position: absolute;
+  right: 18px;
+  bottom: -9px;
+  width: 11px;
+  height: 12px;
+  background: var(--vv-lacquer);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%);
+  pointer-events: none;
+}
+
+.harbor-book-widget-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--vv-paper);
+  border: 1px solid var(--vv-border-bronze);
+  color: var(--vv-lacquer);
+  flex-shrink: 0;
+}
+
+.harbor-book-widget-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.harbor-book-widget-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.harbor-book-widget-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.harbor-book-widget-top strong {
+  font: 700 12.5px/1.15 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-book-widget-top kbd {
+  font: 700 10px/1 var(--vv-font-sans);
+  padding: 2px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-widget-goal {
+  font: 500 11.5px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.harbor-book-widget-goal em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--vv-bronze);
+}
+
+/* --------------------------------------------------------------------------
+   3. BOTTOM-CENTER PRO PC COMMAND DOCK & MOBILE ERGONOMIC ACTION PAD
+   -------------------------------------------------------------------------- */
+.harbor-command-dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  border: 1.5px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.94);
+  box-shadow: var(--vv-shadow-md);
+  backdrop-filter: blur(10px);
+}
+
+.harbor-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--vv-ink);
+  font: 600 12px/1 var(--vv-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.harbor-dock-btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--vv-lacquer);
+  flex-shrink: 0;
+}
+
+.harbor-dock-btn kbd,
+.harbor-dock-emote kbd {
+  font: 700 9.5px/1 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+}
+
+.harbor-dock-btn:hover {
+  background: var(--vv-paper);
+  border-color: var(--vv-border-bronze);
+  color: var(--vv-lacquer);
+  transform: translateY(-1px);
+}
+
+.harbor-dock-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--vv-border-bronze);
+  margin: 0 3px;
+}
+
+.harbor-dock-emotes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.harbor-dock-emote {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vv-ink);
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.harbor-dock-emote svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vv-lacquer);
+}
+
+.harbor-dock-emote:hover {
+  background: var(--vv-paper);
+  border-color: var(--vv-border-bronze);
+  transform: translateY(-1px);
+}
+
+.harbor-dock-emote.is-active {
+  background: var(--vv-lacquer);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-dock-emote.is-active svg {
+  color: var(--vv-paper-light);
+}
+
+.harbor-dock-emote.is-active kbd {
+  background: rgba(250, 247, 240, 0.16);
+  color: var(--vv-paper-light);
+  border-color: rgba(250, 247, 240, 0.3);
+}
+
+/* Mobile Ergonomic Right-Thumb Action Pad */
+.harbor-mobile-pad {
+  display: none;
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 12;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.harbor-mobile-pad-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.harbor-pad-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vv-bronze);
+  background: rgba(250, 247, 240, 0.9);
+  color: var(--vv-ink);
+  box-shadow: var(--vv-shadow-md);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.harbor-pad-btn:active {
+  transform: scale(0.93);
+}
+
+.harbor-pad-btn--sub {
+  width: 46px;
+  height: 46px;
+}
+
+.harbor-pad-btn--sub svg {
+  width: 20px;
+  height: 20px;
+  color: var(--vv-lacquer);
+}
+
+.harbor-pad-btn--sub.is-active {
+  background: var(--vv-lacquer);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-pad-btn--sub.is-active svg {
+  color: var(--vv-paper-light);
+}
+
+.harbor-pad-btn--jump {
+  width: 62px;
+  height: 62px;
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-bronze-light);
+}
+
+.harbor-pad-btn--jump svg {
+  width: 22px;
+  height: 22px;
+  color: var(--vv-paper-light);
+}
+
+.harbor-pad-btn--jump span {
+  font: 700 10px/1 var(--vv-font-sans);
+}
+
+.harbor-mobile-emote-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.96);
+  box-shadow: var(--vv-shadow-md);
+}
+
+.harbor-mobile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+  color: var(--vv-ink);
+  font: 600 12.5px/1 var(--vv-font-sans);
+  cursor: pointer;
+}
+
+.harbor-mobile-chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vv-lacquer);
+}
+
+.harbor-mobile-chip.is-active {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+}
+
+.harbor-mobile-chip.is-active svg {
+  color: var(--vv-paper-light);
+}
+
+/* --------------------------------------------------------------------------
+   4. GOOGLE MAPS-STYLE INTERACTIVE WORLD MAP MODAL
+   -------------------------------------------------------------------------- */
+.harbor-worldmap-backdrop {
+  z-index: 48;
+  padding: 12px;
+}
+
+.harbor-worldmap-shell {
+  width: min(1120px, 96vw);
+  height: min(760px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 2px solid var(--vv-bronze);
+  background: var(--vv-paper-light);
+  box-shadow: var(--vv-shadow-lg);
+  overflow: hidden;
+}
+
+.harbor-worldmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  background: var(--vv-paper);
+  border-bottom: 1px solid var(--vv-border-bronze);
+}
+
+.harbor-worldmap-title h2 {
+  margin: 0;
+  font: 700 clamp(17px, 2vw, 22px)/1.2 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-worldmap-title span {
+  display: block;
+  margin-top: 2px;
+  font: 500 12px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-worldmap-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #c4d5cf;
+  overflow: hidden;
+}
+
+.harbor-worldmap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.harbor-worldmap-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(340px, calc(100% - 24px));
+  pointer-events: none;
+}
+
+.harbor-worldmap-toolbar > * {
+  pointer-events: auto;
+}
+
+.harbor-worldmap-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1.5px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.96);
+  box-shadow: var(--vv-shadow-sm);
+}
+
+.harbor-worldmap-search svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vv-ink-muted);
+  flex-shrink: 0;
+}
+
+.harbor-worldmap-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--vv-ink);
+  font: 500 13px/1.2 var(--vv-font-sans);
+  outline: none;
+}
+
+.harbor-worldmap-clear {
+  border: none;
+  background: transparent;
+  color: var(--vv-ink-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.harbor-worldmap-chips,
+.harbor-worldmap-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.harbor-map-chip,
+.harbor-map-region-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.94);
+  color: var(--vv-ink);
+  font: 600 11.5px/1.1 var(--vv-font-sans);
+  box-shadow: var(--vv-shadow-xs);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.harbor-map-chip.is-active {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-map-region-pill {
+  background: rgba(245, 239, 228, 0.94);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-map-region-pill:hover {
+  border-color: var(--vv-lacquer);
+  color: var(--vv-lacquer);
+}
+
+.harbor-worldmap-results {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.98);
+  box-shadow: var(--vv-shadow-md);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.harbor-worldmap-results button {
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.harbor-worldmap-results button:hover {
+  background: var(--vv-paper);
+}
+
+.harbor-worldmap-results strong {
+  font: 700 12.5px/1.2 var(--vv-font-sans);
+  color: var(--vv-ink);
+}
+
+.harbor-worldmap-results small {
+  font: 400 11px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-worldmap-results .is-empty {
+  padding: 10px;
+  font: 500 12px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+}
+
+.harbor-worldmap-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 42px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.harbor-map-zoom-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.96);
+  box-shadow: var(--vv-shadow-sm);
+  overflow: hidden;
+}
+
+.harbor-map-zoom-stack .harbor-map-ctrl {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.harbor-map-zoom-readout {
+  padding: 3px 4px;
+  font: 700 10.5px/1 var(--vv-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--vv-ink-secondary);
+  border-block: 1px solid var(--vv-border);
+  width: 100%;
+  text-align: center;
+  background: var(--vv-paper);
+}
+
+.harbor-map-ctrl {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.96);
+  color: var(--vv-ink);
+  font: 700 18px/1 var(--vv-font-sans);
+  box-shadow: var(--vv-shadow-sm);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.harbor-map-ctrl svg {
+  width: 19px;
+  height: 19px;
+}
+
+.harbor-map-ctrl:hover:not(:disabled) {
+  background: var(--vv-paper);
+  color: var(--vv-lacquer);
+  border-color: var(--vv-lacquer);
+}
+
+.harbor-map-ctrl.is-active {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-map-ctrl:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.harbor-worldmap-card {
+  position: absolute;
+  left: 14px;
+  bottom: 48px;
+  z-index: 5;
+  width: min(330px, calc(100% - 76px));
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--vv-bronze);
+  background: rgba(250, 247, 240, 0.97);
+  box-shadow: var(--vv-shadow-lg);
+}
+
+.harbor-worldmap-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.harbor-worldmap-card-meta {
+  display: block;
+  font: 700 10.5px/1.2 var(--vv-font-sans);
+  letter-spacing: 0.04em;
+  color: var(--vv-bronze);
+}
+
+.harbor-worldmap-card h3 {
+  margin: 3px 0 0;
+  font: 700 16px/1.25 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-worldmap-card-close {
+  border: none;
+  background: transparent;
+  color: var(--vv-ink-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.harbor-worldmap-card p {
+  margin: 6px 0 11px;
+  font: 500 12.5px/1.45 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-worldmap-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.harbor-worldmap-card-actions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.harbor-worldmap-legend {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--vv-border-bronze);
+  background: rgba(250, 247, 240, 0.9);
+  font: 600 10.5px/1 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-worldmap-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.harbor-worldmap-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.harbor-worldmap-legend i.is-player { background: var(--vv-lacquer); }
+.harbor-worldmap-legend i.is-landmark { background: var(--vv-bronze); border-radius: 2px; }
+.harbor-worldmap-legend i.is-npc { background: var(--vv-ink); }
+.harbor-worldmap-legend i.is-treasure { background: #b8862b; transform: rotate(45deg); border-radius: 1px; }
+.harbor-worldmap-legend i.is-done { background: var(--vv-jade); }
+
+/* --------------------------------------------------------------------------
+   5. OPEN 2-PAGE HARDCOVER BOOK: SỔ HÀNH TRÌNH (Tab)
+   -------------------------------------------------------------------------- */
+.harbor-book-backdrop {
+  z-index: 46;
+}
+
+.harbor-book-shell {
+  width: min(920px, 96vw);
+  max-height: min(88dvh, 720px);
+  display: flex;
+  flex-direction: column;
+}
+
+.harbor-book-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 0 18px;
+}
+
+.harbor-book-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--vv-bronze);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: #ece2d0;
+  color: var(--vv-ink-secondary);
+  font: 600 12.5px/1 var(--vv-font-sans);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.harbor-book-ribbon em {
+  font-style: normal;
+  font-family: var(--vv-font-serif);
+  font-weight: 700;
+  color: var(--vv-bronze);
+}
+
+.harbor-book-ribbon.is-active {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+  transform: translateY(2px);
+}
+
+.harbor-book-ribbon.is-active em {
+  color: #f3d79e;
+}
+
+.harbor-book-close {
+  margin-left: auto;
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper-light);
+  color: var(--vv-ink);
+  font: 600 12px/1 var(--vv-font-sans);
+  cursor: pointer;
+}
+
+.harbor-book-close kbd {
+  font: 700 10px/1 var(--vv-font-sans);
+  padding: 2px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+  color: var(--vv-ink-muted);
+}
+
+.harbor-book-cover {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #681012 0%, #8e191b 50%, #5a0e10 100%);
+  border: 2px solid var(--vv-bronze);
+  box-shadow: var(--vv-shadow-lg);
+  display: flex;
+}
+
+.harbor-book-spread {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 6px;
+  background: var(--vv-paper-light);
+  box-shadow:
+    inset 0 0 0 1px rgba(156, 122, 60, 0.35),
+    inset 4px 0 0 var(--vv-paper-warm),
+    inset -4px 0 0 var(--vv-paper-warm);
+  overflow: hidden;
+}
+
+.harbor-book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 28px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(28, 21, 19, 0) 0%,
+    rgba(28, 21, 19, 0.08) 42%,
+    rgba(28, 21, 19, 0.17) 50%,
+    rgba(28, 21, 19, 0.07) 58%,
+    rgba(28, 21, 19, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.harbor-book-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 26px 16px;
+  overflow-y: auto;
+  min-height: 0;
+  background-image: radial-gradient(rgba(28, 21, 19, 0.028) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.harbor-book-page--left {
+  padding-right: 30px;
+}
+
+.harbor-book-page--right {
+  padding-left: 30px;
+}
+
+.harbor-book-kicker {
+  display: block;
+  font: 700 10.5px/1.2 var(--vv-font-sans);
+  letter-spacing: 0.09em;
+  color: var(--vv-bronze);
+}
+
+.harbor-book-page-head h2,
+.harbor-book-page-head h3 {
+  margin: 4px 0 4px;
+  font: 700 clamp(20px, 2.2vw, 25px)/1.2 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-journal-counts {
+  margin: 0;
+  font: 600 12.5px/1.4 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-meters {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--vv-paper);
+  border: 1px solid var(--vv-border-bronze);
+}
+
+.harbor-book-meter > div {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+  margin-bottom: 4px;
+}
+
+.harbor-book-meter strong {
+  color: var(--vv-lacquer);
+}
+
+.harbor-book-track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vv-paper-warm);
+  overflow: hidden;
+}
+
+.harbor-book-track i {
+  display: block;
+  height: 100%;
+  background: var(--vv-lacquer);
+  border-radius: 999px;
+}
+
+.harbor-book-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.harbor-book-chapter {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border);
+  background: rgba(245, 239, 228, 0.55);
+}
+
+.harbor-book-chapter.is-current {
+  border-color: var(--vv-lacquer);
+  background: #fdf6f5;
+}
+
+.harbor-book-chapter.is-done {
+  border-color: rgba(35, 92, 71, 0.35);
+  background: var(--vv-jade-soft);
+}
+
+.harbor-book-seal {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--vv-paper-warm);
+  border: 1px solid var(--vv-border-bronze);
+  color: var(--vv-ink-secondary);
+  font: 700 11.5px/1 var(--vv-font-serif);
+  flex-shrink: 0;
+}
+
+.harbor-book-chapter.is-current .harbor-book-seal {
+  background: var(--vv-lacquer);
+  border-color: var(--vv-lacquer-deep);
+  color: var(--vv-paper-light);
+}
+
+.harbor-book-chapter.is-done .harbor-book-seal {
+  background: var(--vv-jade);
+  border-color: var(--vv-jade);
+  color: #fff;
+}
+
+.harbor-book-chapter strong {
+  display: block;
+  font: 700 13px/1.25 var(--vv-font-sans);
+  color: var(--vv-ink);
+}
+
+.harbor-book-chapter p {
+  margin: 3px 0 0;
+  font: 400 12px/1.4 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-objective {
+  padding: 14px 15px;
+  border-radius: 8px;
+  background: var(--vv-paper);
+  border: 1px solid var(--vv-border-bronze);
+  border-left: 4px solid var(--vv-lacquer);
+}
+
+.harbor-book-objective h3 {
+  margin: 6px 0 12px;
+  font: 700 16.5px/1.35 var(--vv-font-serif);
+  color: var(--vv-ink);
+}
+
+.harbor-book-obj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.harbor-book-errands {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border);
+  background: rgba(245, 239, 228, 0.52);
+}
+
+.harbor-book-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.harbor-book-section-head h3 {
+  margin: 0;
+  font: 700 15px/1.2 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-book-section-head span {
+  font: 600 11px/1 var(--vv-font-sans);
+  color: var(--vv-bronze);
+}
+
+.harbor-book-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.harbor-book-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 12.5px/1.35 var(--vv-font-sans);
+  color: var(--vv-ink);
+}
+
+.harbor-book-checklist li.is-done {
+  color: var(--vv-jade);
+}
+
+.harbor-book-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper-light);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.harbor-book-checklist li.is-done .harbor-book-check {
+  background: var(--vv-jade);
+  border-color: var(--vv-jade);
+  color: #fff;
+}
+
+.harbor-book-note {
+  margin: 10px 0 0;
+  font: 500 12px/1.4 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+}
+
+.harbor-book-seallist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.harbor-book-seallist li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--vv-border);
+  background: rgba(245, 239, 228, 0.55);
+}
+
+.harbor-book-seallist li.is-placed {
+  border-color: rgba(35, 92, 71, 0.35);
+  background: var(--vv-jade-soft);
+}
+
+.harbor-book-seallist li.is-found {
+  border-color: var(--vv-bronze);
+  background: #fdf9ef;
+}
+
+.harbor-book-seallist strong {
+  display: block;
+  font: 700 12.5px/1.25 var(--vv-font-sans);
+}
+
+.harbor-book-seallist small {
+  display: block;
+  font: 400 11px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-seallist em {
+  font-style: normal;
+  font: 700 10.5px/1 var(--vv-font-sans);
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--vv-paper-warm);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-seallist li.is-placed em {
+  background: var(--vv-jade);
+  color: #fff;
+}
+
+.harbor-book-seallist li.is-found em {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+}
+
+.harbor-book-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.harbor-book-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--vv-border-strong);
+  background: rgba(245, 239, 228, 0.45);
+  opacity: 0.65;
+}
+
+.harbor-book-badge.is-earned {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--vv-bronze);
+  background: #fdf9f0;
+}
+
+.harbor-book-stamp {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--vv-border-bronze);
+  background: var(--vv-paper);
+  color: var(--vv-ink-muted);
+  font: 700 15px/1 var(--vv-font-serif);
+}
+
+.harbor-book-badge.is-earned .harbor-book-stamp {
+  background: var(--vv-lacquer);
+  border-color: var(--vv-bronze-light);
+  color: var(--vv-paper-light);
+}
+
+.harbor-book-badge strong {
+  font: 700 12px/1.25 var(--vv-font-sans);
+  color: var(--vv-ink);
+}
+
+.harbor-book-badge small {
+  font: 600 10.5px/1 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+}
+
+.harbor-book-badge.is-earned small {
+  color: var(--vv-jade);
+}
+
+.harbor-book-shortcuts {
+  display: grid;
+  gap: 9px;
+}
+
+.harbor-book-shortcut {
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.harbor-book-shortcut:hover {
+  border-color: var(--vv-lacquer);
+  transform: translateY(-1px);
+}
+
+.harbor-book-shortcut strong {
+  font: 700 13.5px/1.25 var(--vv-font-serif);
+  color: var(--vv-lacquer);
+}
+
+.harbor-book-shortcut span {
+  font: 400 12px/1.35 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-tips {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.harbor-book-tips > div {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--vv-border);
+}
+
+.harbor-book-tips dt kbd {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper);
+  color: var(--vv-lacquer);
+  font: 700 11.5px/1.2 var(--vv-font-sans);
+}
+
+.harbor-book-tips dd {
+  margin: 0;
+  font: 500 12.5px/1.35 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-book-folio {
+  margin-top: auto;
+  padding-top: 8px;
+  text-align: center;
+  font: 600 11px/1 var(--vv-font-serif);
+  color: var(--vv-ink-muted);
+  border-top: 1px solid rgba(156, 122, 60, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   6. GAME SETTINGS MODAL (Esc / Gear Button)
+   -------------------------------------------------------------------------- */
+.harbor-settings-backdrop {
+  z-index: 50;
+}
+
+.harbor-settings-card {
+  width: min(760px, 96vw);
+  max-height: min(86dvh, 660px);
+}
+
+.harbor-settings-head {
+  align-items: center;
+}
+
+.harbor-settings-layout {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.harbor-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  background: var(--vv-paper);
+  border-right: 1px solid var(--vv-border-bronze);
+}
+
+.harbor-settings-tab {
+  text-align: left;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vv-ink-secondary);
+  font: 600 13px/1.2 var(--vv-font-sans);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.harbor-settings-tab:hover {
+  background: var(--vv-paper-light);
+  color: var(--vv-ink);
+}
+
+.harbor-settings-tab.is-active {
+  background: var(--vv-lacquer);
+  color: var(--vv-paper-light);
+  border-color: var(--vv-lacquer-deep);
+}
+
+.harbor-settings-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.harbor-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.harbor-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+}
+
+.harbor-setting-row strong,
+.harbor-setting-block > strong {
+  display: block;
+  font: 700 13.5px/1.3 var(--vv-font-sans);
+  color: var(--vv-ink);
+}
+
+.harbor-setting-row p {
+  margin: 3px 0 0;
+  font: 400 12px/1.4 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-switch {
+  min-width: 96px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--vv-border-strong);
+  background: var(--vv-paper-light);
+  color: var(--vv-ink-secondary);
+  font: 700 12px/1 var(--vv-font-sans);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.harbor-switch.is-on {
+  background: var(--vv-jade);
+  border-color: var(--vv-jade);
+  color: #fff;
+}
+
+.harbor-setting-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.harbor-setting-slider input {
+  flex: 1;
+  accent-color: var(--vv-lacquer);
+  cursor: pointer;
+}
+
+.harbor-setting-slider span {
+  min-width: 38px;
+  text-align: right;
+  font: 700 13px/1 var(--vv-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--vv-lacquer);
+}
+
+.harbor-setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.harbor-setting-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.harbor-choice-card {
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper);
+  color: var(--vv-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.harbor-choice-card strong {
+  font: 700 13px/1.2 var(--vv-font-sans);
+}
+
+.harbor-choice-card span {
+  font: 400 11.5px/1.35 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-choice-card.is-active {
+  border-color: var(--vv-lacquer);
+  background: #fdf5f4;
+  box-shadow: inset 0 0 0 1px var(--vv-lacquer);
+}
+
+.harbor-choice-card.is-active strong {
+  color: var(--vv-lacquer);
+}
+
+.harbor-keybind-list {
+  margin: 0;
+  border: 1px solid var(--vv-border);
+  border-radius: 8px;
+  background: var(--vv-paper);
+  overflow: hidden;
+}
+
+.harbor-keybind-list > div {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--vv-border);
+}
+
+.harbor-keybind-list > div:last-child {
+  border-bottom: none;
+}
+
+.harbor-keybind-list dt kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--vv-border-bronze);
+  background: var(--vv-paper-light);
+  color: var(--vv-lacquer);
+  font: 700 11px/1.3 var(--vv-font-sans);
+}
+
+.harbor-keybind-list dd {
+  margin: 0;
+  font: 500 12px/1.35 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-touch-guide {
+  margin: 0;
+  padding: 10px 12px 10px 26px;
+  border-radius: 8px;
+  border: 1px solid var(--vv-border);
+  background: var(--vv-paper);
+  display: grid;
+  gap: 6px;
+  font: 400 12.5px/1.4 var(--vv-font-sans);
+  color: var(--vv-ink-secondary);
+}
+
+.harbor-touch-guide strong {
+  color: var(--vv-ink);
+}
+
+.harbor-setting-online,
+.harbor-setting-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.harbor-setting-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.harbor-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--vv-paper);
+  border-top: 1px solid var(--vv-border-bronze);
+  font: 500 12px/1 var(--vv-font-sans);
+  color: var(--vv-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE ADAPTATIONS (TABLET, MOBILE PORTRAIT & LANDSCAPE)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1380px) {
+  .harbor-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .harbor-status-pill,
+  .harbor-cmd-btn--mood .harbor-cmd-label,
+  .harbor-cmd-btn kbd,
+  .harbor-minimap-expand-btn kbd {
+    display: none;
+  }
+
+  .harbor-book-widget {
+    max-width: 224px;
+  }
+
+  .harbor-command-dock {
+    padding: 4px 6px;
+  }
+
+  .harbor-dock-btn span {
+    display: none;
+  }
+}
+
+@media (any-pointer: coarse), (max-width: 760px) {
+  .harbor-command-dock {
+    display: none;
+  }
+
+  .harbor-mobile-pad {
+    display: flex;
+  }
+
+  .harbor-interact {
+    bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .harbor-left-cluster {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+
+  .harbor-left-cluster .harbor-heading {
+    padding: 5px 10px 5px 5px;
+    gap: 7px;
+  }
+
+  .harbor-left-cluster .harbor-heading img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .harbor-left-cluster .harbor-heading h1 {
+    font-size: 14px;
+  }
+
+  .harbor-left-cluster .harbor-heading span {
+    font-size: 10.5px;
+  }
+
+  .harbor-left-cluster .harbor-minimap {
+    --harbor-map-size: 112px;
+  }
+
+  .harbor-minimap-toggle,
+  .harbor-minimap-expand-btn {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+
+  .harbor-top-hud {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .harbor-top-actions {
+    gap: 5px;
+  }
+
+  .harbor-cmd-label,
+  .harbor-cmd-btn--mood {
+    display: none;
+  }
+
+  .harbor-cmd-btn,
+  .harbor-top-actions .harbor-home {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  /* Compact miniature closed-book badge on narrow mobile screens */
+  .harbor-book-widget {
+    max-width: 176px;
+    padding: 7px 10px 8px 15px;
+    gap: 7px;
+  }
+
+  .harbor-book-widget-top kbd {
+    display: none;
+  }
+
+  .harbor-book-widget-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .harbor-book-widget-top strong {
+    font-size: 11.5px;
+  }
+
+  .harbor-book-widget-goal {
+    font-size: 10.5px;
+    -webkit-line-clamp: 1;
+  }
+
+  .harbor-coach {
+    top: auto;
+    bottom: max(124px, calc(env(safe-area-inset-bottom) + 114px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(350px, calc(100vw - 24px));
+  }
+
+  /* Responsive single-page book on mobile */
+  .harbor-book-spread {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .harbor-book-spine {
+    display: none;
+  }
+
+  .harbor-book-page,
+  .harbor-book-page--left,
+  .harbor-book-page--right {
+    padding: 16px 16px 14px;
+    overflow: visible;
+  }
+
+  .harbor-book-page--right {
+    border-top: 1px dashed var(--vv-border-bronze);
+  }
+
+  .harbor-book-tabs {
+    padding: 0 8px;
+    flex-wrap: wrap;
+  }
+
+  .harbor-book-ribbon {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  /* Responsive Settings Modal on mobile */
+  .harbor-settings-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .harbor-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--vv-border-bronze);
+    padding: 8px 10px;
+  }
+
+  .harbor-settings-tab {
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .harbor-setting-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .harbor-setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .harbor-setting-slider {
+    width: 100%;
+  }
+
+  .harbor-keybind-list > div {
+    grid-template-columns: 116px 1fr;
+  }
+
+  .harbor-worldmap-legend {
+    display: none;
+  }
+
+  .harbor-worldmap-card {
+    bottom: 14px;
+    left: 10px;
+    width: calc(100% - 70px);
+  }
+
+  .harbor-worldmap-controls {
+    bottom: 14px;
+    right: 10px;
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .harbor-left-cluster .harbor-minimap {
+    --harbor-map-size: 92px;
+  }
+
+  .harbor-book-widget-goal {
+    display: none;
+  }
+
+  .harbor-pad-btn--jump {
+    width: 54px;
+    height: 54px;
+  }
+
+  .harbor-pad-btn--sub {
+    width: 42px;
+    height: 42px;
+  }
+}
