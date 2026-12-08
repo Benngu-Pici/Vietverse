@@ -9,6 +9,7 @@
     "singleProjectMode": true
   },
   "hosting": {
+    "site": "vietverse-demo",
     "public": "frontend/dist",
     "ignore": [
       "firebase.json",
