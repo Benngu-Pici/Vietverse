@@ -582,7 +582,7 @@ export function useHarborProgress({ freshGuide = false, demo = false, festivalPh
   }, [persistRemote, saveProgress, userInfo.uid]);
 
   // T24 · thưởng thử thách hợp tác: cộng vào ví players/{uid} đúng một lần mỗi claimId.
-  const grantOnlineReward = useCallback(async (claimId, reward) => {
+  const grantOnlineReward = useCallback(async (claimId, reward, title = 'Thưởng đồng đội') => {
     if (!uid || userInfo.wallet !== 'ready' || auth.currentUser?.uid !== uid || !claimId) return 'unavailable';
     let duplicate = false;
     try {
@@ -593,7 +593,7 @@ export function useHarborProgress({ freshGuide = false, demo = false, festivalPh
         return next;
       }, { applyLocally: false });
       if (!result.committed) return duplicate ? 'duplicate' : 'unavailable';
-      pushNotice('Thưởng đồng đội', `+${Number(reward?.coins) || 0} Xu · +${Number(reward?.exp) || 0} EXP`);
+      pushNotice(title, `+${Number(reward?.coins) || 0} Xu · +${Number(reward?.exp) || 0} EXP`);
       return 'granted';
     } catch {
       return 'unavailable';

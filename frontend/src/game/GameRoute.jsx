@@ -51,6 +51,8 @@ import RemoteLabels, { createLabelSlots } from './ui/RemoteLabels';
 import { useMatch } from '../online/hooks/useMatch';
 import { gridSlot, parseMpRaceQuery } from '../online/logic/raceMatch';
 import RaceMatchHud from '../components/online/RaceMatchHud.jsx';
+// Sảnh Hội Làng: hàm thuần nhỏ để tách người ở sảnh khỏi cảnh đảo (minimap, người chơi khác).
+import { isInLobby } from './folk/folkGames.js';
 import './game.css';
 
 const FriendsPanel = React.lazy(() => import('../components/online/FriendsPanel.jsx'));
@@ -65,6 +67,8 @@ const AtlasDeckModal = React.lazy(() => import('./ui/AtlasDeckModal.jsx'));
 const TreasureMapModal = React.lazy(() => import('./ui/TreasureMapModal.jsx'));
 const ShopModal = React.lazy(() => import('./ui/ShopModal.jsx'));
 const PassportModal = React.lazy(() => import('./ui/PassportModal.jsx'));
+// Sảnh Hội Làng: cảnh riêng (Canvas riêng) với 4 trò chơi dân gian; chỉ nạp khi mở.
+const FolkHall = React.lazy(() => import('./folk/FolkHall.jsx'));
 const DEBUG_RACE_ME = 'debug-me';
 const debugNow = () => Date.now();
 const QUALITY_KEY = 'vietverse.harbor.quality';
@@ -89,6 +93,8 @@ function SceneLoading({ sceneReady }) {
 }
 
 const TEAM_DOTS_MS = 250;
+// Người đang chèo thuyền ở góc biển gần tọa độ sảnh vẫn thuộc cảnh đảo.
+const notInLobby = (x, z, aboard) => aboard || !isInLobby(x, z);
 const COOP_CLAIM_TTL_MS = 600000; // rules: result/at > now - 600000
 const COOP_RECONCILE_DAYS = 7;
 
@@ -362,6 +368,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
   const [fishingJournalOpen, setFishingJournalOpen] = useState(false);
   const [journeyOpen, setJourneyOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
+  const [folkOpen, setFolkOpen] = useState(false);
   const [pinnedGoal, setPinnedGoal] = useState(null);
   const [race, setRace] = useState(null);
   const [shopOpen, setShopOpen] = useState(false);
@@ -532,7 +539,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
   const remoteActive = onlineReady || bots > 0;
   const { remoteRef: roomRemoteRef, tick: roomTick, applyBubbles } = room;
   const remote = useMemo(
-    () => (remoteActive ? { remoteRef: roomRemoteRef, tick: roomTick, nowFn: roomNow, labelsRef: remoteLabelsRef } : null),
+    () => (remoteActive ? { remoteRef: roomRemoteRef, tick: roomTick, nowFn: roomNow, labelsRef: remoteLabelsRef, visibleAt: notInLobby } : null),
     [remoteActive, roomRemoteRef, roomTick]
   );
   // T31 → T32: bong bóng chat vùng 6 s gần nhất (uid → {text, at}).
@@ -576,7 +583,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
         const entry = roomRemoteRef.current.get(r.uid);
         if (!entry || entry.isBot) continue;
         const s = entry.buffer.sample(now);
-        if (s) poses[r.uid] = { x: s.x, z: s.z };
+        if (s && !isInLobby(s.x, s.z)) poses[r.uid] = { x: s.x, z: s.z };
       }
       const dots = teammateDots(rosterRef.current, poses, userInfo.uid);
       c.teamInRoom = 1 + dots.length; // đồng đội cùng phòng (gồm mình) cho coopAvailable
@@ -804,7 +811,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
     ? CHAPTER_BY_ID[activeNpc?.chapterId || activeChapterId] || null
     : null;
   const activeProgressKey = activeChapter?.id || activeNpc?.id || activeChapterId;
-  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen || matchOpen || bagOpen || journeyOpen);
+  const modalOpen = Boolean(activeChapter || activeNpc || pressChapterId || sealStation || atlasTab || treasureMapOpen || fishingJournalOpen || shopOpen || passportOpen || friendsOpen || teamOpen || matchOpen || bagOpen || journeyOpen || folkOpen);
   useEffect(() => { duckMusic(modalOpen); }, [duckMusic, modalOpen]);
 
   const onReveal = useCallback(
@@ -911,6 +918,34 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
 
   const helm = useHelm(callbacksRef);
 
+  // Sảnh Hội Làng: chỉ mở khi đang đi bộ, không trong đua/câu cá; đóng thì xóa phím đã xếp hàng để đảo không giật.
+  const openFolkHall = useCallback(() => {
+    if (mapStateRef.current.aboard) {
+      pushNotice('Sảnh Hội Làng', 'Hãy lên bờ trước khi tới Sảnh Hội Làng.');
+      return;
+    }
+    if (race || fishingCast) {
+      pushNotice('Sảnh Hội Làng', 'Hoàn tất hoạt động đang làm rồi hẵng tới sảnh nhé.');
+      return;
+    }
+    if (mpRace || curMatchId) {
+      pushNotice('Sảnh Hội Làng', 'Bạn đang ở trong một trận. Hãy chơi xong hoặc rời trận rồi hẵng tới sảnh.');
+      return;
+    }
+    setBagOpen(false);
+    setFolkOpen(true);
+  }, [curMatchId, fishingCast, mpRace, pushNotice, race]);
+  const closeFolkHall = useCallback(() => {
+    const h = helm.current;
+    h.keys.clear();
+    h.path = [];
+    h.stick = { x: 0, y: 0 };
+    h.jumpQueued = false;
+    h.useQueued = false;
+    h.fieldQueued = null;
+    setFolkOpen(false);
+  }, [helm]);
+
   useEffect(() => {
     const prev = document.title;
     document.title = 'Bến Vạn Sắc · Vietverse';
@@ -949,6 +984,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
       <CanvasBoundary>
         <Canvas
           shadows={{ type: PCFSoftShadowMap }}
+          frameloop={folkOpen ? 'never' : 'always'}
           dpr={dpr}
           camera={{ fov: 32, near: 0.15, far: 120 }}
           gl={{ alpha: false, antialias: true, powerPreference: 'high-performance' }}
@@ -1006,7 +1042,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
       </CanvasBoundary>
       <SceneLoading sceneReady={sceneReady} />
 
-      {remote && <RemoteLabels labelsRef={remoteLabelsRef} online={onlineReady ? online : null} roomId={room.roomId} />}
+      {remote && !folkOpen && <RemoteLabels labelsRef={remoteLabelsRef} online={onlineReady ? online : null} roomId={room.roomId} />}
 
       {debugEnabled && !photo && (
         <DebugOverlay
@@ -1053,6 +1089,10 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
         <div className="harbor-top-actions">
           <button className="harbor-home harbor-journey-trigger--desktop" type="button" onClick={() => setJourneyOpen(true)} aria-haspopup="dialog">
             Sổ Hành Trình
+          </button>
+          <button className="harbor-home harbor-folk-trigger" type="button" onClick={openFolkHall}
+            title="Sảnh Hội Làng: gặp bạn bè và chơi trò dân gian">
+            Sảnh Hội Làng
           </button>
           <button className="harbor-home harbor-bag-trigger" type="button" onClick={() => setBagOpen(true)} aria-haspopup="dialog"
             aria-label={incomingCount + teamInbox.length ? `Túi Hành Lý, ${incomingCount + teamInbox.length} lời mời` : 'Túi Hành Lý'}>
@@ -1145,7 +1185,7 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
       {/* Bottom-Left Controls / Touch Joystick */}
       <div className="harbor-controls">
         {/* T31 · chat nổi trên cụm Trực tuyến & joystick (cùng cột nên không đè vùng joystick). Không tính là modal. */}
-        {onlineReady && (
+        {onlineReady && !folkOpen && (
           <React.Suspense fallback={null}>
             <ChatPanel
               online={online}
@@ -1454,6 +1494,27 @@ function HarborGame({ demo, festivalPhoto, photoMode }) {
             state={matchState}
             roomId={room.roomId}
             onClose={() => setMatchOpen(false)}
+          />
+        </React.Suspense>
+      )}
+      {folkOpen && (
+        <React.Suspense fallback={<LoadingScreen compact />}>
+          <FolkHall
+            onExit={closeFolkHall}
+            mapStateRef={mapStateRef}
+            remote={remote}
+            online={onlineReady ? online : null}
+            onlineReady={onlineReady}
+            roomId={room.roomId}
+            me={{ uid: userInfo.uid, name: userInfo.name }}
+            look={onlineLook}
+            equipment={shop?.equipped}
+            onOpenFriends={onlineReady ? () => setFriendsOpen(true) : undefined}
+            onBubbles={handleBubbles}
+            teamId={teamId}
+            grantOnlineReward={grantOnlineReward}
+            soundOn={enabled}
+            volume={volume}
           />
         </React.Suspense>
       )}

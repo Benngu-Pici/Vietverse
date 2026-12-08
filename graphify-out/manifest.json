@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/GameRoute.jsx": {
-    "mtime": 1796364683.754624,
-    "seen": 1796364954.7910933,
-    "ast_hash": "36497578d77cda9ae2ac3941ff89e287",
+    "mtime": 1796717973.4269664,
+    "seen": 1796718466.7221885,
+    "ast_hash": "d49a74b1c089643b8459bb8819a851ad",
     "semantic_hash": ""
   },
   "frontend/src/game/actors/GlbTravelers.jsx": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/progress/useHarborProgress.js": {
-    "mtime": 1796363876.0109048,
-    "seen": 1796364954.791122,
-    "ast_hash": "f7d1ceb8930ad56783c848aff17a3b41",
+    "mtime": 1796716424.7083864,
+    "seen": 1796717367.1207721,
+    "ast_hash": "afcede9cb9808dd9e3b95cab85b51b24",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/AtlasDeckModal.jsx": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796364605.4992094,
-    "seen": 1796364954.791244,
-    "ast_hash": "d8e39c91de47554faadeb6ad30acfe0c",
+    "mtime": 1796718126.5861201,
+    "seen": 1796718466.7223606,
+    "ast_hash": "913dcfdd6f82854d9b38fed6e84fab99",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1796365076.8931134,
-    "seen": 1796663985.642074,
-    "ast_hash": "a86d69927f046518f85bdda35db35c6c",
+    "mtime": 1796717361.11928,
+    "seen": 1796717367.1209657,
+    "ast_hash": "3b5fdfefb2c612300f21fd22373faee7",
     "semantic_hash": ""
   },
   "TASKS.md": {
@@ -2454,9 +2454,9 @@
     "semantic_hash": ""
   },
   "frontend/src/game/actors/RemotePlayers.jsx": {
-    "mtime": 1796362857.7937815,
-    "seen": 1796364954.791096,
-    "ast_hash": "beee4efea58fb2a83e3d319cd0ecad35",
+    "mtime": 1796717973.4184504,
+    "seen": 1796718466.7221918,
+    "ast_hash": "efc584fe49303ce4b066b85d1a468494",
     "semantic_hash": ""
   },
   "frontend/src/game/ui/RemoteLabels.jsx": {
@@ -3147,6 +3147,102 @@
     "mtime": 1796663845.7651515,
     "seen": 1796663985.6420808,
     "ast_hash": "5dfc04562b1ee05ea63400ecfb7486e9",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/BitMatGame.jsx": {
+    "mtime": 1796717993.2690892,
+    "seen": 1796718466.7222168,
+    "ast_hash": "e83a5b45afa52cd54b5d6781e87a33ab",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/DanhKhangGame.jsx": {
+    "mtime": 1796717993.2690892,
+    "seen": 1796718466.7222185,
+    "ast_hash": "6e49f2d660a53a0ff2d6267b62db17c1",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/FolkHall.jsx": {
+    "mtime": 1796717993.2680895,
+    "seen": 1796718466.7222192,
+    "ast_hash": "a884682ce2c2f98a37ae3997d459cf1d",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/FolkProps.jsx": {
+    "mtime": 1796718016.4027765,
+    "seen": 1796718466.72222,
+    "ast_hash": "4819f0bba5675566efcce4ae1f446f7a",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/LobbyScene.jsx": {
+    "mtime": 1796718016.4097729,
+    "seen": 1796718466.722221,
+    "ast_hash": "3c0951626dc679a6bb3d2b8bea74ad45",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/OAnQuanGame.jsx": {
+    "mtime": 1796718016.4186275,
+    "seen": 1796718466.7222219,
+    "ast_hash": "329169d0e0520f2d5f0689d55e4ea2d3",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/RongRanGame.jsx": {
+    "mtime": 1796717034.3032732,
+    "seen": 1796717367.120764,
+    "ast_hash": "7c41038e6ceceaa218a56cb7d7d8a15a",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/bitMat.js": {
+    "mtime": 1796716050.7994416,
+    "seen": 1796717367.1207647,
+    "ast_hash": "7d7108002ad49489edad38aa8b878884",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/danhKhang.js": {
+    "mtime": 1796716123.142347,
+    "seen": 1796717367.1207657,
+    "ast_hash": "7554d23b5f7743a6d8e26b275a15ff73",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/folk.css": {
+    "mtime": 1796718118.5289528,
+    "seen": 1796718466.7222257,
+    "ast_hash": "cc380148ada80b3d71959d3710a74ca3",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/folkAudio.js": {
+    "mtime": 1796716302.773288,
+    "seen": 1796717367.120767,
+    "ast_hash": "5504ee80d2d0c7cf8b460ccd0d2f9d98",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/folkGames.js": {
+    "mtime": 1796715916.8030026,
+    "seen": 1796717367.1207678,
+    "ast_hash": "4c8be8f96894c8e24b9491fb47bb94e2",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/oAnQuan.js": {
+    "mtime": 1796715968.398062,
+    "seen": 1796717367.1207688,
+    "ast_hash": "f64608c6b57f6147f052c34a2c3f5c29",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/rng.js": {
+    "mtime": 1796715883.1353104,
+    "seen": 1796717367.1207695,
+    "ast_hash": "12a0fa3c3f49dd88e318215e7c1eaf32",
+    "semantic_hash": ""
+  },
+  "frontend/src/game/folk/rongRan.js": {
+    "mtime": 1796716025.7894561,
+    "seen": 1796717367.1207702,
+    "ast_hash": "21d3b31f3892e05885515be0c5d4df89",
+    "semantic_hash": ""
+  },
+  "frontend/tests/folk-games.test.mjs": {
+    "mtime": 1796716118.9525988,
+    "seen": 1796717367.1209161,
+    "ast_hash": "f2b67cf0f8f6722277e6a86741d950c0",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

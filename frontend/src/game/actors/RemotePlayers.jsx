@@ -104,9 +104,11 @@ function AvatarBatches({ batches }) {
 
 /**
  * @param {{ remoteRef:React.MutableRefObject<Map<string, any>>, tick:(now:number)=>void, nowFn:()=>number,
- *           labelsRef:React.MutableRefObject<any[]>, colorOf?:(c:string)=>string }} props
+ *           labelsRef:React.MutableRefObject<any[]>, colorOf?:(c:string)=>string,
+ *           heightAt?:(x:number, z:number)=>number, visibleAt?:((x:number, z:number)=>boolean)|null }} props
+ *   visibleAt: chỉ vẽ người chơi khi trả về true (đảo ẩn người ở sảnh, sảnh chỉ vẽ người ở sảnh)  heightAt: độ cao mặt đất (mặc định địa hình đảo; Sảnh Hội Làng dùng sân phẳng)
  */
-export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, colorOf = lacquerColorOf }) {
+export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, colorOf = lacquerColorOf, heightAt = surface, visibleAt = null }) {
   const figureRef = useRef(null);
   const hatRef = useRef(null);
   const boatRef = useRef(null);
@@ -175,9 +177,9 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
     const dz = p.z - s.camZ;
     const d2 = dx * dx + dz * dz;
     if (d2 > HIDE_DIST * HIDE_DIST) return;
-
     const aboard = p.a === 1;
-    const base = aboard ? WATER_LEVEL + BOAT_DECK : surface(p.x, p.z);
+    if (visibleAt && !visibleAt(p.x, p.z, aboard)) return; // tách người ở Sảnh Hội Làng / ngoài đảo
+    const base = aboard ? WATER_LEVEL + BOAT_DECK : heightAt(p.x, p.z);
     const bob = p.moving && !aboard ? Math.abs(Math.sin(s.t * BOB_HZ * Math.PI)) * BOB_AMP : 0;
     const i = s.n;
     s.dummy.position.set(p.x, base + bob, p.z);
@@ -226,7 +228,7 @@ export default function RemotePlayers({ remoteRef, tick, nowFn, labelsRef, color
       }
     }
     s.n += 1;
-  }, [scratch, camera, colorOf, labelsRef]);
+  }, [scratch, camera, colorOf, labelsRef, heightAt, visibleAt]);
 
   useFrame((state, delta) => {
     const fig = figureRef.current;

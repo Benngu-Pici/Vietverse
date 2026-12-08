@@ -1454,3 +1454,22 @@ Mỗi ô là draw calls / nghìn tam giác. Đo 1280 × 800 tại các điểm `
 | Đảo Sương Mù (−40,5 · 1,5 · 4,0) | 55 / 75,5 | 56 / 75,7 | 58 / 88,2 | 55 / 43,7 | 42,1% |
 
 Ở `cho-noi&bots=7&mprace`, thuyền đua tại điểm xuất phát (3,7 · 0,4 · 20,7) đo **84 calls / 166.400 tam giác**.
+
+## 2026-12-08 (UTC+7) · Sảnh Hội Làng & 4 trò chơi dân gian
+
+- Nút **Sảnh Hội Làng** trên HUD `/game3d` mở một cảnh riêng (`frontend/src/game/folk/`). Canvas đảo dừng khung hình (`frameloop="never"`) trong lúc ở sảnh. Kết nối phòng online, bạn bè, chat vùng và nhãn người chơi vẫn dùng chung. Rời sảnh thì tư thế ngoài đảo được trả lại.
+- Tọa độ đồng bộ của sảnh đặt quanh (70, 70). Điểm này nằm trong `WORLD_LIMIT`/rules (±80) và cách mọi đảo hơn 45 m (`HIDE_DIST`), nên người ở đảo và người ở sảnh không thấy nhau sai chỗ. `RemotePlayers` có thêm prop `heightAt` để vẽ người chơi khác trên sân phẳng.
+- 4 bệ đá: đứng yên 5 giây thì truyền tống. Mỗi trò có thẻ luật chơi, kết quả và kỷ lục cục bộ. Thắng thì nhận +15 Xu, +20 EXP mỗi trò mỗi ngày qua `grantOnlineReward`, có thêm tham số `title` cho thông báo.
+  - **Ô Ăn Quan**: bàn cờ khổng lồ. Mở màn đứng trong bàn, vào trận thì camera nhìn từ trên xuống, màn dọc tự xoay bàn. Chọn ô và hướng, sỏi được thảy từng viên. Đối thủ là AI tham lam 2 lớp. Luật đủ phần bốc rải tiếp, ăn chuỗi, mất lượt, rải lại khi hết sỏi (có vay) và tàn cuộc.
+  - **Đánh Khăng**: kim lực để hất khăng, vùng sáng để canh lúc đánh, đo quãng bay bằng số lần dài gậy. Chơi 3 lượt để vượt điểm của dân làng.
+  - **Bịt Mắt Bắt Dê**: sân tối, chỉ thấy quanh chân. Bốn bạn có tiếng riêng, âm thanh có định vị trái/phải và vòng sóng âm. Bắt được thì đoán tên. Thời gian 60 giây.
+  - **Rồng Rắn Lên Mây**: đối đáp đồng dao rồi đuổi bắt khúc đuôi trong 45 giây. Người đầu chặn và cả đoàn bám theo nhau.
+- Logic thuần: `folkGames.js`, `oAnQuan.js`, `danhKhang.js`, `rongRan.js`, `bitMat.js`. Âm thanh Web Audio tổng hợp, không tải file.
+
+### Kiểm thử
+
+- `node --test "frontend/tests/*.test.mjs"` đạt **287/287**, trong đó `folk-games.test.mjs` có 23 test mới. Test phát lại toàn bộ sự kiện Ô Ăn Quan trên 40 ván AI-vs-AI, bảo toàn số sỏi và ván luôn kết thúc. Rồng Rắn: đứng yên thì không bắt được, bot vòng tránh thắng ≥ 10/20 hạt giống.
+- `npm --prefix frontend run build` qua, 0 lỗi.
+- Chrome headless (CDP, SwiftShader) ở 1280×800 và 412×860 với `?offline&debug&bots=3` đi hết một vòng. Vào sảnh, đi tới từng bệ, đứng 5 giây, mở luật, chơi, về sảnh, về Làng Bến. 0 lỗi console. Một cú đánh khăng đúng nhịp ra "Tuyệt đỉnh! 20 gậy". Ô Ăn Quan rải và AI đáp đúng.
+- Draw calls ngoài đảo không đổi. Lúc mở sảnh, Canvas đảo không vẽ.
+- Ghi chú: trong trò chơi, người chơi đấu với AI. Người khác trong phòng thấy bạn đứng ở bệ trò đó. Chơi nhiều người trong từng trò là bước sau.

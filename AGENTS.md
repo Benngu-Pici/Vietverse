@@ -88,6 +88,13 @@ frontend/src/game/
 │   └── shopItems.js         # [V2] Vật phẩm Sạp Làng (trang phục + phụ kiện Rồng Hồng)
 ├── controls/
 │   └── input.jsx            # Bàn phím (WASD, Shift, Space, E, F, N, 1-4) & Joystick cảm ứng
+├── folk/                    # [V2] Sảnh Hội Làng (overlay Canvas riêng, toạ độ đồng bộ quanh (70,70)) & 4 trò dân gian
+│   ├── folkGames.js         # Danh mục trò, ô đứng (giữ 5s → truyền tống), quy đổi toạ độ sảnh, kỷ lục
+│   ├── oAnQuan.js / danhKhang.js / rongRan.js / bitMat.js  # Luật thuần (test ở tests/folk-games.test.mjs)
+│   ├── FolkHall.jsx         # Điều phối sảnh ↔ trận, truyền tống, thưởng 1 lần/ngày/trò
+│   ├── LobbyScene.jsx       # Sân đình: cây đa, giếng, trống, 4 ô đứng, người chơi online
+│   ├── *Game.jsx            # Cảnh 3D từng trò (Ô Ăn Quan nhìn từ trên xuống, Đánh Khăng, Rồng Rắn, Bịt Mắt)
+│   ├── FolkProps.jsx / folkAudio.js / rng.js / folk.css
 ├── progress/
 │   └── useHarborProgress.js # Lưu tiến trình localStorage + giao dịch Firebase RTDB players/{uid}
 ├── ui/
